@@ -214,7 +214,7 @@
   "jour": "2026-12-18",
   "n": 1,
   "creneau": "2026-12-18T15:13:00+01:00",
-  "etat": "attente",
+  "etat": "refuse",
   "phrase": "I keep choosing the hard door",
   "groupe": "Ambition",
   "mots": 6,
@@ -291,6 +291,48 @@
   },
   "modele_legende": ".",
   "legende": ".\n\n#mood #quotes #filmphotography #aesthetic #tiger",
+  "images": 6
+ },
+ {
+  "id": "261218-02-df89",
+  "jour": "2026-12-18",
+  "n": 1,
+  "creneau": "2026-12-18T15:13:00+01:00",
+  "etat": "attente",
+  "phrase": "I am learning to take space",
+  "groupe": "Devenir",
+  "mots": 6,
+  "phrase_deja_vue": 0,
+  "tigre": "images/tigres/IMG_2224.JPG",
+  "photos": [
+   "images/photos/IMG_2210.jpeg",
+   "images/photos/IMG_2255.jpeg",
+   "images/photos/IMG_2135.jpeg",
+   "images/photos/IMG_2251.jpeg",
+   "images/photos/IMG_2127.jpeg"
+  ],
+  "themes": [
+   "mélange",
+   "mélange",
+   "mélange",
+   "mélange",
+   "mélange"
+  ],
+  "styles": [
+   "bw_soft_film",
+   "moody_desaturated",
+   "bw_soft_film",
+   "warm_vintage_dark",
+   "warm_vintage_dark"
+  ],
+  "mise_en_page": "encadre",
+  "mesures": {
+   "lumiere": 67,
+   "saturation": 26,
+   "chaleur": 26
+  },
+  "modele_legende": "{phrase}",
+  "legende": "I am learning to take space\n\n#mood #quotes #filmphotography #aesthetic #tiger",
   "images": 6
  }
 ]

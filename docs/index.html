@@ -102,7 +102,7 @@ const TABS = { file: 'File', images: 'Images', reglages: 'Réglages', chiffres: 
 function dessiner() {
   $('nav').replaceChildren(...Object.entries(TABS).map(([k, v]) => h('button', { onclick: () => { tab = k; sel.clear(); dessiner(); scrollTo(0, 0); }, ...(tab === k ? { 'aria-current': 'page' } : {}) }, v)));
   const d = etat.tour && new Date(etat.tour);
-  $('etat').replaceChildren(etat.compte?.nom ? `@${etat.compte.nom}. ` : '', d ? `Dernier passage ${jourNom(etat.tour.slice(0, 10)).toLowerCase()} à ${d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}.` : 'Le robot n’est pas encore passé.', reg.pause ? ' En pause.' : '');
+  $('etat').replaceChildren(etat.compte?.nom ? `@${etat.compte.nom}. ` : '', d ? `Dernier passage ${jourNom(etat.tour.slice(0, 10)).toLowerCase()} à ${d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}.` : 'Le robot n’est pas encore passé.', reg.pause ? ' En pause.' : '', jeton ? h('button', { class: 'alt', style: 'display:flex;margin-top:10px', onclick: e => agir(e.currentTarget, async () => { await ecrire('Lancement du robot', [fichier('relance.json', { le: new Date().toISOString() })]); say('C’est lancé. Résultat dans deux ou trois minutes.', 6000); }) }, 'Lancer le robot maintenant') : '');
   const n = [...(etat.messages || [])]; if (!jeton) n.unshift('');
   $('notes').replaceChildren(...n.map(m => m ? h('div', { class: 'note' }, m) : h('div', { class: 'note' }, h('p', {}, 'Cette page est en lecture seule sur cet appareil.'), h('button', { onclick: connexion }, 'Ajouter ma clé GitHub'))));
   $('vue').replaceChildren(...({ file: vueFile, images: vueImages, reglages: vueReglages, chiffres: vueChiffres })[tab]());

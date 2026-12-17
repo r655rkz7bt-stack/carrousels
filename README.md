@@ -36,7 +36,7 @@ Tant que cette étape n'est pas faite, rien n'est publié : tu peux enregistrer 
 
 ## À savoir
 
-- Le robot passe deux fois par heure. GitHub peut avoir du retard, donc l'heure de publication est approximative.
+- Le robot passe deux fois par heure, ou tout de suite avec « Lancer le robot maintenant » dans la page. GitHub peut avoir du retard, donc l'heure de publication est approximative.
 - Tout ce qui est ici est public : images, phrases et chiffres. Les clés rangées dans Secrets ne le sont pas.
 - Tu restes responsable des droits sur les images du dossier. Retire vite une photo si son auteur le demande.
 - GitHub recommande de garder un dépôt sous 1 Go, soit environ 2 000 images allégées par la page.

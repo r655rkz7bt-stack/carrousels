@@ -113,8 +113,8 @@ async function decider(ids, choix, btn) {
   await agir(btn, async () => {
     const vivants = new Set(posts.filter(p => p.etat === 'attente').map(p => p.id));
     const neuf = Object.fromEntries(Object.entries(decisions).filter(([k]) => vivants.has(k))); ids.forEach(i => neuf[i] = choix);
-    await ecrire(choix === 'ok' ? 'Validation' : 'Refus', [fichier('decisions.json', neuf)]); decisions = neuf; dessiner();
-    say(choix === 'ok' ? 'Validé.' : 'Refusé. Le robot en prépare un autre.');
+    await ecrire({ ok: 'Validation', non: 'Refus', maintenant: 'Poster maintenant' }[choix], [fichier('decisions.json', neuf)]); decisions = neuf; dessiner();
+    say({ ok: 'Validé.', non: 'Supprimé. Le robot en prépare un autre.', maintenant: etat.compte ? 'Il part dans deux ou trois minutes.' : 'Noté, mais Instagram n’est pas encore connecté : il partira une fois la connexion faite.' }[choix], 6000);
   });
 }
 const url = (p, f) => `${RAW}/publication/${p.id}/${f}.jpg`;
@@ -136,16 +136,19 @@ async function enregistrer(p, btn) {
 }
 function carte(p) {
   const choix = decisions[p.id], enLigne = ['attente', 'envoi', 'erreur'].includes(p.etat) || p.etat === 'publie' && Date.now() - new Date(p.publie_le) < 864e5;
-  const mot = p.etat !== 'attente' ? ETATS[p.etat] : choix === 'non' ? 'Refusé' : choix === 'ok' || !reg.validation ? 'Prêt' : 'À valider';
+  const mot = p.etat !== 'attente' ? ETATS[p.etat] : choix === 'maintenant' ? 'Maintenant' : choix === 'ok' || !reg.validation ? 'Prêt' : 'À valider';
   const s = p.stats?.dernier;
   return h('article', { class: 'post' }, h('header', {}, h('h3', {}, p.phrase), h('span', { class: 'tag' + (mot === 'À valider' || p.etat === 'erreur' ? ' hot' : '') }, `${heure(p.publie_le || p.creneau)}, ${mot.toLowerCase()}`)),
     enLigne ? h('div', { class: 'band' }, h('img', { src: url(p, 'bande'), loading: 'lazy', alt: 'Aperçu des images du carrousel', onclick: () => ouvrir(p) })) : h('div', { class: 'band' }, h('img', { src: `${RAW}/publication/vignettes/${p.id}.jpg`, loading: 'lazy', style: 'height:110px', alt: 'Première image' })),
     p.erreur ? h('p', { class: 'soft', style: 'margin-top:10px' }, p.erreur) : '', s ? h('p', { class: 'soft', style: 'margin:10px 0 0' }, `${fmt(s.vues)} vues, ${fmt(s.likes)} likes, ${fmt(s.partages)} partages, ${fmt(s.enregistrements)} enregistrements`) : '',
     p.lien ? h('p', { style: 'margin:8px 0 0' }, h('a', { href: p.lien, target: '_blank', rel: 'noopener' }, 'Voir sur Instagram')) : '',
-    p.etat === 'attente' && choix !== 'non' ? h('div', { class: 'row' }, h('button', { class: 'alt', onclick: e => decider([p.id], 'non', e.currentTarget) }, 'Refuser'), reg.validation && choix !== 'ok' ? h('button', { onclick: e => decider([p.id], 'ok', e.currentTarget) }, 'Valider') : '') : '');
+    p.etat === 'attente' && choix !== 'non' ? h('div', { class: 'row' },
+      h('button', { class: 'alt', onclick: e => { const b = e.currentTarget; if (!b.sur) { b.sur = 1; b.textContent = 'Supprimer ?'; setTimeout(() => { b.sur = 0; b.textContent = 'Refuser'; }, 4000); return; } decider([p.id], 'non', b); } }, 'Refuser'),
+      reg.validation && !choix ? h('button', { class: 'alt', onclick: e => decider([p.id], 'ok', e.currentTarget) }, 'Valider') : '',
+      choix === 'maintenant' ? h('span', { class: 'tag hot', style: 'align-self:center' }, 'Part au prochain passage') : h('button', { onclick: e => decider([p.id], 'maintenant', e.currentTarget) }, 'Poster maintenant')) : '');
 }
 function vueFile() {
-  const vus = posts.filter(p => ETATS[p.etat]), avenir = vus.filter(p => p.etat !== 'publie' && p.etat !== 'perime').sort((a, b) => a.creneau < b.creneau ? -1 : 1), faits = vus.filter(p => p.etat === 'publie').sort((a, b) => a.publie_le < b.publie_le ? 1 : -1).slice(0, 20);
+  const vus = posts.filter(p => ETATS[p.etat] && !(p.etat === 'attente' && decisions[p.id] === 'non')), avenir = vus.filter(p => p.etat !== 'publie' && p.etat !== 'perime').sort((a, b) => a.creneau < b.creneau ? -1 : 1), faits = vus.filter(p => p.etat === 'publie').sort((a, b) => a.publie_le < b.publie_le ? 1 : -1).slice(0, 20);
   const av = avenir.filter(p => p.etat === 'attente' && !decisions[p.id]), out = [];
   if (reg.validation && av.length > 1) out.push(h('p', { style: 'margin-top:20px' }, h('button', { style: 'width:100%', onclick: e => decider(av.map(p => p.id), 'ok', e.currentTarget) }, `Valider les ${av.length} carrousels`)));
   for (const j of [...new Set(avenir.map(p => p.jour))]) out.push(h('h2', {}, jourNom(j)), ...avenir.filter(p => p.jour === j).map(carte));

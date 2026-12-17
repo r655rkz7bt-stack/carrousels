@@ -230,8 +230,9 @@ def publier(t):
     for p in posts:          # une publication interrompue n'est jamais relancée seule, pour ne pas poster deux fois
         if p['etat'] == 'envoi': p.update(etat='erreur', erreur='Publication interrompue. Vérifie sur Instagram si elle est passée.')
     if reg['pause']: return
-    prets = sorted([p for p in posts if p['etat'] == 'attente' and date(p['creneau']) <= t
-                    and (not reg['validation'] or decisions.get(p['id']) == 'ok')], key=lambda p: p['creneau'])
+    # « Poster maintenant » passe avant tout, même hors créneau et même avec la validation activée
+    prets = sorted([p for p in posts if p['etat'] == 'attente' and (decisions.get(p['id']) == 'maintenant' or date(p['creneau']) <= t
+                    and (not reg['validation'] or decisions.get(p['id']) == 'ok'))], key=lambda p: (decisions.get(p['id']) != 'maintenant', p['creneau']))
     for p in prets[:1]:            # un seul par passage, pour espacer les publications
         try:
             moi = etat['compte']['id']

@@ -24,12 +24,13 @@ Dans la page, onglet Images : ajoute tes tigres, puis tes photos par thème. Le 
 
 **4. Instagram**
 
-Ton compte doit être professionnel (Créateur ou Entreprise).
+Ton compte doit être public et professionnel (Créateur ou Entreprise).
 
-1. Sur developers.facebook.com, crée une app et ajoute-lui Instagram.
-2. Ouvre Instagram, puis « API setup with Instagram business login ».
-3. Ajoute ton compte, touche « Generate token » et connecte-toi. Accepte les droits de lecture, de publication et de statistiques.
-4. Copie la clé dans Settings, Secrets and variables, Actions, sous le nom `INSTAGRAM_TOKEN`.
+1. Sur developers.facebook.com/apps, crée une app avec le cas d'usage « Manage messaging & content on Instagram » et rattache-la à un portefeuille business (gratuit).
+2. Sur business.facebook.com, ajoute ton compte Instagram à ce portefeuille.
+3. Dans l'app : Use cases, Customize, « API setup with Unified login ». Crée la configuration proposée et vérifie qu'elle contient `instagram_basic`, `instagram_content_publish` et `instagram_manage_insights`.
+4. Ajoute ton compte comme Instagram Tester, puis accepte l'invitation sur instagram.com dans Safari : Settings, Website permissions, Apps and websites, Tester invites.
+5. Touche « Generate token », puis copie la clé dans Settings, Secrets and variables, Actions, sous le nom `INSTAGRAM_TOKEN`.
 
 Tant que cette étape n'est pas faite, rien n'est publié : tu peux enregistrer les images depuis l'onglet File et les poster à la main.
 

@@ -11,16 +11,18 @@ PARIS = ZoneInfo('Europe/Paris')
 DEPOT = os.environ.get('GITHUB_REPOSITORY', 'local/local')
 DEPOT_URL = os.environ.get('DEPOT_URL') or f"https://x-access-token:{os.environ.get('GITHUB_TOKEN', '')}@github.com/{DEPOT}.git"
 IMAGES_URL = os.environ.get('IMAGES_URL') or f'https://raw.githubusercontent.com/{DEPOT}/publication'
-API = os.environ.get('INSTAGRAM_API', 'https://graph.instagram.com')
 VERSION = 'v26.0'
 JETON = os.environ.get('INSTAGRAM_TOKEN', '').strip()
+# Deux sortes de clés : « IG… » (Instagram login, 60 jours) et « EAA… » (Unified login, nouvelles apps Meta)
+ANCIENNE = JETON.startswith('IG')
+API = os.environ.get('INSTAGRAM_API') or ('https://graph.instagram.com' if ANCIENNE else 'https://graph.facebook.com')
 RENDUS = RACINE / 'rendus'
 JALONS = (24, 72, 168)                      # heures après publication
 EXT = ('.jpg', '.jpeg', '.png', '.webp', '.heic', '.heif')
 JOURS = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche']
 DEFAUT = {'pause': False, 'validation': True, 'par_jour': 3, 'debut': '09:00', 'fin': '22:00', 'heures': [],
           'photos_par_carrousel': 5, 'mise_en_page': 'encadre', 'styles': [], 'themes_coupes': [],
-          'legendes': ['{phrase}'], 'hashtags': [], 'frein': True}
+          'legendes': ['{phrase}'], 'hashtags': [], 'frein': True, 'compte': ''}
 
 def maintenant():
     force = os.environ.get('MAINTENANT')
@@ -288,12 +290,21 @@ def connecter(t):
         etat['compte'] = None; messages.append('Instagram n’est pas encore connecté : les carrousels sont préparés, mais pas publiés.'); return False
     empreinte = hashlib.sha256(JETON.encode()).hexdigest()[:10]
     j = etat.get('jeton') or {}
-    if j.get('empreinte') != empreinte: j = {'empreinte': empreinte, 'maj': t.isoformat(), 'expire': (t + timedelta(days=59)).isoformat()}
+    if j.get('empreinte') != empreinte: j = {'empreinte': empreinte, 'maj': t.isoformat(), 'expire': (t + timedelta(days=59)).isoformat() if ANCIENNE else None}
     etat['jeton'] = j
-    try: m = instagram('GET', f'{VERSION}/me', fields='user_id,username,followers_count')
+    try:
+        if ANCIENNE: m = instagram('GET', f'{VERSION}/me', fields='user_id,username,followers_count')
+        else:                               # ici /me est un utilisateur technique : on lit les comptes qui lui sont confiés
+            comptes = instagram('GET', f'{VERSION}/me/assigned_instagram_accounts', fields='id,username').get('data', [])
+            voulu = reg['compte'].lstrip('@').lower()
+            comptes = [c for c in comptes if not voulu or c.get('username', '').lower() == voulu]
+            if not comptes: messages.append('La clé marche, mais aucun compte Instagram n’y est associé. Refais la clé en cochant ton compte Instagram.'); return False
+            if len(comptes) > 1: messages.append('La clé donne accès à plusieurs comptes (' + ', '.join('@' + c.get('username', c['id']) for c in comptes) + ') : écris le bon dans « compte », dans reglages.json. Rien n’est publié en attendant.'); return False
+            m = {**comptes[0], **instagram('GET', f"{VERSION}/{comptes[0]['id']}", fields='username,followers_count')}
     except ErreurInstagram as e: messages.append(f'Connexion Instagram refusée : {e}'); return False
     etat['compte'] = {'id': str(m.get('user_id') or m['id']), 'nom': m.get('username')}
     if 'followers_count' in m: etat.setdefault('abonnes', {})[f'{t:%F}'] = m['followers_count']
+    if not ANCIENNE: return True            # pas de renouvellement pour ces clés
     if t - date(j['maj']) > timedelta(days=25): renouveler(t)
     reste = (date(etat['jeton']['expire']) - t).days
     if reste < 15: messages.append(f'La clé Instagram expire dans {reste} jours : refais-en une et remplace INSTAGRAM_TOKEN.')

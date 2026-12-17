@@ -249,10 +249,42 @@ def mesurer(path):
     a = np.asarray(ImageOps.exif_transpose(Image.open(path)).convert('RGB').resize((64, 64)), dtype=float)
     return {'lumiere': round(a.mean()), 'saturation': round((a.max(2) - a.min(2)).mean()), 'chaleur': round((a[..., 0] - a[..., 2]).mean())}
 
+def nettoyer(img):
+    """Retire le bandeau « … sur Pinterest », les bords unis, puis recadre au plus en 2:3 (vertical ou horizontal)."""
+    a = np.asarray(img, dtype=np.int16)
+    h, w = a.shape[:2]
+    # Bandeau de partage Pinterest : logo blanc en haut à gauche, sur un fond uni
+    zone = a[: int(h * .1), : int(w * .14)]
+    fond = a[2, 2]
+    blanc = (zone.min(2) > 225) & (np.abs(zone - fond).max(2) > 40)
+    if blanc.mean() > .08 and np.abs(a[:3] - fond).max() < 12:
+        bande = a[: int(h * .14)]
+        lignes = np.where(((bande.min(2) > 225) & (np.abs(bande - fond).max(2) > 40)).mean(1) > .004)[0]
+        if len(lignes): a = a[min(h - 10, lignes.max() + int(h * .012)):]
+    # Bords parfaitement unis (fond d'écran, cadre clair) : on les enlève
+    plat = lambda bloc: bloc.std(0).max() < 3.5
+    haut, bas, gauche, droite = 0, a.shape[0], 0, a.shape[1]
+    while bas - haut > 50 and plat(a[haut, gauche:droite]): haut += 1
+    while bas - haut > 50 and plat(a[bas - 1, gauche:droite]): bas -= 1
+    while droite - gauche > 50 and plat(a[haut:bas, gauche]): gauche += 1
+    while droite - gauche > 50 and plat(a[haut:bas, droite - 1]): droite -= 1
+    if (bas - haut) * (droite - gauche) > .12 * h * w: a = a[haut:bas, gauche:droite]
+    img = Image.fromarray(a.astype(np.uint8))
+    w, h = img.size
+    if h > w * 1.5: img = ImageOps.fit(img, (w, round(w * 1.5)), Image.Resampling.LANCZOS, centering=(.5, .42))
+    elif w > h * 1.5: img = ImageOps.fit(img, (round(h * 1.5), h), Image.Resampling.LANCZOS)
+    return img
+
+def preparer_source(path):
+    img = ImageOps.exif_transpose(Image.open(path)).convert('RGB')
+    nettoyer(img).save(path + '.jpg', quality=95, subsampling=0)
+    return path + '.jpg'
+
 def creer_carrousel(tigre, phrase, photos, dossier, encadre=True, styles=STYLES):
     """Écrit 1.jpg à N.jpg, plus bande.jpg (aperçu léger) et renvoie ce qui a été tiré au sort."""
     os.makedirs(dossier, exist_ok=True)
     fond = carousel_background()
+    tigre, photos = preparer_source(tigre), [preparer_source(p) for p in photos]
     vues, tires = [make_cover(tigre, phrase, fond if encadre else None)], []
     for p in photos:
         tires.append(random.choice(list(styles)))

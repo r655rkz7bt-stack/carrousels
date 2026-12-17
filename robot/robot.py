@@ -1,0 +1,337 @@
+"""Robot des carrousels : prépare, publie sur Instagram, relève les chiffres. Aucun appel à une IA."""
+import hashlib, json, os, random, re, shutil, subprocess, sys, time, traceback
+import urllib.error, urllib.parse, urllib.request
+from datetime import datetime, timedelta
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+RACINE = Path(__file__).resolve().parent.parent
+os.chdir(RACINE)
+PARIS = ZoneInfo('Europe/Paris')
+DEPOT = os.environ.get('GITHUB_REPOSITORY', 'local/local')
+DEPOT_URL = os.environ.get('DEPOT_URL') or f"https://x-access-token:{os.environ.get('GITHUB_TOKEN', '')}@github.com/{DEPOT}.git"
+IMAGES_URL = os.environ.get('IMAGES_URL') or f'https://raw.githubusercontent.com/{DEPOT}/publication'
+API = os.environ.get('INSTAGRAM_API', 'https://graph.instagram.com')
+VERSION = 'v26.0'
+JETON = os.environ.get('INSTAGRAM_TOKEN', '').strip()
+RENDUS = RACINE / 'rendus'
+JALONS = (24, 72, 168)                      # heures après publication
+EXT = ('.jpg', '.jpeg', '.png', '.webp', '.heic', '.heif')
+JOURS = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche']
+DEFAUT = {'pause': False, 'validation': True, 'par_jour': 3, 'debut': '09:00', 'fin': '22:00', 'heures': [],
+          'photos_par_carrousel': 5, 'mise_en_page': 'encadre', 'styles': [], 'themes_coupes': [],
+          'legendes': ['{phrase}'], 'hashtags': [], 'frein': True}
+
+def maintenant():
+    force = os.environ.get('MAINTENANT')
+    return datetime.fromisoformat(force).astimezone(PARIS) if force else datetime.now(PARIS)
+
+def lire(chemin, defaut):
+    try: return json.loads(Path(chemin).read_text('utf-8'))
+    except FileNotFoundError: return defaut
+
+def ecrire(chemin, valeur):
+    Path(chemin).write_text(json.dumps(valeur, ensure_ascii=False, indent=1) + '\n', 'utf-8')
+
+def date(texte): return datetime.fromisoformat(texte)
+
+def git(*args, dossier=RACINE, ok=False):
+    r = subprocess.run(['git', *args], cwd=dossier, capture_output=True, text=True)
+    if r.returncode and not ok:
+        raise RuntimeError(f'git {args[0]} : ' + r.stderr.replace(os.environ.get('GITHUB_TOKEN') or '\0', '***')[-300:])
+    return r
+
+# ---------- Dépôt ----------
+
+def enregistrer(message):
+    """Envoie donnees/ sur main. La page n'écrit jamais dans ce dossier, donc pas de conflit."""
+    ecrire('donnees/posts.json', posts); ecrire('donnees/etat.json', etat)
+    git('add', 'donnees')
+    if not git('diff', '--cached', '--quiet', ok=True).returncode: return
+    git('commit', '-qm', message)
+    for essai in range(5):
+        git('pull', '-q', '--rebase', 'origin', 'main', ok=True)
+        if not git('push', '-q', 'origin', 'HEAD:main', ok=True).returncode: return
+        time.sleep(2 + essai * 3)
+    raise RuntimeError("Impossible d'enregistrer les données sur GitHub.")
+
+def recuperer_rendus():
+    shutil.rmtree(RENDUS, ignore_errors=True); RENDUS.mkdir()
+    git('init', '-q', dossier=RENDUS)
+    if not git('fetch', '-q', '--depth', '1', DEPOT_URL, 'publication', dossier=RENDUS, ok=True).returncode:
+        git('checkout', '-q', 'FETCH_HEAD', dossier=RENDUS)
+    shutil.rmtree(RENDUS / '.git')
+
+def envoyer_rendus():
+    """Branche publication : un seul commit remplacé à chaque fois, pour que le dépôt ne gonfle pas."""
+    git('init', '-q', dossier=RENDUS); git('add', '-A', dossier=RENDUS)
+    git('-c', 'user.name=robot', '-c', 'user.email=robot@users.noreply.github.com', 'commit', '-qm', 'Images à publier', '--allow-empty', dossier=RENDUS)
+    git('push', '-qf', DEPOT_URL, 'HEAD:publication', dossier=RENDUS)
+    shutil.rmtree(RENDUS / '.git')
+
+def lister_images():
+    noms = git('-c', 'core.quotepath=off', 'ls-tree', '-r', '-z', '--name-only', 'HEAD', 'images/').stdout.split('\0')
+    noms = [n for n in noms if n.lower().endswith(EXT)]
+    tigres = [n for n in noms if n.startswith('images/tigres/')]
+    photos = {}
+    for n in noms:
+        if n.startswith('images/photos/'):
+            reste = n[len('images/photos/'):]
+            photos.setdefault(reste.split('/')[0] if '/' in reste else 'mélange', []).append(n)
+    return tigres, photos
+
+def extraire(nom, vers):
+    r = subprocess.run(['git', 'cat-file', 'blob', f'HEAD:{nom}'], cwd=RACINE, capture_output=True)
+    octets = r.stdout
+    if r.returncode:                        # secours : lecture directe du fichier public
+        try: octets = urllib.request.urlopen(f'https://raw.githubusercontent.com/{DEPOT}/main/{urllib.parse.quote(nom)}', timeout=60).read()
+        except OSError: raise RuntimeError(f'Image impossible à récupérer : {nom}') from None
+    Path(vers).write_bytes(octets)
+    return vers
+
+def lire_phrases():
+    groupe, sortie = 'Sans groupe', []
+    for ligne in Path('phrases.txt').read_text('utf-8').splitlines():
+        ligne = ligne.strip()
+        if ligne.startswith('#'): groupe = ligne.lstrip('# ').strip() or groupe
+        elif ligne: sortie.append((ligne, groupe))
+    return sortie
+
+# ---------- Préparation ----------
+
+def rythme(): return max(1, reg['par_jour'] // 2) if etat.get('frein') and reg['frein'] else max(0, reg['par_jour'])
+
+def creneaux(jour):
+    """Heures du jour, réparties entre début et fin avec un léger décalage, toujours le même pour une date."""
+    def a(hm):
+        h, m = map(int, hm.split(':')); return jour.replace(hour=h, minute=m, second=0, microsecond=0)
+    if reg['heures'] and not (etat.get('frein') and reg['frein']): return sorted(a(h) for h in reg['heures'])
+    n, debut, fin = min(20, rythme()), a(reg['debut']), a(reg['fin'])
+    if fin <= debut: fin = debut + timedelta(hours=1)
+    pas = (fin - debut) / max(1, n); hasard = random.Random(jour.strftime('%F'))
+    return [(debut + pas * (i + .5 + hasard.uniform(-.25, .25))).replace(second=0, microsecond=0) for i in range(n)]
+
+def moins_vus(liste, compte, n, hasard=random):
+    """Les éléments les moins utilisés d'abord, au hasard entre ex aequo."""
+    return sorted(liste, key=lambda x: (compte.get(x, 0), hasard.random()))[:n]
+
+def choisir(tigres, photos, phrases):
+    compte = {}
+    for p in posts:
+        if p['etat'] in ('attente', 'envoi', 'publie'):
+            for x in [p['tigre'], p['phrase'], *p['photos']]: compte[x] = compte.get(x, 0) + 1
+    tigre = moins_vus(tigres, compte, 1)[0]
+    phrase = moins_vus([p for p, _ in phrases], compte, 1)[0]
+    n, retenues = reg['photos_par_carrousel'], []
+    themes = {t: moins_vus(l, compte, n) for t, l in photos.items()}
+    # Un thème différent par photo tant que c'est possible, en commençant par les images les moins vues
+    while len(retenues) < n and any(themes.values()):
+        for t in sorted([t for t in themes if themes[t]], key=lambda t: (compte.get(themes[t][0], 0), random.random())):
+            if len(retenues) < n: retenues.append((themes[t].pop(0), t))
+    random.shuffle(retenues)
+    return tigre, phrase, retenues, compte.get(phrase, 0)
+
+def creer(jour, n, quand, tigres, photos, phrases):
+    import rendu
+    tigre, phrase, retenues, deja = choisir(tigres, photos, phrases)
+    ident = f"{jour:%y%m%d}-{n + 1:02d}-{random.randrange(16**4):04x}"
+    tmp = RACINE / 'rendus' / '_tmp'; tmp.mkdir(exist_ok=True)
+    try:
+        chemins = []
+        for i, nom in enumerate([tigre] + [p for p, _ in retenues]):
+            chemins.append(str(extraire(nom, tmp / f'{i}{Path(nom).suffix}')))
+            try: rendu.Image.open(chemins[-1]).convert('RGB')
+            except Exception: ignorees.add(nom); raise RuntimeError(f'Image illisible, à supprimer : {nom}')
+        encadre = {'encadre': True, 'plein': False}.get(reg['mise_en_page'], random.random() < .5)
+        styles = [s for s in reg['styles'] if s in rendu.STYLES] or rendu.STYLES
+        tires, vignette = rendu.creer_carrousel(chemins[0], phrase, chemins[1:], str(RENDUS / ident), encadre, styles)
+        (RENDUS / 'vignettes').mkdir(exist_ok=True); vignette.save(RENDUS / 'vignettes' / f'{ident}.jpg', quality=78)
+        mesures = rendu.mesurer(chemins[0])
+    finally: shutil.rmtree(tmp, ignore_errors=True)
+    modele = random.choice(reg['legendes'] or ['{phrase}'])
+    legende = (modele.replace('{phrase}', phrase) + '\n\n' + ' '.join(reg['hashtags'][:5])).strip()
+    posts.append({'id': ident, 'jour': f'{jour:%F}', 'n': n, 'creneau': quand.isoformat(), 'etat': 'attente',
+                  'phrase': phrase, 'groupe': dict(phrases)[phrase], 'mots': len(phrase.split()), 'phrase_deja_vue': deja,
+                  'tigre': tigre, 'photos': [p for p, _ in retenues], 'themes': [t for _, t in retenues],
+                  'styles': tires, 'mise_en_page': 'encadre' if encadre else 'plein', 'mesures': mesures,
+                  'modele_legende': modele, 'legende': legende, 'images': len(retenues) + 1})
+
+def preparer(t):
+    """Garde aujourd'hui et demain remplis. Renvoie vrai si des images ont changé."""
+    change = False
+    for p in posts:
+        if p['etat'] == 'attente' and decisions.get(p['id']) == 'non': p['etat'] = 'refuse'
+        if p['etat'] == 'attente' and t - date(p['creneau']) > timedelta(hours=24): p['etat'] = 'perime'
+    tigres, photos = lister_images()
+    etat['stock'] = {'tigres': len(tigres), 'photos': {k: len(v) for k, v in sorted(photos.items())}}
+    photos = {k: v for k, v in photos.items() if k not in reg['themes_coupes']}
+    phrases, n = lire_phrases(), reg['photos_par_carrousel']
+    vues = {p['phrase'] for p in posts if p['etat'] in ('attente', 'envoi', 'publie')}
+    etat['phrases_neuves'] = sum(p not in vues for p, _ in phrases)
+    if not tigres: messages.append('Ajoute des tigres dans l’onglet Images.')
+    if sum(map(len, photos.values())) < n: messages.append(f'Il faut au moins {n} photos dans l’onglet Images.')
+    if not phrases: messages.append('La réserve de phrases est vide.')
+    elif etat['phrases_neuves'] < 15: messages.append(f"Plus que {etat['phrases_neuves']} phrases jamais utilisées. Pense à en ajouter.")
+    crees = 0
+    for decalage in (0, 1):
+        jour = (t + timedelta(days=decalage)).replace(hour=12, minute=0, second=0, microsecond=0)
+        heures = creneaux(jour)
+        for p in posts:
+            if p['jour'] != f'{jour:%F}' or p['etat'] != 'attente': continue
+            if p['n'] >= len(heures): p['etat'] = 'annule'
+            elif date(p['creneau']) > t and heures[p['n']] > t: p['creneau'] = heures[p['n']].isoformat()
+        pris = {p['n'] for p in posts if p['jour'] == f'{jour:%F}' and p['etat'] in ('attente', 'envoi', 'publie', 'erreur', 'perime')}
+        if reg['pause'] or not tigres or not phrases: continue
+        for i, quand in enumerate(heures):
+            if i in pris or quand < t + timedelta(minutes=5) or crees >= 12: continue
+            for _ in range(4):
+                dispo = {k: [x for x in v if x not in ignorees] for k, v in photos.items()}
+                restants = [x for x in tigres if x not in ignorees]
+                if not restants or sum(map(len, dispo.values())) < n: break
+                try: creer(jour, i, quand, restants, dispo, phrases); crees += 1; change = True; break
+                except RuntimeError as e: messages.append(str(e))
+    # Ménage : on ne garde les images que tant qu'elles servent encore
+    garder = {p['id'] for p in posts if p['etat'] in ('attente', 'envoi', 'erreur') or (p['etat'] == 'publie' and t - date(p['publie_le']) < timedelta(hours=24))}
+    for d in RENDUS.iterdir():
+        if d.is_dir() and d.name != 'vignettes' and d.name not in garder: shutil.rmtree(d); change = True
+    connus = {p['id'] for p in posts if p['etat'] not in ('annule', 'refuse', 'perime')}
+    for v in (RENDUS / 'vignettes').glob('*.jpg') if (RENDUS / 'vignettes').exists() else []:
+        if v.stem not in connus: v.unlink(); change = True
+    return change
+
+# ---------- Instagram ----------
+
+class ErreurInstagram(RuntimeError): pass
+
+def instagram(methode, chemin, **params):
+    params['access_token'] = JETON
+    corps, url = urllib.parse.urlencode(params), f'{API}/{chemin}'
+    req = urllib.request.Request(url if methode == 'POST' else f'{url}?{corps}', data=corps.encode() if methode == 'POST' else None, method=methode)
+    try:
+        with urllib.request.urlopen(req, timeout=60) as r: return json.load(r)
+    except urllib.error.HTTPError as e:
+        try: d = json.load(e).get('error', {}); texte = d.get('error_user_msg') or d.get('message') or str(e)
+        except ValueError: texte = str(e)
+        raise ErreurInstagram(texte.replace(JETON, '***')[:300]) from None
+    except (urllib.error.URLError, TimeoutError) as e:
+        raise ErreurInstagram(f'Instagram ne répond pas ({type(e).__name__}).') from None
+
+def attendre(conteneur):
+    for _ in range(40):
+        s = instagram('GET', f'{VERSION}/{conteneur}', fields='status_code').get('status_code')
+        if s == 'FINISHED': return
+        if s in ('ERROR', 'EXPIRED'): raise ErreurInstagram('Instagram a refusé une image.')
+        time.sleep(float(os.environ.get('PAUSE', 3)))
+    raise ErreurInstagram('Instagram met trop de temps à traiter les images.')
+
+def publier(t):
+    for p in posts:          # une publication interrompue n'est jamais relancée seule, pour ne pas poster deux fois
+        if p['etat'] == 'envoi': p.update(etat='erreur', erreur='Publication interrompue. Vérifie sur Instagram si elle est passée.')
+    if reg['pause']: return
+    prets = sorted([p for p in posts if p['etat'] == 'attente' and date(p['creneau']) <= t
+                    and (not reg['validation'] or decisions.get(p['id']) == 'ok')], key=lambda p: p['creneau'])
+    for p in prets[:1]:            # un seul par passage, pour espacer les publications
+        try:
+            moi = etat['compte']['id']
+            enfants = []
+            for i in range(1, p['images'] + 1):
+                c = instagram('POST', f'{VERSION}/{moi}/media', image_url=f"{IMAGES_URL}/{p['id']}/{i}.jpg", is_carousel_item='true')['id']
+                enfants.append(c)
+            for c in enfants: attendre(c)
+            c = instagram('POST', f'{VERSION}/{moi}/media', media_type='CAROUSEL', children=','.join(enfants), caption=p['legende'])['id']
+            attendre(c)
+        except (ErreurInstagram, KeyError) as e:
+            p['essais'] = p.get('essais', 0) + 1; p['erreur'] = str(e)
+            if p['essais'] >= 3: p['etat'] = 'erreur'
+            messages.append(f"« {p['phrase']} » pas encore publié : {e}")
+            continue
+        p['etat'] = 'envoi'; enregistrer('Publication en cours')
+        try: p['instagram'] = instagram('POST', f'{VERSION}/{moi}/media_publish', creation_id=c)['id']
+        except ErreurInstagram as e:
+            p.update(etat='erreur', erreur=f'{e} Vérifie sur Instagram si elle est passée.'); messages.append(p['erreur']); continue
+        p.update(etat='publie', publie_le=t.isoformat(), heure=t.hour, jour_semaine=JOURS[t.weekday()], stats={}); p.pop('erreur', None)
+        try: p['lien'] = instagram('GET', f"{VERSION}/{p['instagram']}", fields='permalink').get('permalink')
+        except ErreurInstagram: pass
+        enregistrer(f"Publié : {p['phrase']}")
+
+def relever(t):
+    """Chiffres à 24 h, 3 jours et 7 jours, plus une valeur du moment pendant la première semaine."""
+    noms = {'views': 'vues', 'reach': 'portee', 'likes': 'likes', 'comments': 'commentaires', 'saved': 'enregistrements',
+            'shares': 'partages', 'follows': 'abonnes', 'profile_visits': 'visites'}
+    for p in posts:
+        if p['etat'] != 'publie' or not p.get('instagram'): continue
+        age = (t - date(p['publie_le'])).total_seconds() / 3600
+        du = [str(j) for j in JALONS if age >= j and str(j) not in p['stats'] and age < j + 48]
+        vieux = t - date(p['stats']['maj']) > timedelta(hours=6) if p['stats'].get('maj') else age >= 1
+        if not du and not (age < 180 and vieux): continue
+        valeurs = None
+        for metriques in (list(noms), ['views', 'reach', 'likes', 'comments', 'saved', 'shares'], ['reach', 'likes', 'comments', 'saved']):
+            try:
+                r = instagram('GET', f"{VERSION}/{p['instagram']}/insights", metric=','.join(metriques))
+                valeurs = {noms[m['name']]: m['values'][0]['value'] if m.get('values') else m.get('total_value', {}).get('value', 0) for m in r['data'] if m['name'] in noms}
+                break
+            except ErreurInstagram as e: raison = str(e)
+        if valeurs is None: messages.append(f'Chiffres indisponibles : {raison}'); continue
+        for j in du: p['stats'][j] = valeurs
+        p['stats']['dernier'] = valeurs; p['stats']['maj'] = t.isoformat()
+
+def surveiller():
+    """Si les vues s'effondrent, on publie deux fois moins et on prévient."""
+    v = [p['stats']['24'].get('vues', 0) for p in sorted(posts, key=lambda p: p.get('publie_le', '')) if p['etat'] == 'publie' and '24' in p.get('stats', {})]
+    if len(v) < 28: etat['frein'] = False; return
+    recent, avant = sum(v[-8:]) / 8, sum(v[-28:-8]) / 20
+    etat['frein'] = recent < avant * (.6 if etat.get('frein') else .35)
+    if etat['frein']: messages.append('Les vues ont fortement baissé' + (' : rythme divisé par deux.' if reg['frein'] else '.') + ' Vérifie le statut du compte dans Instagram.')
+
+def connecter(t):
+    if not JETON:
+        etat['compte'] = None; messages.append('Instagram n’est pas encore connecté : les carrousels sont préparés, mais pas publiés.'); return False
+    empreinte = hashlib.sha256(JETON.encode()).hexdigest()[:10]
+    j = etat.get('jeton') or {}
+    if j.get('empreinte') != empreinte: j = {'empreinte': empreinte, 'maj': t.isoformat(), 'expire': (t + timedelta(days=59)).isoformat()}
+    etat['jeton'] = j
+    try: m = instagram('GET', f'{VERSION}/me', fields='user_id,username,followers_count')
+    except ErreurInstagram as e: messages.append(f'Connexion Instagram refusée : {e}'); return False
+    etat['compte'] = {'id': str(m.get('user_id') or m['id']), 'nom': m.get('username')}
+    if 'followers_count' in m: etat.setdefault('abonnes', {})[f'{t:%F}'] = m['followers_count']
+    if t - date(j['maj']) > timedelta(days=25): renouveler(t)
+    reste = (date(etat['jeton']['expire']) - t).days
+    if reste < 15: messages.append(f'La clé Instagram expire dans {reste} jours : refais-en une et remplace INSTAGRAM_TOKEN.')
+    return True
+
+def renouveler(t):
+    try: r = instagram('GET', 'refresh_access_token', grant_type='ig_refresh_token')
+    except ErreurInstagram: return
+    neuf = r['access_token']; print(f'::add-mask::{neuf}')
+    if neuf != JETON:
+        if not os.environ.get('JETON_GITHUB'): return
+        s = subprocess.run(['gh', 'secret', 'set', 'INSTAGRAM_TOKEN', '-R', DEPOT], input=neuf, text=True, capture_output=True, env={**os.environ, 'GH_TOKEN': os.environ['JETON_GITHUB']})
+        if s.returncode: messages.append('La clé Instagram n’a pas pu être renouvelée automatiquement.'); return
+    etat['jeton'] = {'empreinte': hashlib.sha256(neuf.encode()).hexdigest()[:10], 'maj': t.isoformat(), 'expire': (t + timedelta(seconds=r.get('expires_in', 5000000))).isoformat()}
+
+# ---------- Tour complet ----------
+
+t = maintenant()
+git('config', 'user.name', 'robot'); git('config', 'user.email', 'robot@users.noreply.github.com')
+messages, ignorees = [], set()
+posts, etat = lire('donnees/posts.json', []), lire('donnees/etat.json', {})
+try: reg = {**DEFAUT, **lire('reglages.json', {})}; decisions = lire('decisions.json', {})
+except ValueError as e: sys.exit(f'Réglages illisibles : {e}')
+
+def tour():
+    connecte = connecter(t)
+    surveiller()
+    recuperer_rendus()
+    if preparer(t): envoyer_rendus(); time.sleep(float(os.environ.get('PAUSE', 5)))
+    etat['messages'], etat['tour'] = list(dict.fromkeys(messages)), t.isoformat()
+    enregistrer('Carrousels préparés')
+    if connecte: publier(t); relever(t)
+
+code = 0
+try: tour()
+except Exception as e:
+    traceback.print_exc(); messages.append(f'Le robot a eu un problème : {e}'); code = 1
+etat['messages'], etat['tour'] = list(dict.fromkeys(messages)), t.isoformat()
+enregistrer('Données à jour')
+print('\n'.join(etat['messages']) or 'Tout va bien.')
+sys.exit(code)

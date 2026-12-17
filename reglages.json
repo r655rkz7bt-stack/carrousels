@@ -1,0 +1,15 @@
+{
+  "pause": false,
+  "validation": true,
+  "par_jour": 3,
+  "debut": "09:00",
+  "fin": "22:00",
+  "heures": [],
+  "photos_par_carrousel": 5,
+  "mise_en_page": "encadre",
+  "styles": ["bw_high_contrast", "bw_soft_film", "moody_desaturated", "warm_vintage_dark", "cool_editorial"],
+  "themes_coupes": [],
+  "legendes": ["{phrase}", "."],
+  "hashtags": ["#mood", "#quotes", "#filmphotography", "#aesthetic", "#tiger"],
+  "frein": true
+}

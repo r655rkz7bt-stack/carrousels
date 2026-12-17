@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Robot carrousels</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#f6f5f3" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#0d0d0d" media="(prefers-color-scheme:dark)">
+<style>
+@font-face{font-family:Main;src:url(police.ttf)}
+:root{color-scheme:light dark;--bg:light-dark(#f6f5f3,#0d0d0d);--ink:light-dark(#141414,#f1f0ee);--soft:light-dark(#66635f,#a19e99);--line:light-dark(#dcd9d4,#2d2c2a);--card:light-dark(#fff,#181817);--hot:light-dark(#c2410c,#ff8a4c)}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,"Helvetica Neue",Arial,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+main{max-width:820px;margin:auto;padding:max(20px,env(safe-area-inset-top)) 18px 110px}
+h1{font:34px/1.1 Main,sans-serif;margin:8px 0 2px}h2{font-size:20px;line-height:1.25;margin:34px 0 12px}h3{font-size:16px;margin:0}p{margin:0 0 10px}
+.soft{color:var(--soft);font-size:14px}a{color:inherit;text-underline-offset:3px}
+button,.btn{min-height:46px;padding:0 18px;border:0;border-radius:9px;background:var(--ink);color:var(--bg);font:600 16px/1.2 -apple-system,"Helvetica Neue",Arial,sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;transition:transform .12s ease-out}
+button:active{transform:scale(.97)}button:disabled{opacity:.35;transform:none}.alt{background:none;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+input,select,textarea{width:100%;min-height:46px;padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:inherit;font:inherit}textarea{resize:vertical}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+nav{position:fixed;inset:auto 0 0;display:flex;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:2}
+nav button{flex:1;background:none;color:var(--soft);border-radius:0;min-height:58px;padding:0;font-size:15px}nav button[aria-current=page]{color:var(--ink);box-shadow:inset 0 2px var(--ink)}
+.note{padding:12px 14px;border-radius:9px;background:var(--card);border:1px solid var(--line);margin:10px 0;overflow-wrap:anywhere}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1 1 130px}
+.post{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin:0 0 14px}.post header{display:flex;justify-content:space-between;gap:12px;margin-bottom:10px}.post .row{margin-top:12px}
+.tag{font-size:14px;flex:none;color:var(--soft)}.tag.hot{color:var(--hot);font-weight:600}
+.band{overflow-x:auto;margin:0 -14px;padding:0 14px;scrollbar-width:none}.band img{display:block;height:170px;width:auto;max-width:none;border-radius:3px;cursor:pointer;background:var(--line)}
+.opt{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid var(--line)}.opt>:last-child:not(p){flex:none;width:auto}.opt .w{width:130px}
+.opt p{margin:0}input[type=checkbox]{appearance:none;width:52px!important;height:32px;min-height:0;padding:0;border-radius:16px;background:var(--line);border:0;position:relative;transition:background .15s}input[type=checkbox]::after{content:"";position:absolute;inset:3px auto 3px 3px;width:26px;border-radius:50%;background:#fff;transition:transform .15s ease-out}input[type=checkbox]:checked{background:var(--ink)}input[type=checkbox]:checked::after{transform:translateX(20px);background:var(--bg)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px}.grid button{padding:0;min-height:0;aspect-ratio:1;overflow:hidden;background:var(--line);border-radius:5px}.grid img{width:100%;height:100%;object-fit:cover;display:block}.grid button.on{outline:3px solid var(--hot);outline-offset:-3px}.grid button.on img{opacity:.45}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden}.nums div{background:var(--card);padding:14px}.nums b{display:block;font-size:26px;line-height:1.1;font-variant-numeric:tabular-nums}
+.bar{display:grid;grid-template-columns:minmax(0,38%) 1fr 74px;gap:10px;align-items:center;padding:5px 0;font-size:15px}.bar span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bar i{display:block;height:12px;border-radius:2px;background:var(--ink);min-width:2px}.bar.few{color:var(--soft)}.bar.few i{background:var(--soft);opacity:.45}.bar b{font-weight:600;text-align:right;font-variant-numeric:tabular-nums}.bar b small{font-weight:400;color:var(--soft)}
+#say{position:fixed;left:50%;bottom:calc(74px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:11px 16px;border-radius:9px;max-width:calc(100% - 32px);width:max-content;z-index:9;font-size:15px}
+dialog{width:min(600px,100%);max-width:100%;height:100%;max-height:100%;margin:auto;border:0;padding:16px;background:var(--bg);color:var(--ink);overflow:auto}dialog::backdrop{background:#000b}.full img{width:100%;display:block;margin-bottom:8px;border-radius:4px;background:var(--line);aspect-ratio:4/5}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
+</style></head><body>
+<main><h1>Robot carrousels</h1><p class="soft" id="etat">Chargement</p><div id="notes"></div><div id="vue"></div></main>
+<nav id="nav"></nav><div id="say" role="status" hidden></div><dialog id="dlg"></dialog>
+<script>
+{
+const $ = id => document.getElementById(id);
+const h = (tag, p = {}, ...c) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(p)) k === 'class' ? e.className = v : k.startsWith('on') || k in e && k !== 'list' ? e[k] = v : e.setAttribute(k, v); e.append(...c.flat().filter(x => x != null && x !== false)); return e; };
+const mem = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} } };
+// Le dépôt se déduit de l'adresse de la page : compte.github.io/depot
+const test = new URLSearchParams(location.search).get('api');          // seulement pour les essais en local
+const local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+const owner = local ? 'local' : location.hostname.split('.')[0], repo = local ? 'local' : location.pathname.split('/')[1] || location.hostname;
+const API = local && test || 'https://api.github.com', CLE = 'jeton-' + repo;
+const RAW = local && test ? test + '/raw' : `https://raw.githubusercontent.com/${owner}/${repo}`;
+let jeton = mem.get(CLE), tab = 'file', reg, decisions = {}, posts = [], etat = {}, phrases = '', images = [], occupe = false, sel = new Set(), metrique = 'vues', jalon = '72';
+const enc = p => p.split('/').map(encodeURIComponent).join('/');
+const say = (s, ms = 3500) => { $('say').textContent = s; $('say').hidden = false; clearTimeout(say.t); if (ms) say.t = setTimeout(() => $('say').hidden = true, ms); };
+const fmt = n => n == null ? '–' : Math.round(n).toLocaleString('fr-FR');
+const heure = iso => iso.slice(11, 16).replace(':', ' h ');
+const jourNom = d => { const a = new Date(d + 'T12:00'), n = new Date(); const diff = Math.round((a - new Date(n.getFullYear(), n.getMonth(), n.getDate(), 12)) / 864e5); return diff === 0 ? 'Aujourd’hui' : diff === 1 ? 'Demain' : diff === -1 ? 'Hier' : a.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }); };
+
+// ---------- GitHub ----------
+async function gh(path, o = {}) {
+  const r = await fetch(API + path, { ...o, cache: 'no-store', headers: { Accept: o.raw ? 'application/vnd.github.raw+json' : 'application/vnd.github+json', ...(jeton ? { Authorization: 'Bearer ' + jeton } : {}) } });
+  if (r.status === 401) throw Error('La clé GitHub est refusée ou expirée.');
+  if (r.status === 403 || r.status === 429) throw Error('GitHub limite les demandes ou la clé n’a pas les droits. Réessaie dans quelques minutes.');
+  if (!r.ok) throw Error(r.status === 404 ? 'Introuvable : ' + path.split('/').pop() : 'GitHub répond ' + r.status);
+  return r;
+}
+const lire = async (f, json = true) => { const r = await gh(`/repos/${owner}/${repo}/contents/${f}?ref=main`, { raw: 1 }); return json ? r.json() : r.text(); };
+async function gql(query, variables) {
+  const r = await fetch(API + '/graphql', { method: 'POST', headers: { Authorization: 'Bearer ' + jeton }, body: JSON.stringify({ query, variables }) });
+  if (!r.ok) throw Error(r.status === 401 ? 'La clé GitHub est refusée ou expirée.' : 'GitHub répond ' + r.status);
+  const j = await r.json(); if (j.errors) throw Object.assign(Error(j.errors[0].message), { type: j.errors[0].type }); return j.data;
+}
+const b64 = t => { const a = new TextEncoder().encode(t); let s = ''; for (let i = 0; i < a.length; i += 32768) s += String.fromCharCode(...a.subarray(i, i + 32768)); return btoa(s); };
+async function ecrire(message, additions, deletions = []) {
+  if (!jeton) { connexion(); throw Error('Ajoute d’abord ta clé GitHub.'); }
+  for (let essai = 0; ; essai++) {
+    const d = await gql('query($o:String!,$r:String!){repository(owner:$o,name:$r){ref(qualifiedName:"refs/heads/main"){target{oid}}}}', { o: owner, r: repo });
+    if (!d.repository?.ref) throw Error('La clé GitHub n’a pas accès à ce dépôt.');
+    try {
+      await gql('mutation($i:CreateCommitOnBranchInput!){createCommitOnBranch(input:$i){commit{oid}}}', { i: { branch: { repositoryNameWithOwner: `${owner}/${repo}`, branchName: 'main' }, message: { headline: message }, expectedHeadOid: d.repository.ref.target.oid, fileChanges: { additions, deletions: deletions.map(path => ({ path })) } } });
+      return;
+    } catch (e) { if (essai > 3 || !/expected|oid|conflict|stale/i.test(e.message + e.type)) throw e; await new Promise(r => setTimeout(r, 800 * (essai + 1))); }
+  }
+}
+const fichier = (path, v) => ({ path, contents: b64(typeof v === 'string' ? v : JSON.stringify(v, null, 2) + '\n') });
+async function agir(btn, f) { if (occupe) return; occupe = true; if (btn) btn.disabled = true; try { await f(); } catch (e) { say(e.message, 7000); } occupe = false; if (btn) btn.disabled = false; }
+
+async function charger() {
+  try {
+    [reg, decisions, posts, etat, phrases] = await Promise.all([lire('reglages.json'), lire('decisions.json'), lire('donnees/posts.json'), lire('donnees/etat.json'), lire('phrases.txt', false)]);
+    const a = await (await gh(`/repos/${owner}/${repo}/git/trees/main?recursive=1`)).json();
+    images = a.tree.filter(x => x.type === 'blob' && /^images\/(tigres|photos)\/.+\.(jpe?g|png|webp|heic|heif)$/i.test(x.path)).map(x => x.path);
+    dessiner();
+  } catch (e) { $('etat').textContent = e.message; if (!jeton) connexion(); }
+}
+
+function connexion() {
+  const i = h('input', { type: 'password', id: 'cle', autocomplete: 'off', placeholder: 'github_pat_…' });
+  const d = $('dlg'); d.replaceChildren(h('h2', {}, 'Ta clé GitHub'), h('p', {}, 'Elle permet à cette page d’ajouter des images et de changer les réglages. Elle reste sur cet appareil, dans ce navigateur.'),
+    h('p', { class: 'soft' }, 'Crée une clé limitée à ce seul dépôt. Le README du dépôt explique comment faire.'), i,
+    h('div', { class: 'row', style: 'margin-top:14px' }, h('button', { class: 'alt', onclick: () => d.close() }, 'Plus tard'), h('button', { onclick: async () => { const avant = jeton; jeton = i.value.trim(); try { await gh(`/repos/${owner}/${repo}`); mem.set(CLE, jeton); d.close(); say('Clé enregistrée.'); charger(); } catch (e) { jeton = avant; say(e.message, 6000); } } }, 'Enregistrer')),
+    jeton ? h('p', { style: 'margin-top:20px' }, h('button', { class: 'alt', onclick: () => { jeton = null; mem.set(CLE, null); d.close(); say('Clé retirée de cet appareil.'); } }, 'Retirer la clé de cet appareil')) : '');
+  if (!d.open) d.showModal();
+}
+
+// ---------- Vues ----------
+const TABS = { file: 'File', images: 'Images', reglages: 'Réglages', chiffres: 'Chiffres' };
+function dessiner() {
+  $('nav').replaceChildren(...Object.entries(TABS).map(([k, v]) => h('button', { onclick: () => { tab = k; sel.clear(); dessiner(); scrollTo(0, 0); }, ...(tab === k ? { 'aria-current': 'page' } : {}) }, v)));
+  const d = etat.tour && new Date(etat.tour);
+  $('etat').replaceChildren(etat.compte?.nom ? `@${etat.compte.nom}. ` : '', d ? `Dernier passage ${jourNom(etat.tour.slice(0, 10)).toLowerCase()} à ${d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}.` : 'Le robot n’est pas encore passé.', reg.pause ? ' En pause.' : '');
+  const n = [...(etat.messages || [])]; if (!jeton) n.unshift('');
+  $('notes').replaceChildren(...n.map(m => m ? h('div', { class: 'note' }, m) : h('div', { class: 'note' }, h('p', {}, 'Cette page est en lecture seule sur cet appareil.'), h('button', { onclick: connexion }, 'Ajouter ma clé GitHub'))));
+  $('vue').replaceChildren(...({ file: vueFile, images: vueImages, reglages: vueReglages, chiffres: vueChiffres })[tab]());
+}
+
+const ETATS = { attente: 'À valider', envoi: 'Envoi en cours', publie: 'Publié', erreur: 'Problème', perime: 'Non publié à temps' };
+async function decider(ids, choix, btn) {
+  await agir(btn, async () => {
+    const vivants = new Set(posts.filter(p => p.etat === 'attente').map(p => p.id));
+    const neuf = Object.fromEntries(Object.entries(decisions).filter(([k]) => vivants.has(k))); ids.forEach(i => neuf[i] = choix);
+    await ecrire(choix === 'ok' ? 'Validation' : 'Refus', [fichier('decisions.json', neuf)]); decisions = neuf; dessiner();
+    say(choix === 'ok' ? 'Validé.' : 'Refusé. Le robot en prépare un autre.');
+  });
+}
+const url = (p, f) => `${RAW}/publication/${p.id}/${f}.jpg`;
+function ouvrir(p) {
+  const d = $('dlg'), im = Array.from({ length: p.images }, (_, i) => i + 1);
+  d.replaceChildren(h('div', { class: 'row', style: 'position:sticky;top:0;margin-bottom:12px' }, h('button', { class: 'alt', style: 'background:var(--bg)', onclick: () => d.close() }, 'Fermer'), h('button', { onclick: e => enregistrer(p, e.currentTarget) }, 'Enregistrer les images')),
+    h('h3', { style: 'margin-bottom:6px' }, p.phrase), h('p', { class: 'soft', style: 'white-space:pre-wrap' }, p.legende), h('div', { class: 'full' }, im.map(i => h('img', { src: url(p, i), loading: 'lazy', alt: `Image ${i}` }))));
+  d.showModal();
+}
+// Menu de partage de l'iPad : toutes les images partent dans Photos d'un coup.
+async function enregistrer(p, btn) {
+  if (btn.fichiers) { try { await navigator.share({ files: btn.fichiers }); } catch (e) { if (e.name !== 'AbortError') say('Le partage a échoué.'); } return; }
+  await agir(btn, async () => {
+    btn.textContent = 'Préparation';
+    const f = await Promise.all(Array.from({ length: p.images }, async (_, i) => { const r = await fetch(url(p, i + 1)); if (!r.ok) throw Error('Ces images ne sont plus en ligne.'); return new File([await r.blob()], `${p.id}_${i + 1}.jpg`, { type: 'image/jpeg' }); }));
+    if (navigator.canShare?.({ files: f })) { btn.fichiers = f; btn.textContent = 'Envoyer dans Photos'; }
+    else { f.forEach((x, i) => setTimeout(() => { const a = h('a', { href: URL.createObjectURL(x), download: x.name }); a.click(); }, i * 250)); btn.textContent = 'Téléchargé'; }
+  });
+}
+function carte(p) {
+  const choix = decisions[p.id], enLigne = ['attente', 'envoi', 'erreur'].includes(p.etat) || p.etat === 'publie' && Date.now() - new Date(p.publie_le) < 864e5;
+  const mot = p.etat !== 'attente' ? ETATS[p.etat] : choix === 'non' ? 'Refusé' : choix === 'ok' || !reg.validation ? 'Prêt' : 'À valider';
+  const s = p.stats?.dernier;
+  return h('article', { class: 'post' }, h('header', {}, h('h3', {}, p.phrase), h('span', { class: 'tag' + (mot === 'À valider' || p.etat === 'erreur' ? ' hot' : '') }, `${heure(p.publie_le || p.creneau)}, ${mot.toLowerCase()}`)),
+    enLigne ? h('div', { class: 'band' }, h('img', { src: url(p, 'bande'), loading: 'lazy', alt: 'Aperçu des images du carrousel', onclick: () => ouvrir(p) })) : h('div', { class: 'band' }, h('img', { src: `${RAW}/publication/vignettes/${p.id}.jpg`, loading: 'lazy', style: 'height:110px', alt: 'Première image' })),
+    p.erreur ? h('p', { class: 'soft', style: 'margin-top:10px' }, p.erreur) : '', s ? h('p', { class: 'soft', style: 'margin:10px 0 0' }, `${fmt(s.vues)} vues, ${fmt(s.likes)} likes, ${fmt(s.partages)} partages, ${fmt(s.enregistrements)} enregistrements`) : '',
+    p.lien ? h('p', { style: 'margin:8px 0 0' }, h('a', { href: p.lien, target: '_blank', rel: 'noopener' }, 'Voir sur Instagram')) : '',
+    p.etat === 'attente' && choix !== 'non' ? h('div', { class: 'row' }, h('button', { class: 'alt', onclick: e => decider([p.id], 'non', e.currentTarget) }, 'Refuser'), reg.validation && choix !== 'ok' ? h('button', { onclick: e => decider([p.id], 'ok', e.currentTarget) }, 'Valider') : '') : '');
+}
+function vueFile() {
+  const vus = posts.filter(p => ETATS[p.etat]), avenir = vus.filter(p => p.etat !== 'publie' && p.etat !== 'perime').sort((a, b) => a.creneau < b.creneau ? -1 : 1), faits = vus.filter(p => p.etat === 'publie').sort((a, b) => a.publie_le < b.publie_le ? 1 : -1).slice(0, 20);
+  const av = avenir.filter(p => p.etat === 'attente' && !decisions[p.id]), out = [];
+  if (reg.validation && av.length > 1) out.push(h('p', { style: 'margin-top:20px' }, h('button', { style: 'width:100%', onclick: e => decider(av.map(p => p.id), 'ok', e.currentTarget) }, `Valider les ${av.length} carrousels`)));
+  for (const j of [...new Set(avenir.map(p => p.jour))]) out.push(h('h2', {}, jourNom(j)), ...avenir.filter(p => p.jour === j).map(carte));
+  if (!avenir.length) out.push(h('h2', {}, 'Rien de prévu'), h('p', { class: 'soft' }, images.length ? 'Le robot passe deux fois par heure et prépare aujourd’hui et demain.' : 'Commence par ajouter tes images. Le robot prépare ensuite les carrousels tout seul.'));
+  if (faits.length) out.push(h('h2', {}, 'Déjà publiés'), ...faits.map(carte));
+  return out;
+}
+
+// ---------- Images ----------
+async function reduire(f) {
+  const b = await createImageBitmap(f, { imageOrientation: 'from-image' }), k = Math.min(1, 1800 / Math.max(b.width, b.height));
+  if (Math.min(b.width, b.height) < 350) { b.close(); throw Error('trop petite'); }
+  const c = document.createElement('canvas'); c.width = Math.round(b.width * k); c.height = Math.round(b.height * k);
+  const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.imageSmoothingQuality = 'high'; g.drawImage(b, 0, 0, c.width, c.height); b.close();
+  const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', .9)); c.width = c.height = 0;
+  const buf = new Uint8Array(await blob.arrayBuffer()), emp = [...new Uint8Array(await crypto.subtle.digest('SHA-1', buf))].slice(0, 6).map(x => x.toString(16).padStart(2, '0')).join('');
+  let s = ''; for (let i = 0; i < buf.length; i += 32768) s += String.fromCharCode(...buf.subarray(i, i + 32768));
+  return { nom: emp + '.jpg', contents: btoa(s) };
+}
+async function ajouter(files, dossier, btn) {
+  await agir(btn, async () => {
+    if (!jeton) { connexion(); return; }
+    const la = new Set(images.map(i => i.split('/').pop())), rates = []; let lot = [], poids = 0, ajoutees = 0, doubles = 0;
+    const envoi = async () => { if (!lot.length) return; await ecrire(`Ajout de ${lot.length} images`, lot); images.push(...lot.map(x => x.path)); ajoutees += lot.length; lot = []; poids = 0; };
+    try {
+      for (const [i, f] of files.entries()) {
+        say(`Image ${i + 1} sur ${files.length}. Garde la page ouverte.`, 0);
+        try { const r = await reduire(f); if (la.has(r.nom)) { doubles++; continue; } la.add(r.nom); lot.push({ path: `${dossier}/${r.nom}`, contents: r.contents }); poids += r.contents.length; } catch { rates.push(f.name); }
+        if (poids > 6e6 || lot.length >= 20) await envoi();
+      }
+      await envoi();
+    } finally { dessiner(); }
+    say(`${ajoutees} ajoutées` + (doubles ? `, ${doubles} déjà là` : '') + (rates.length ? `, ${rates.length} trop petites ou illisibles` : '') + '.', 8000);
+  });
+}
+let dossierVu = 'images/tigres', combien = 48;
+function vueImages() {
+  const themes = [...new Set([...images.filter(i => i.startsWith('images/photos/') && i.split('/').length > 3).map(i => i.split('/')[2])])].sort();
+  const t = h('select', { id: 'theme' }, [...new Set([...themes, 'Voitures', 'Course', 'Mer', 'Soirées', 'Silhouettes', 'Voyage', 'Sport chic', 'Rue', 'Mélange'])].map(x => h('option', { value: x }, x)), h('option', { value: '+' }, 'Nouveau thème…'));
+  const nom = h('input', { id: 'nouveau', placeholder: 'Nom du thème', hidden: true, style: 'margin-top:8px' }); t.onchange = () => { nom.hidden = t.value !== '+'; };
+  const choix = (id, label, dossier) => { const i = h('input', { type: 'file', id, accept: 'image/*', multiple: true, hidden: true }), b = h('button', { onclick: () => { if (!jeton) return connexion(); if (dossier()) i.click(); else say('Écris le nom du thème.'); } }, label); i.onchange = () => { const f = [...i.files]; i.value = ''; if (f.length) ajouter(f, dossier(), b); }; return [b, i]; };
+  const dossierTheme = () => { const v = (t.value === '+' ? nom.value : t.value).trim().replace(/[\/\\#?%*:|"<>.]/g, ' ').trim(); return v && 'images/photos/' + v; };
+  const dossiers = [['images/tigres', 'Tigres'], ...themes.map(x => ['images/photos/' + x, x])]; if (images.some(i => /^images\/photos\/[^/]+$/.test(i))) dossiers.push(['images/photos', 'Sans thème']);
+  if (!dossiers.some(d => d[0] === dossierVu)) dossierVu = 'images/tigres';
+  const vues = images.filter(i => i.slice(0, i.lastIndexOf('/')) === dossierVu).reverse(), compte = d => images.filter(i => i.slice(0, i.lastIndexOf('/')) === d).length;
+  const suppr = h('button', { hidden: !sel.size, style: 'width:100%;margin-top:12px', onclick: e => { const b = e.currentTarget; if (!b.sur) { b.sur = 1; b.textContent = `Confirmer la suppression (${sel.size})`; return; } agir(b, async () => { const l = [...sel]; await ecrire(`Suppression de ${l.length} images`, [], l); images = images.filter(i => !sel.has(i)); sel.clear(); dessiner(); say('Supprimé.'); }); } }, `Supprimer ${sel.size}`);
+  return [h('h2', {}, 'Ajouter'), h('p', { class: 'soft' }, 'Choisis autant d’images que tu veux d’un coup. Elles sont allégées ici avant l’envoi, et les doublons sont écartés. Le dépôt est public : tes images le seront aussi.'),
+    h('div', { class: 'note' }, h('h3', { style: 'margin-bottom:10px' }, 'Tigres, pour la première image'), ...choix('ft', 'Ajouter des tigres', () => 'images/tigres')),
+    h('div', { class: 'note' }, h('h3', { style: 'margin-bottom:10px' }, 'Photos, pour la suite'), h('label', { for: 'theme', class: 'soft' }, 'Thème, pour savoir plus tard lequel marche'), t, nom, h('p', { style: 'margin:10px 0 0' }, ...choix('fp', 'Ajouter des photos', dossierTheme))),
+    h('h2', {}, 'En réserve'), h('select', { id: 'dossier', 'aria-label': 'Dossier affiché', onchange: e => { dossierVu = e.target.value; sel.clear(); combien = 48; dessiner(); } }, dossiers.map(([d, n]) => h('option', { value: d, selected: d === dossierVu }, `${n} (${compte(d)})`))),
+    h('p', { class: 'soft', style: 'margin:10px 0' }, vues.length ? 'Touche des images pour les sélectionner et les supprimer.' : 'Ce dossier est vide.'),
+    h('div', { class: 'grid' }, vues.slice(0, combien).map(i => h('button', { class: sel.has(i) ? 'on' : '', 'aria-pressed': sel.has(i), 'aria-label': 'Image ' + i.split('/').pop(), onclick: e => { const b = e.currentTarget; sel.has(i) ? sel.delete(i) : sel.add(i); b.classList.toggle('on'); b.setAttribute('aria-pressed', sel.has(i)); suppr.hidden = !sel.size; suppr.sur = 0; suppr.textContent = `Supprimer ${sel.size}`; } }, h('img', { src: `${RAW}/main/${enc(i)}`, loading: 'lazy', alt: '' })))), suppr,
+    vues.length > combien ? h('p', { style: 'margin-top:12px' }, h('button', { class: 'alt', style: 'width:100%', onclick: () => { combien += 96; dessiner(); } }, 'Voir plus')) : ''].flat();
+}
+
+// ---------- Réglages ----------
+const STYLES = { bw_high_contrast: 'Noir et blanc contrasté', bw_soft_film: 'Noir et blanc doux', moody_desaturated: 'Désaturé sombre', warm_vintage_dark: 'Vintage chaud', cool_editorial: 'Froid éditorial' };
+function vueReglages() {
+  const r = structuredClone(reg); let ph = phrases;
+  const opt = (label, aide, champ) => h('div', { class: 'opt' }, h('div', {}, h('label', champ.id ? { for: champ.id } : {}, label), aide ? h('p', { class: 'soft' }, aide) : ''), champ);
+  const bool = k => h('input', { type: 'checkbox', id: 'r-' + k, checked: !!r[k], onchange: e => r[k] = e.target.checked });
+  const num = (k, min, max) => h('input', { class: 'w', type: 'number', inputMode: 'numeric', id: 'r-' + k, min, max, value: r[k], onchange: e => { r[k] = Math.min(max, Math.max(min, Math.round(+e.target.value) || min)); e.target.value = r[k]; } });
+  const hm = k => h('input', { class: 'w', type: 'time', id: 'r-' + k, value: r[k], onchange: e => { if (e.target.value) r[k] = e.target.value; } });
+  const themes = [...new Set(images.filter(i => /^images\/photos\/.+\//.test(i)).map(i => i.split('/')[2]))].sort();
+  const liste = (nom, val, set, inverse) => opt(nom, '', h('input', { type: 'checkbox', 'aria-label': nom, checked: val, onchange: e => set(e.target.checked) }));
+  return [h('h2', {}, 'Rythme'), opt('Pause', 'Le robot ne prépare et ne publie plus rien.', bool('pause')), opt('Valider avant de publier', 'Sans validation, tout part automatiquement.', bool('validation')),
+    opt('Carrousels par jour', 'De 1 à 20. Commence bas : le compte est encore petit.', num('par_jour', 1, 20)), opt('Première heure', '', hm('debut')), opt('Dernière heure', '', hm('fin')),
+    opt('Ralentir si les vues chutent', 'Rythme divisé par deux, avec un message ici.', bool('frein')),
+    h('p', { style: 'margin:14px 0 6px' }, h('label', { for: 'r-h' }, 'Heures précises'), h('br'), h('span', { class: 'soft' }, 'Facultatif, par exemple 08:15, 12:30, 21:00. Elles remplacent les réglages au-dessus.')),
+    h('input', { id: 'r-h', value: r.heures.join(', '), onchange: e => { r.heures = (e.target.value.match(/\d{1,2}[:h]\d{2}/g) || []).map(x => x.replace('h', ':').padStart(5, '0')).filter(x => x < '24:00' && x.slice(3) < '60').slice(0, 20); e.target.value = r.heures.join(', '); } }),
+    h('h2', {}, 'Contenu'), opt('Photos après le tigre', '', num('photos_par_carrousel', 1, 9)),
+    opt('Tigre', '« Les deux » permet de comparer.', h('select', { id: 'r-mep', class: 'w', onchange: e => r.mise_en_page = e.target.value }, [['encadre', 'Encadré'], ['plein', 'Plein écran'], ['deux', 'Les deux']].map(([v, n]) => h('option', { value: v, selected: r.mise_en_page === v }, n)))),
+    h('h2', {}, 'Couleurs des photos'), ...Object.entries(STYLES).map(([k, n]) => liste(n, r.styles.includes(k), on => { r.styles = on ? [...new Set([...r.styles, k])] : r.styles.filter(x => x !== k); })),
+    ...(themes.length ? [h('h2', {}, 'Thèmes utilisés'), ...themes.map(t => liste(t, !r.themes_coupes.includes(t), on => { r.themes_coupes = on ? r.themes_coupes.filter(x => x !== t) : [...r.themes_coupes, t]; }))] : []),
+    h('h2', {}, 'Textes'), h('label', { for: 'r-leg' }, 'Légendes'), h('p', { class: 'soft' }, 'Une par ligne, tirée au hasard. {phrase} reprend la phrase du tigre.'), h('textarea', { id: 'r-leg', rows: 3, value: r.legendes.join('\n'), onchange: e => r.legendes = e.target.value.split('\n').map(x => x.trim()).filter(Boolean) }),
+    h('p', { style: 'margin:14px 0 6px' }, h('label', { for: 'r-tag' }, 'Hashtags'), h('br'), h('span', { class: 'soft' }, 'Cinq au maximum.')), h('input', { id: 'r-tag', value: r.hashtags.join(' '), onchange: e => { r.hashtags = e.target.value.split(/[\s,]+/).filter(Boolean).map(x => '#' + x.replace(/^#+/, '')).slice(0, 5); e.target.value = r.hashtags.join(' '); } }),
+    h('p', { style: 'margin:18px 0 6px' }, h('label', { for: 'r-ph' }, 'Phrases'), h('br'), h('span', { class: 'soft' }, `Une par ligne. Une ligne qui commence par # ouvre un groupe, pour comparer les tons.${etat.phrases_neuves != null ? ` ${etat.phrases_neuves} jamais utilisées.` : ''}`)), h('textarea', { id: 'r-ph', rows: 14, spellcheck: false, value: ph, oninput: e => ph = e.target.value }),
+    h('button', { style: 'width:100%;margin-top:16px', onclick: e => { const b = e.currentTarget; document.activeElement?.blur?.(); agir(b, async () => { const a = [fichier('reglages.json', r)]; if (ph !== phrases) a.push(fichier('phrases.txt', ph.trim() + '\n')); await ecrire('Réglages', a); reg = r; phrases = ph; dessiner(); say('Réglages enregistrés. Ils s’appliquent aux prochains carrousels.'); }); } }, 'Enregistrer les réglages'),
+    h('p', { style: 'margin-top:26px' }, h('button', { class: 'alt', onclick: connexion }, 'Clé GitHub de cet appareil'))];
+}
+
+// ---------- Chiffres ----------
+const METR = { vues: 'Vues', partages: 'Partages', enregistrements: 'Enregistrements', likes: 'Likes', abonnes: 'Abonnés gagnés', commentaires: 'Commentaires' };
+const JAL = { 24: '24 h', 72: '3 jours', 168: '7 jours' };
+const tranche = p => { const a = p.heure - p.heure % 3; return `${a} h à ${a + 3} h`; };
+const DIMS = { 'Heure': p => [tranche(p)], 'Jour': p => [p.jour_semaine], 'Ton de la phrase': p => [p.groupe], 'Longueur de la phrase': p => [p.mots <= 3 ? '1 à 3 mots' : p.mots <= 5 ? '4 ou 5 mots' : '6 mots et plus'], 'Thèmes des photos': p => [...new Set(p.themes)],
+  'Présentation du tigre': p => [p.mise_en_page === 'plein' ? 'Plein écran' : 'Encadré'], 'Lumière du tigre': p => [p.mesures.lumiere < 85 ? 'Sombre' : p.mesures.lumiere < 125 ? 'Moyenne' : 'Claire'], 'Couleur du tigre': p => [p.mesures.saturation < 25 ? 'Presque noir et blanc' : p.mesures.chaleur > 35 ? 'Chaude' : p.mesures.chaleur < 0 ? 'Froide' : 'Neutre'],
+  'Photos en noir et blanc': p => { const n = p.styles.filter(s => s.startsWith('bw')).length; return [n === 0 ? 'Aucune' : n < 3 ? '1 ou 2' : '3 et plus']; }, 'Légende': p => [p.modele_legende], 'Tigre': p => [p.tigre.split('/').pop()] };
+const val = p => p.stats?.[jalon]?.[metrique];
+const mesures = () => posts.filter(p => p.etat === 'publie' && val(p) != null);
+function moyennes(f, l) { const m = {}; for (const p of l) for (const k of f(p)) (m[k] ||= []).push(val(p)); return Object.entries(m).map(([k, v]) => ({ k, n: v.length, m: v.reduce((a, b) => a + b, 0) / v.length })).sort((a, b) => b.m - a.m); }
+function vueChiffres() {
+  const pub = posts.filter(p => p.etat === 'publie'), l = mesures(), tot = k => pub.reduce((s, p) => s + (p.stats?.dernier?.[k] || 0), 0), ab = Object.entries(etat.abonnes || {}).sort(), out = [];
+  out.push(h('h2', {}, 'Depuis le début'), h('div', { class: 'nums' }, [['Publiés', pub.length], ['Vues', tot('vues')], ['Partages', tot('partages')], ['Enregistrements', tot('enregistrements')], ['Abonnés', ab.length ? ab.at(-1)[1] : null]].map(([n, v]) => h('div', {}, h('b', {}, fmt(v)), h('span', { class: 'soft' }, n)))));
+  out.push(h('h2', {}, 'Analyser avec Claude'), h('p', { class: 'soft' }, 'Copie le bilan dans une conversation avec Claude. Il répond avec des réglages et des phrases à coller ici.'),
+    h('div', { class: 'row' }, h('button', { disabled: !pub.length, onclick: async () => { const t = bilan(); try { await navigator.clipboard.writeText(t); say('Bilan copié.'); } catch { montrer(t); } } }, 'Copier le bilan'), h('button', { class: 'alt', onclick: coller }, 'Coller sa réponse')));
+  out.push(h('h2', {}, 'Ce qui marche'), h('div', { class: 'row' }, h('select', { id: 'm', 'aria-label': 'Mesure', onchange: e => { metrique = e.target.value; dessiner(); } }, Object.entries(METR).map(([k, n]) => h('option', { value: k, selected: k === metrique }, n))), h('select', { id: 'j', 'aria-label': 'Délai', onchange: e => { jalon = e.target.value; dessiner(); } }, Object.entries(JAL).map(([k, n]) => h('option', { value: k, selected: k === jalon }, 'Après ' + n)))));
+  if (!l.length) { out.push(h('p', { class: 'soft', style: 'margin-top:14px' }, `Pas encore de chiffres à ${JAL[jalon]}. Les premiers arrivent une fois ce délai passé.`)); return out; }
+  out.push(h('p', { class: 'soft', style: 'margin-top:12px' }, `Moyenne par carrousel, sur ${l.length} mesurés. En gris : moins de 10 carrousels, trop peu pour conclure.`));
+  for (const [nom, f] of Object.entries(DIMS)) {
+    const m = moyennes(f, l); if (m.length < 2) continue; const max = Math.max(...m.map(x => x.m), 1);
+    out.push(h('h3', { style: 'margin:22px 0 6px' }, nom), ...m.slice(0, 8).map(x => h('div', { class: 'bar' + (x.n < 10 ? ' few' : '') }, h('span', { title: x.k }, x.k), h('span', {}, h('i', { style: `width:${x.m / max * 100}%` })), h('b', {}, x.m < 10 ? x.m.toFixed(1).replace('.', ',') : fmt(x.m), h('small', {}, ` /${x.n}`)))));
+  }
+  const tri = [...l].sort((a, b) => val(b) - val(a));
+  out.push(h('h2', {}, 'Les meilleurs'), ...tri.slice(0, 3).map(carte)); if (tri.length > 6) out.push(h('h2', {}, 'Les moins bons'), ...tri.slice(-3).reverse().map(carte));
+  return out;
+}
+function bilan() {
+  const pub = posts.filter(p => p.etat === 'publie').sort((a, b) => a.publie_le < b.publie_le ? -1 : 1), g = { metrique, jalon }, L = [];
+  L.push('Voici les chiffres de mon compte Instagram de carrousels automatiques. Chaque carrousel : un tigre avec une phrase manuscrite, puis des photos.', '',
+    'Analyse ce qui marche et ce qui ne marche pas selon chaque paramètre. Dis clairement quand il y a trop peu de carrousels pour conclure. Propose une ou deux choses à tester, pas plus.',
+    'Termine par un bloc ```json au format exact ci-dessous, avec seulement ce qui change :', '```json', '{"reglages": {"par_jour": 4}, "phrases_ajouter": {"Nom du groupe": ["phrase"]}, "phrases_retirer": ["phrase"]}', '```',
+    'Réglages possibles : par_jour (1 à 20), debut et fin (HH:MM), heures (liste de HH:MM, vide = réparties), photos_par_carrousel (1 à 9), mise_en_page (encadre, plein, deux), styles (' + Object.keys(STYLES).join(', ') + '), themes_coupes (liste de thèmes à ne plus utiliser), legendes (liste, {phrase} autorisé), hashtags (5 maximum).', '', '## Réglages actuels', JSON.stringify(reg), '');
+  for (const j of ['24', '72', '168']) for (const m of ['vues', 'partages', 'enregistrements']) { jalon = j; metrique = m; const l = mesures(); if (l.length < 2) continue; L.push(`## ${METR[m]} après ${JAL[j]} (moyenne, nombre de carrousels)`); for (const [nom, f] of Object.entries(DIMS)) { const x = moyennes(f, l); if (x.length > 1) L.push(`- ${nom} : ` + x.slice(0, 12).map(y => `${y.k} ${y.m.toFixed(1)} (${y.n})`).join(' ; ')); } L.push(''); }
+  ({ metrique, jalon } = g);
+  const c = v => v == null ? '' : v;
+  L.push(`## Détail des ${Math.min(150, pub.length)} derniers`, 'date;heure;phrase;groupe;thèmes;tigre;présentation;lumière;vues 24h;vues 3j;vues 7j;portée;likes;partages;enregistrements;abonnés');
+  for (const p of pub.slice(-150)) { const s = p.stats || {}, d = s.dernier || {}; L.push([p.publie_le.slice(0, 10), p.publie_le.slice(11, 16), p.phrase.replace(/;/g, ','), p.groupe, p.themes.join('+'), p.tigre.split('/').pop(), p.mise_en_page, p.mesures.lumiere, c(s[24]?.vues), c(s[72]?.vues), c(s[168]?.vues), c(d.portee), c(d.likes), c(d.partages), c(d.enregistrements), c(d.abonnes)].join(';')); }
+  L.push('', '## Phrases refusées à la main', posts.filter(p => p.etat === 'refuse').map(p => p.phrase).join(' / ') || 'aucune', '', '## Phrases en réserve', phrases);
+  return L.join('\n');
+}
+function montrer(t) { const d = $('dlg'), a = h('textarea', { rows: 18, readOnly: true, value: t }); d.replaceChildren(h('p', {}, 'Sélectionne tout et copie.'), a, h('button', { style: 'margin-top:12px', onclick: () => d.close() }, 'Fermer')); d.showModal(); a.select(); }
+function coller() {
+  const d = $('dlg'), a = h('textarea', { rows: 10, id: 'rep', placeholder: 'Colle ici toute la réponse de Claude' }), z = h('div', { style: 'margin-top:12px' });
+  a.oninput = () => {
+    z.replaceChildren(); if (!a.value.trim()) return;
+    try {
+      const t = a.value.replace(/[“”]/g, '"'), b = t.match(/```(?:json)?\s*(\{[\s\S]*?\})\s*```/g)?.at(-1).replace(/```(?:json)?/g, '') || t.slice(t.indexOf('{'), t.lastIndexOf('}') + 1), j = JSON.parse(b), r = structuredClone(reg), dit = [];
+      const hm = x => /^([01]\d|2[0-3]):[0-5]\d$/.test(x), L = x => Array.isArray(x) && x.every(y => typeof y === 'string');
+      const ok = { par_jour: v => Number.isInteger(v) && v >= 1 && v <= 20, photos_par_carrousel: v => Number.isInteger(v) && v >= 1 && v <= 9, debut: hm, fin: hm, heures: v => L(v) && v.every(hm) && v.length <= 20, mise_en_page: v => ['encadre', 'plein', 'deux'].includes(v), styles: v => L(v) && v.length && v.every(x => STYLES[x]), themes_coupes: L, legendes: v => L(v) && v.length, hashtags: v => L(v) && v.length <= 5 };
+      for (const [k, v] of Object.entries(j.reglages || {})) if (ok[k]?.(v)) { if (JSON.stringify(v) !== JSON.stringify(r[k])) { dit.push(`${k} : ${JSON.stringify(r[k])} devient ${JSON.stringify(v)}`); r[k] = v; } } else dit.push(`${k} ignoré : valeur non prévue`);
+      let ph = phrases; const la = new Set(ph.split('\n').map(x => x.trim().toLowerCase())), out = new Set((j.phrases_retirer || []).map(x => String(x).trim().toLowerCase())); let nb = 0;
+      const retirees = ph.split('\n').filter(x => out.has(x.trim().toLowerCase())).length; ph = ph.split('\n').filter(x => !out.has(x.trim().toLowerCase())).join('\n');
+      for (const [g, l] of Object.entries(Array.isArray(j.phrases_ajouter) ? { Nouveau: j.phrases_ajouter } : j.phrases_ajouter || {})) { const n = l.map(x => String(x).replace(/\s+/g, ' ').trim().replace(/^#+\s*/, '')).filter(x => x && x.length <= 80 && !la.has(x.toLowerCase())); if (!n.length) continue; nb += n.length; n.forEach(x => la.add(x.toLowerCase())); const li = ph.split('\n'), at = li.findIndex(x => x.replace(/^#+\s*/, '').trim() === g && x.startsWith('#')); if (at < 0) ph = ph.trimEnd() + `\n\n# ${g}\n${n.join('\n')}\n`; else { li.splice(at + 1, 0, ...n); ph = li.join('\n'); } }
+      if (nb) dit.push(`${nb} phrases ajoutées`); if (retirees) dit.push(`${retirees} phrases retirées`);
+      if (!dit.length) { z.append(h('p', {}, 'Rien à changer dans cette réponse.')); return; }
+      z.append(h('h3', {}, 'Ce qui va changer'), h('ul', {}, dit.map(x => h('li', { style: 'overflow-wrap:anywhere' }, x))), h('button', { style: 'width:100%', onclick: e => agir(e.currentTarget, async () => { const c = [fichier('reglages.json', r)]; if (ph !== phrases) c.push(fichier('phrases.txt', ph)); await ecrire('Réglages proposés par Claude', c); reg = r; phrases = ph; d.close(); dessiner(); say('Appliqué.'); }) }, 'Appliquer'));
+    } catch { z.append(h('p', { class: 'soft' }, 'Je ne trouve pas de bloc de réglages lisible dans ce texte.')); }
+  };
+  d.replaceChildren(h('h2', { style: 'margin-top:0' }, 'La réponse de Claude'), a, z, h('p', { style: 'margin-top:16px' }, h('button', { class: 'alt', onclick: () => d.close() }, 'Fermer'))); d.showModal();
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden && !occupe && !$('dlg').open && tab !== 'reglages' && !sel.size) charger(); });
+charger();
+}
+</script></body></html>

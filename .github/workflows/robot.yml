@@ -1,0 +1,35 @@
+name: Robot
+on:
+  schedule:
+    - cron: '7,37 * * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['reglages.json', 'phrases.txt', 'decisions.json', 'images/**']
+permissions:
+  contents: write
+concurrency:
+  group: robot
+  cancel-in-progress: false
+jobs:
+  tourner:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      # Les images ne sont pas toutes téléchargées : le robot va chercher seulement celles qu'il utilise.
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            robot
+            donnees
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: robot/requirements.txt
+      - run: pip install -q -r robot/requirements.txt
+      - run: python robot/robot.py
+        env:
+          INSTAGRAM_TOKEN: ${{ secrets.INSTAGRAM_TOKEN }}
+          JETON_GITHUB: ${{ secrets.JETON_GITHUB }}
+          GITHUB_TOKEN: ${{ github.token }}

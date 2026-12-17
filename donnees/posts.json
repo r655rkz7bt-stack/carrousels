@@ -4,7 +4,7 @@
   "jour": "2026-12-17",
   "n": 2,
   "creneau": "2026-12-17T20:21:00+01:00",
-  "etat": "attente",
+  "etat": "refuse",
   "phrase": "Nobody taught me this",
   "groupe": "Discret",
   "mots": 4,
@@ -46,7 +46,7 @@
   "jour": "2026-12-18",
   "n": 0,
   "creneau": "2026-12-18T10:43:00+01:00",
-  "etat": "attente",
+  "etat": "refuse",
   "phrase": "I want a life that fits",
   "groupe": "Ambition",
   "mots": 6,
@@ -88,7 +88,7 @@
   "jour": "2026-12-18",
   "n": 1,
   "creneau": "2026-12-18T15:13:00+01:00",
-  "etat": "attente",
+  "etat": "refuse",
   "phrase": "Soft things survive too",
   "groupe": "Doux",
   "mots": 4,
@@ -130,7 +130,7 @@
   "jour": "2026-12-18",
   "n": 2,
   "creneau": "2026-12-18T20:03:00+01:00",
-  "etat": "attente",
+  "etat": "refuse",
   "phrase": "I bite when I am scared",
   "groupe": "Sauvage",
   "mots": 6,
@@ -165,6 +165,132 @@
   },
   "modele_legende": "{phrase}",
   "legende": "I bite when I am scared\n\n#mood #quotes #filmphotography #aesthetic #tiger",
+  "images": 6
+ },
+ {
+  "id": "261218-01-8097",
+  "jour": "2026-12-18",
+  "n": 0,
+  "creneau": "2026-12-18T10:43:00+01:00",
+  "etat": "attente",
+  "phrase": "I came back different",
+  "groupe": "Devenir",
+  "mots": 4,
+  "phrase_deja_vue": 0,
+  "tigre": "images/tigres/IMG_2079.JPG",
+  "photos": [
+   "images/photos/IMG_2227.jpeg",
+   "images/photos/IMG_2206.jpeg",
+   "images/photos/IMG_2166.jpeg",
+   "images/photos/IMG_2241.jpeg",
+   "images/photos/IMG_2133.jpeg"
+  ],
+  "themes": [
+   "mélange",
+   "mélange",
+   "mélange",
+   "mélange",
+   "mélange"
+  ],
+  "styles": [
+   "warm_vintage_dark",
+   "moody_desaturated",
+   "moody_desaturated",
+   "bw_high_contrast",
+   "cool_editorial"
+  ],
+  "mise_en_page": "encadre",
+  "mesures": {
+   "lumiere": 127,
+   "saturation": 20,
+   "chaleur": 17
+  },
+  "modele_legende": ".",
+  "legende": ".\n\n#mood #quotes #filmphotography #aesthetic #tiger",
+  "images": 6
+ },
+ {
+  "id": "261218-02-5632",
+  "jour": "2026-12-18",
+  "n": 1,
+  "creneau": "2026-12-18T15:13:00+01:00",
+  "etat": "attente",
+  "phrase": "I keep choosing the hard door",
+  "groupe": "Ambition",
+  "mots": 6,
+  "phrase_deja_vue": 0,
+  "tigre": "images/tigres/IMG_2077.JPG",
+  "photos": [
+   "images/photos/IMG_2225.jpeg",
+   "images/photos/IMG_2158.jpeg",
+   "images/photos/IMG_2211.jpeg",
+   "images/photos/IMG_2222.jpeg",
+   "images/photos/IMG_2179.jpeg"
+  ],
+  "themes": [
+   "mélange",
+   "mélange",
+   "mélange",
+   "mélange",
+   "mélange"
+  ],
+  "styles": [
+   "warm_vintage_dark",
+   "bw_soft_film",
+   "bw_high_contrast",
+   "cool_editorial",
+   "moody_desaturated"
+  ],
+  "mise_en_page": "encadre",
+  "mesures": {
+   "lumiere": 101,
+   "saturation": 43,
+   "chaleur": 33
+  },
+  "modele_legende": "{phrase}",
+  "legende": "I keep choosing the hard door\n\n#mood #quotes #filmphotography #aesthetic #tiger",
+  "images": 6
+ },
+ {
+  "id": "261218-03-42f7",
+  "jour": "2026-12-18",
+  "n": 2,
+  "creneau": "2026-12-18T20:03:00+01:00",
+  "etat": "attente",
+  "phrase": "I was never the quiet type",
+  "groupe": "Sauvage",
+  "mots": 6,
+  "phrase_deja_vue": 0,
+  "tigre": "images/tigres/IMG_2237.JPG",
+  "photos": [
+   "images/photos/IMG_2152.jpeg",
+   "images/photos/IMG_2188.jpeg",
+   "images/photos/IMG_2207.jpeg",
+   "images/photos/IMG_2182.jpeg",
+   "images/photos/IMG_2217.jpeg"
+  ],
+  "themes": [
+   "mélange",
+   "mélange",
+   "mélange",
+   "mélange",
+   "mélange"
+  ],
+  "styles": [
+   "bw_soft_film",
+   "bw_soft_film",
+   "bw_high_contrast",
+   "bw_high_contrast",
+   "bw_soft_film"
+  ],
+  "mise_en_page": "encadre",
+  "mesures": {
+   "lumiere": 77,
+   "saturation": 64,
+   "chaleur": -28
+  },
+  "modele_legende": ".",
+  "legende": ".\n\n#mood #quotes #filmphotography #aesthetic #tiger",
   "images": 6
  }
 ]

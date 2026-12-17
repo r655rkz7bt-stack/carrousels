@@ -43,7 +43,7 @@ const local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 const owner = local ? 'local' : location.hostname.split('.')[0], repo = local ? 'local' : location.pathname.split('/')[1] || location.hostname;
 const API = local && test || 'https://api.github.com', CLE = 'jeton-' + repo;
 const RAW = local && test ? test + '/raw' : `https://raw.githubusercontent.com/${owner}/${repo}`;
-let jeton = mem.get(CLE), tab = 'file', reg, decisions = {}, posts = [], etat = {}, phrases = '', images = [], occupe = false, sel = new Set(), metrique = 'vues', jalon = '72';
+let jeton = mem.get(CLE), tab = 'file', reg, decisions = {}, posts = [], etat = {}, phrases = '', connexionIG = {}, images = [], occupe = false, sel = new Set(), metrique = 'vues', jalon = '72';
 const enc = p => p.split('/').map(encodeURIComponent).join('/');
 const say = (s, ms = 3500) => { $('say').textContent = s; $('say').hidden = false; clearTimeout(say.t); if (ms) say.t = setTimeout(() => $('say').hidden = true, ms); };
 const fmt = n => n == null ? '–' : Math.round(n).toLocaleString('fr-FR');
@@ -81,11 +81,11 @@ async function agir(btn, f) { if (occupe) return; occupe = true; if (btn) btn.di
 
 async function charger() {
   try {
-    [reg, decisions, posts, etat, phrases] = await Promise.all([lire('reglages.json'), lire('decisions.json'), lire('donnees/posts.json'), lire('donnees/etat.json'), lire('phrases.txt', false)]);
+    [reg, decisions, posts, etat, phrases, connexionIG] = await Promise.all([lire('reglages.json'), lire('decisions.json'), lire('donnees/posts.json'), lire('donnees/etat.json'), lire('phrases.txt', false), lire('connexion.json').catch(() => ({}))]);
     const a = await (await gh(`/repos/${owner}/${repo}/git/trees/main?recursive=1`)).json();
     images = a.tree.filter(x => x.type === 'blob' && /^images\/(tigres|photos)\/.+\.(jpe?g|png|webp|heic|heif)$/i.test(x.path)).map(x => x.path);
     dessiner();
-  } catch (e) { $('etat').textContent = e.message; if (!jeton) connexion(); }
+  } catch (e) { $('etat').textContent = e.message; if (!jeton && !$('dlg').open) connexion(); }
 }
 
 function connexion() {
@@ -103,7 +103,7 @@ function dessiner() {
   $('nav').replaceChildren(...Object.entries(TABS).map(([k, v]) => h('button', { onclick: () => { tab = k; sel.clear(); dessiner(); scrollTo(0, 0); }, ...(tab === k ? { 'aria-current': 'page' } : {}) }, v)));
   const d = etat.tour && new Date(etat.tour);
   $('etat').replaceChildren(etat.compte?.nom ? `@${etat.compte.nom}. ` : '', d ? `Dernier passage ${jourNom(etat.tour.slice(0, 10)).toLowerCase()} à ${d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}.` : 'Le robot n’est pas encore passé.', reg.pause ? ' En pause.' : '', jeton ? h('button', { class: 'alt', style: 'display:flex;margin-top:10px', onclick: e => agir(e.currentTarget, async () => { await ecrire('Lancement du robot', [fichier('relance.json', { le: new Date().toISOString() })]); say('C’est lancé. Résultat dans deux ou trois minutes.', 6000); }) }, 'Lancer le robot maintenant') : '');
-  const n = [...(etat.messages || [])]; if (!jeton) n.unshift('');
+  const n = [...(etat.messages || [])]; if (connexionIG.message && (!connexionIG.ok || !etat.compte)) n.unshift((connexionIG.ok ? '' : 'Connexion Instagram : ') + connexionIG.message); if (!jeton) n.unshift('');
   $('notes').replaceChildren(...n.map(m => m ? h('div', { class: 'note' }, m) : h('div', { class: 'note' }, h('p', {}, 'Cette page est en lecture seule sur cet appareil.'), h('button', { onclick: connexion }, 'Ajouter ma clé GitHub'))));
   $('vue').replaceChildren(...({ file: vueFile, images: vueImages, reglages: vueReglages, chiffres: vueChiffres })[tab]());
 }
@@ -224,6 +224,7 @@ function vueReglages() {
     h('p', { style: 'margin:14px 0 6px' }, h('label', { for: 'r-tag' }, 'Hashtags'), h('br'), h('span', { class: 'soft' }, 'Cinq au maximum.')), h('input', { id: 'r-tag', value: r.hashtags.join(' '), onchange: e => { r.hashtags = e.target.value.split(/[\s,]+/).filter(Boolean).map(x => '#' + x.replace(/^#+/, '')).slice(0, 5); e.target.value = r.hashtags.join(' '); } }),
     h('p', { style: 'margin:18px 0 6px' }, h('label', { for: 'r-ph' }, 'Phrases'), h('br'), h('span', { class: 'soft' }, `Une par ligne. Une ligne qui commence par # ouvre un groupe, pour comparer les tons.${etat.phrases_neuves != null ? ` ${etat.phrases_neuves} jamais utilisées.` : ''}`)), h('textarea', { id: 'r-ph', rows: 14, spellcheck: false, value: ph, oninput: e => ph = e.target.value }),
     h('button', { style: 'width:100%;margin-top:16px', onclick: e => { const b = e.currentTarget; document.activeElement?.blur?.(); agir(b, async () => { const a = [fichier('reglages.json', r)]; if (ph !== phrases) a.push(fichier('phrases.txt', ph.trim() + '\n')); await ecrire('Réglages', a); reg = r; phrases = ph; dessiner(); say('Réglages enregistrés. Ils s’appliquent aux prochains carrousels.'); }); } }, 'Enregistrer les réglages'),
+    h('h2', {}, 'Instagram'), etat.compte?.nom ? h('p', {}, `Connecté : @${etat.compte.nom}.`) : h('div', {}, h('p', { class: 'soft' }, 'Adresse de retour à donner à Meta, dans « Redirect URL » :'), h('input', { id: 'retour', readOnly: true, value: RETOUR, onclick: e => e.target.select() }), h('p', { style: 'margin-top:10px' }, h('button', { class: 'alt', onclick: () => navigator.clipboard.writeText(RETOUR).then(() => say('Adresse copiée.'), () => $('retour').select()) }, 'Copier l’adresse'))),
     h('p', { style: 'margin-top:26px' }, h('button', { class: 'alt', onclick: connexion }, 'Clé GitHub de cet appareil'))];
 }
 
@@ -287,6 +288,16 @@ function coller() {
   };
   d.replaceChildren(h('h2', { style: 'margin-top:0' }, 'La réponse de Claude'), a, z, h('p', { style: 'margin-top:16px' }, h('button', { class: 'alt', onclick: () => d.close() }, 'Fermer'))); d.showModal();
 }
+// Retour de Meta après la connexion : le code ne sert qu'une fois, et seulement avec le secret de l'app.
+const RETOUR = location.origin + location.pathname.replace(/index\.html$/, ''), retour = new URLSearchParams(location.search), code = retour.get('code');
+async function finirInstagram() {
+  const envoyer = async () => { await ecrire('Connexion Instagram', [fichier('connexion.json', { code, retour: RETOUR })]); say('Connexion en cours. Résultat ici dans deux minutes.', 0); setTimeout(() => { $('say').hidden = true; charger(); }, 100000); };
+  const d = $('dlg'); d.replaceChildren(h('h2', {}, 'Terminer la connexion Instagram'), h('p', {}, 'Meta a donné son accord. Il reste à envoyer cette réponse au robot, qui range la clé tout seul. Fais-le maintenant : elle expire vite.'), jeton ? '' : h('input', { type: 'password', id: 'cle2', placeholder: 'Ta clé GitHub (github_pat_…)', autocomplete: 'off', style: 'margin-bottom:12px' }),
+    h('button', { style: 'width:100%', onclick: e => agir(e.currentTarget, async () => { if (!jeton) { jeton = $('cle2').value.trim(); try { await gh(`/repos/${owner}/${repo}`); } catch (x) { jeton = null; throw x; } mem.set(CLE, jeton); } await envoyer(); d.close(); }) }, 'Terminer'));
+  if (!d.open) d.showModal();
+}
+if (code) { history.replaceState(null, '', RETOUR + (test ? '?api=' + encodeURIComponent(test) : '')); finirInstagram(); }
+else if (retour.get('error')) say('Meta a annulé la connexion : ' + (retour.get('error_description') || retour.get('error')), 9000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && !occupe && !$('dlg').open && tab !== 'reglages' && !sel.size) charger(); });
 charger();
 }

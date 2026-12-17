@@ -32,6 +32,8 @@ Ton compte doit être public et professionnel (Créateur ou Entreprise).
 4. Ajoute ton compte comme Instagram Tester, puis accepte l'invitation sur instagram.com dans Safari : Settings, Website permissions, Apps and websites, Tester invites.
 5. Touche « Generate token », puis copie la clé dans Settings, Secrets and variables, Actions, sous le nom `INSTAGRAM_TOKEN`.
 
+**Si l'ajout du compte ou « Generate token » ne marche pas chez Meta :** ajoute les secrets `META_APP_ID` et `META_APP_SECRET` (App settings, Basic), mets l'adresse de ta page de contrôle dans « Redirect URL », puis ouvre la « Login URL » dans Safari. Le robot récupère et range la clé tout seul.
+
 Tant que cette étape n'est pas faite, rien n'est publié : tu peux enregistrer les images depuis l'onglet File et les poster à la main.
 
 ## À savoir

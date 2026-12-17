@@ -4,12 +4,12 @@
  "stock": {
   "tigres": 37,
   "photos": {
-   "mélange": 50
+   "mélange": 100
   }
  },
- "phrases_neuves": 60,
+ "phrases_neuves": 56,
  "messages": [
   "Instagram n’est pas encore connecté : les carrousels sont préparés, mais pas publiés."
  ],
- "tour": "2026-12-17T19:56:56.128138+01:00"
+ "tour": "2026-12-17T20:03:04.960552+01:00"
 }

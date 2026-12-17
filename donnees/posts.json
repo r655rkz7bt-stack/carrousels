@@ -256,7 +256,7 @@
   "jour": "2026-12-18",
   "n": 2,
   "creneau": "2026-12-18T20:03:00+01:00",
-  "etat": "attente",
+  "etat": "envoi",
   "phrase": "I was never the quiet type",
   "groupe": "Sauvage",
   "mots": 6,
@@ -294,22 +294,22 @@
   "images": 6
  },
  {
-  "id": "261218-02-df89",
+  "id": "261218-02-396f",
   "jour": "2026-12-18",
   "n": 1,
   "creneau": "2026-12-18T15:13:00+01:00",
   "etat": "attente",
-  "phrase": "I am learning to take space",
+  "phrase": "I was almost someone else",
   "groupe": "Devenir",
-  "mots": 6,
+  "mots": 5,
   "phrase_deja_vue": 0,
-  "tigre": "images/tigres/IMG_2224.JPG",
+  "tigre": "images/tigres/IMG_2246.JPG",
   "photos": [
-   "images/photos/IMG_2210.jpeg",
-   "images/photos/IMG_2255.jpeg",
-   "images/photos/IMG_2135.jpeg",
-   "images/photos/IMG_2251.jpeg",
-   "images/photos/IMG_2127.jpeg"
+   "images/photos/IMG_2142.jpeg",
+   "images/photos/IMG_2205.jpeg",
+   "images/photos/IMG_2253.jpeg",
+   "images/photos/IMG_2176.jpeg",
+   "images/photos/IMG_2230.jpeg"
   ],
   "themes": [
    "mélange",
@@ -319,20 +319,20 @@
    "mélange"
   ],
   "styles": [
-   "bw_soft_film",
-   "moody_desaturated",
+   "warm_vintage_dark",
    "bw_soft_film",
    "warm_vintage_dark",
-   "warm_vintage_dark"
+   "moody_desaturated",
+   "bw_soft_film"
   ],
   "mise_en_page": "encadre",
   "mesures": {
-   "lumiere": 67,
-   "saturation": 26,
-   "chaleur": 26
+   "lumiere": 41,
+   "saturation": 4,
+   "chaleur": 4
   },
   "modele_legende": "{phrase}",
-  "legende": "I am learning to take space\n\n#mood #quotes #filmphotography #aesthetic #tiger",
+  "legende": "I was almost someone else\n\n#mood #quotes #filmphotography #aesthetic #tiger",
   "images": 6
  }
 ]

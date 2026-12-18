@@ -1,3 +1,6 @@
+https://r655rkz7bt-stack.github.io/carrousels/
+
+
 # Robot carrousels
 
 Chaque jour, le robot pioche un tigre, une phrase et des photos dans tes dossiers, crée les carrousels, les publie sur Instagram et relève les chiffres. Il n'appelle aucune IA et ne coûte rien tant que le dépôt est public.

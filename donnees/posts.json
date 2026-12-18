@@ -480,22 +480,106 @@
   "images": 6
  },
  {
-  "id": "261219-01-1fb7",
+  "id": "261219-01-d00f",
   "jour": "2026-12-19",
   "n": 0,
   "creneau": "2026-12-19T11:51:00+01:00",
   "etat": "attente",
-  "phrase": "Let it be strange for now",
-  "groupe": "Doux",
+  "phrase": "I miss people I never met",
+  "groupe": "Devenir",
   "mots": 6,
   "phrase_deja_vue": 0,
-  "tigre": "images/tigres/IMG_2175.JPG",
+  "tigre": "images/tigres/IMG_2151.JPG",
   "photos": [
-   "images/photos/IMG_2155.jpeg",
-   "images/photos/IMG_2208.jpeg",
-   "images/photos/IMG_2231.jpeg",
-   "images/photos/IMG_2162.jpeg",
-   "images/photos/IMG_2141.jpeg"
+   "images/photos/IMG_2128.jpeg",
+   "images/photos/IMG_2249.jpeg",
+   "images/photos/IMG_2198.jpeg",
+   "images/photos/IMG_2177.jpeg",
+   "images/photos/IMG_2253.jpeg"
+  ],
+  "themes": [
+   "mélange",
+   "mélange",
+   "mélange",
+   "mélange",
+   "mélange"
+  ],
+  "styles": [
+   "bw_soft_film",
+   "bw_soft_film",
+   "bw_soft_film",
+   "moody_desaturated",
+   "cool_editorial"
+  ],
+  "mise_en_page": "encadre",
+  "mesures": {
+   "lumiere": 138,
+   "saturation": 20,
+   "chaleur": -5
+  },
+  "modele_legende": ".",
+  "legende": ".\n\n#mood #quotes #filmphotography #aesthetic #tiger",
+  "images": 6
+ },
+ {
+  "id": "261219-02-c893",
+  "jour": "2026-12-19",
+  "n": 1,
+  "creneau": "2026-12-19T15:30:00+01:00",
+  "etat": "attente",
+  "phrase": "Less fear, more morning",
+  "groupe": "Ambition",
+  "mots": 4,
+  "phrase_deja_vue": 0,
+  "tigre": "images/tigres/IMG_2080.JPG",
+  "photos": [
+   "images/photos/IMG_2194.jpeg",
+   "images/photos/IMG_2189.jpeg",
+   "images/photos/IMG_2195.jpeg",
+   "images/photos/IMG_2136.jpeg",
+   "images/photos/IMG_2127.jpeg"
+  ],
+  "themes": [
+   "mélange",
+   "mélange",
+   "mélange",
+   "mélange",
+   "mélange"
+  ],
+  "styles": [
+   "warm_vintage_dark",
+   "moody_desaturated",
+   "bw_high_contrast",
+   "bw_soft_film",
+   "bw_soft_film"
+  ],
+  "mise_en_page": "encadre",
+  "mesures": {
+   "lumiere": 118,
+   "saturation": 55,
+   "chaleur": 55
+  },
+  "modele_legende": "{phrase}",
+  "legende": "Less fear, more morning\n\n#mood #quotes #filmphotography #aesthetic #tiger",
+  "images": 6
+ },
+ {
+  "id": "261219-03-4d4e",
+  "jour": "2026-12-19",
+  "n": 2,
+  "creneau": "2026-12-19T19:13:00+01:00",
+  "etat": "attente",
+  "phrase": "It hurt and I kept going",
+  "groupe": "Devenir",
+  "mots": 6,
+  "phrase_deja_vue": 0,
+  "tigre": "images/tigres/IMG_2008.JPG",
+  "photos": [
+   "images/photos/IMG_2254.jpeg",
+   "images/photos/IMG_2173.jpeg",
+   "images/photos/IMG_2232.jpeg",
+   "images/photos/IMG_2135.jpeg",
+   "images/photos/IMG_2174.jpeg"
   ],
   "themes": [
    "mélange",
@@ -506,103 +590,19 @@
   ],
   "styles": [
    "cool_editorial",
+   "warm_vintage_dark",
    "bw_soft_film",
-   "warm_vintage_dark",
-   "warm_vintage_dark",
-   "moody_desaturated"
+   "bw_soft_film",
+   "bw_high_contrast"
   ],
   "mise_en_page": "encadre",
   "mesures": {
-   "lumiere": 70,
-   "saturation": 37,
-   "chaleur": 6
+   "lumiere": 144,
+   "saturation": 51,
+   "chaleur": 49
   },
-  "modele_legende": ".",
-  "legende": ".\n\n#mood #quotes #filmphotography #aesthetic #tiger",
-  "images": 6
- },
- {
-  "id": "261219-02-22c6",
-  "jour": "2026-12-19",
-  "n": 1,
-  "creneau": "2026-12-19T15:30:00+01:00",
-  "etat": "attente",
-  "phrase": "I belong to the next chapter",
-  "groupe": "Devenir",
-  "mots": 6,
-  "phrase_deja_vue": 0,
-  "tigre": "images/tigres/IMG_1922.JPG",
-  "photos": [
-   "images/photos/IMG_2205.jpeg",
-   "images/photos/IMG_2145.jpeg",
-   "images/photos/IMG_2183.jpeg",
-   "images/photos/IMG_2229.jpeg",
-   "images/photos/IMG_2206.jpeg"
-  ],
-  "themes": [
-   "mélange",
-   "mélange",
-   "mélange",
-   "mélange",
-   "mélange"
-  ],
-  "styles": [
-   "bw_high_contrast",
-   "moody_desaturated",
-   "bw_high_contrast",
-   "bw_soft_film",
-   "warm_vintage_dark"
-  ],
-  "mise_en_page": "encadre",
-  "mesures": {
-   "lumiere": 110,
-   "saturation": 89,
-   "chaleur": 88
-  },
-  "modele_legende": ".",
-  "legende": ".\n\n#mood #quotes #filmphotography #aesthetic #tiger",
-  "images": 6
- },
- {
-  "id": "261219-03-1628",
-  "jour": "2026-12-19",
-  "n": 2,
-  "creneau": "2026-12-19T19:13:00+01:00",
-  "etat": "attente",
-  "phrase": "I was almost someone else",
-  "groupe": "Devenir",
-  "mots": 5,
-  "phrase_deja_vue": 0,
-  "tigre": "images/tigres/IMG_2228.JPG",
-  "photos": [
-   "images/photos/IMG_2143.jpeg",
-   "images/photos/IMG_2235.jpeg",
-   "images/photos/IMG_2184.jpeg",
-   "images/photos/IMG_2239.jpeg",
-   "images/photos/IMG_2190.jpeg"
-  ],
-  "themes": [
-   "mélange",
-   "mélange",
-   "mélange",
-   "mélange",
-   "mélange"
-  ],
-  "styles": [
-   "bw_high_contrast",
-   "bw_soft_film",
-   "bw_soft_film",
-   "warm_vintage_dark",
-   "warm_vintage_dark"
-  ],
-  "mise_en_page": "encadre",
-  "mesures": {
-   "lumiere": 146,
-   "saturation": 23,
-   "chaleur": -10
-  },
-  "modele_legende": ".",
-  "legende": ".\n\n#mood #quotes #filmphotography #aesthetic #tiger",
+  "modele_legende": "{phrase}",
+  "legende": "It hurt and I kept going\n\n#mood #quotes #filmphotography #aesthetic #tiger",
   "images": 6
  }
 ]

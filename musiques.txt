@@ -1,0 +1,37 @@
+# Recherches de sons pour les Reels. Une par ligne. Une ligne qui commence par # ouvre une ambiance.
+# Le robot cherche chaque ligne dans la bibliothèque d'Instagram, garde les sons qui tournent le plus,
+# et note lequel a servi, pour comparer dans les chiffres.
+
+# Afro house mélodique
+Personal Da Africa Deep Kali Mija
+This Ain't Me CROJAK Ali Tekesin
+I Need You Rich Dad
+Can't Decide Max Dean Luke Dean Locky
+Kali Mija
+Black Coffee
+Keinemusik
+Rampa
+&ME
+Adam Port
+Enoo Napa
+Hugel
+Let Me Be HouseVector
+afro house
+
+# Classiques house retravaillés
+I'm Not Alone Calvin Harris
+Touch Me Rui Da Silva
+You & Me Disclosure Rivo Remix
+Moi Lolita Alizée remix
+Life Is Real Dj Johnny By
+Calvin Harris remix
+house edit
+
+# Drake
+Janice STFU Drake
+Shabang Drake
+Quebec Drake
+Cold Shoulder Drake Don Toliver
+Nokia Drake PartyNextDoor
+Somebody Loves Me Drake
+Drake

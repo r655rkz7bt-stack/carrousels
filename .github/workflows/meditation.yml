@@ -18,7 +18,6 @@ jobs:
           sparse-checkout: |
             robot
             meditations
-            donnees
       # Les horaires de GitHub (cron) arrivent souvent en retard : on installe une fois, puis on reste en marche
       # près de 6 h en regardant toutes les 2 min si une méditation est à faire. Le cron ne sert qu'à relancer.
       - uses: actions/checkout@v4
@@ -62,6 +61,7 @@ jobs:
         env:
           VOIX_CLE: ${{ secrets.VOIX_CLE }}
           TIKTOK_MEDITATION: ${{ secrets.TIKTOK_MEDITATION }}
+          TIKTOK: ${{ secrets.TIKTOK }}
           TIKTOK_CLIENT_KEY: ${{ secrets.TIKTOK_CLIENT_KEY }}
           TIKTOK_CLIENT_SECRET: ${{ secrets.TIKTOK_CLIENT_SECRET }}
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}

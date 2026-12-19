@@ -44,7 +44,7 @@ def connecter_tiktok(demande):
         med = demande.get('compte') == 'meditation'
         if 'video.upload' not in cles['scope']: raise Refus('Connexion réussie, mais sans le droit d’envoyer des brouillons. Recommence et laisse tout coché.')
         nom = tiktok.profil(cles['acces'])
-        if med and nom == tiktok.compte_carrousels():
+        if med and cles['open_id'] and cles['open_id'] == tiktok.compte_carrousels():
             raise Refus(f'TikTok a donné le compte des carrousels ({nom}). Sur tiktok.com, déconnecte-toi de {nom}, connecte-toi au compte des méditations, puis recommence.')
     except tiktok.ErreurTikTok as e: raise Refus(str(e)) from None
     if not tiktok.ranger(cles, os.environ['GITHUB_REPOSITORY'], JETON, 'TIKTOK_MEDITATION' if med else 'TIKTOK'):

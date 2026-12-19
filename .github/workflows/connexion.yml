@@ -29,6 +29,6 @@ jobs:
           git add connexion.json; git diff --cached --quiet && exit 0
           git commit -qm "Connexion : résultat"
           for i in 1 2 3 4; do git pull -q --rebase origin main && git push -q origin HEAD:main && break; sleep 4; done
-          gh workflow run robot.yml
+          gh workflow run robot.yml; gh workflow run meditation.yml
         env:
           GH_TOKEN: ${{ github.token }}

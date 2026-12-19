@@ -6,7 +6,7 @@ l'envoie en brouillon sur le compte TikTok des méditations (secret TIKTOK_MEDIT
 
 python robot/meditation.py --verifier : dit seulement s'il y a un créneau à faire (pour sauter l'installation sinon).
 """
-import base64, json, os, subprocess, sys, threading, time, urllib.request
+import base64, json, os, random, subprocess, sys, threading, time, urllib.request
 from datetime import datetime, timedelta
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -46,6 +46,15 @@ def attendre(url, secondes):
         try: urllib.request.urlopen(url, timeout=3).close(); return
         except OSError: time.sleep(2)
     raise RuntimeError(f'{url} ne répond pas')
+
+
+SONS = ('.mp3', '.m4a', '.aac', '.wav', '.ogg', '.oga', '.opus', '.flac')
+
+def choisir_musique(dossier, derniere, hasard=random):
+    """Une musique du dossier musiques/ du studio, jamais la même que la dernière (s'il y en a au moins deux)."""
+    noms = sorted(f.name for f in dossier.glob('*') if f.suffix.lower() in SONS) if dossier.is_dir() else []
+    if not noms: raise RuntimeError('aucune musique dans le dossier musiques/ du studio : le robot ne met plus le piano d’essai')
+    return hasard.choice([n for n in noms if n != derniere] or noms)
 
 
 def fabriquer(video, sortie):
@@ -97,9 +106,13 @@ def tour():
     if etat['suivant'] >= len(videos):
         etat['faites'].append({'creneau': t.isoformat(), 'statut': 'reserve_vide'}); ecrire_etat()
         tiktok.prevenir(SUJET, 'Méditations : réserve vide', f'Les {len(videos)} textes sont faits. Il faut une nouvelle réserve.'); return
-    v = videos[etat['suivant']]
+    v = dict(videos[etat['suivant']])
     try:
         cles = cles_tiktok()
+        derniere = next((f['musique'] for f in reversed(etat['faites']) if f.get('musique')), None)
+        v['musique'] = choisir_musique(STUDIO / 'musiques', derniere)
+        # hors de GitHub Pages, le studio lit la liste des musiques dans liste.json
+        (STUDIO / 'musiques/liste.json').write_text(json.dumps(sorted(f.name for f in (STUDIO / 'musiques').glob('*') if f.suffix.lower() in SONS), ensure_ascii=False))
         mp4 = fabriquer(v, Path('/tmp/meditation.mp4'))
         pid = tiktok.envoyer_video(cles['acces'], mp4)
     except Exception as e:
@@ -108,7 +121,7 @@ def tour():
             etat['faites'].append({'creneau': k, 'statut': 'erreur', 'erreur': str(e)[:300]})
             tiktok.prevenir(SUJET, 'Méditation ratée', f'« {v["titre"]} » : {e}'[:500])
         ecrire_etat(); raise
-    fait = {'creneau': t.isoformat(), 'n': etat['suivant'] + 1, 'titre': v['titre'], 'id': pid, 'statut': 'envoi'}
+    fait = {'creneau': t.isoformat(), 'n': etat['suivant'] + 1, 'titre': v['titre'], 'musique': v['musique'], 'id': pid, 'statut': 'envoi'}
     etat['faites'].append(fait); etat['suivant'] += 1; etat['essais'].pop(t.isoformat(), None); ecrire_etat()
     for _ in range(60):          # TikTok traite la vidéo puis la met dans la boîte de réception
         s, raison, _ = tiktok.statut(cles['acces'], pid)

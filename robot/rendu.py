@@ -100,8 +100,8 @@ def make_image(photo_path, background, style):
     img = adapt_colorimetry_for_dark_bg(img, style)
 
     # Photo entière, sans recadrage : elle garde ses proportions et tient dans l'arrière-plan
-    ratio = random.uniform(0.76, 0.86)
-    scale = min(bg_w * ratio / img.width, bg_h * ratio / img.height)
+    ratio = random.uniform(0.76, 0.86) * TAILLE
+    scale = min(bg_w * ratio / img.width, min(bg_h, bg_w * 5 / 4) * ratio / img.height)   # même taille qu'en 4:5, sur un fond plus haut
     target_w, target_h = round(img.width * scale), round(img.height * scale)
     img = img.resize((target_w, target_h), Image.Resampling.LANCZOS)
 
@@ -122,7 +122,9 @@ import math
 import os
 from PIL import ImageDraw, ImageFont, ImageFilter
 
-SLIDE_W, SLIDE_H = 1080, 1350          # 4:5, format vertical des carrousels Instagram
+SLIDE_W, SLIDE_H = 1080, 1920          # 9:16, format vertical de TikTok
+CADRE_H = 1350                         # hauteur de l'ancien format 4:5, qui garde la taille des images
+TAILLE = .93                           # images 7 % plus petites qu'en 4:5, sur le fond 9:16
 ICI = os.path.dirname(os.path.abspath(__file__))
 FONT_PATH = os.path.join(ICI, 'police.ttf')
 DEFAULT_BG = os.path.join(ICI, 'fond.jpg')
@@ -221,25 +223,30 @@ def finish_tiger(img):
 def make_cover(path, phrase, background=None):
     src = ImageOps.exif_transpose(Image.open(path)).convert('RGB')
     if background is not None:                              # encadré : même mise en page que les autres photos
-        ratio = random.uniform(.78, .86)
-        scale = min(SLIDE_W * ratio / src.width, SLIDE_H * ratio / src.height)
+        ratio = random.uniform(.78, .86) * TAILLE
+        scale = min(SLIDE_W * ratio / src.width, CADRE_H * ratio / src.height)
         tile = src.resize((round(src.width * scale), round(src.height * scale)), Image.Resampling.LANCZOS)
         final = background.resize((SLIDE_W, SLIDE_H), Image.Resampling.LANCZOS)
         at = ((SLIDE_W - tile.width) // 2, (SLIDE_H - tile.height) // 2)
         final.paste(write_phrase(finish_tiger(tile), phrase, .9), at)
         return final
-    if src.width / src.height > 1.45:                       # plein écran, image très large : entière, sur fond noir
-        img = Image.new('RGB', (SLIDE_W, SLIDE_H), (12, 11, 11))
+    H = CADRE_H                                             # plein écran : le tigre en 4:5, puis posé sur le fond 9:16
+    if src.width / src.height > 1.45:                       # image très large : entière, sur fond noir
+        img = Image.new('RGB', (SLIDE_W, H), (12, 11, 11))
         part = src.resize((SLIDE_W, round(src.height * SLIDE_W / src.width)), Image.Resampling.LANCZOS)
-        img.paste(part, (0, (SLIDE_H - part.height) // 2))
-        low = (SLIDE_H + part.height) // 2
-        return write_phrase(finish_tiger(img), phrase, band=(low, SLIDE_H) if SLIDE_H - low > 260 else None)
-    return write_phrase(finish_tiger(ImageOps.fit(src, (SLIDE_W, SLIDE_H), Image.Resampling.LANCZOS)), phrase)
+        img.paste(part, (0, (H - part.height) // 2))
+        low = (H + part.height) // 2
+        cadre = write_phrase(finish_tiger(img), phrase, band=(low, H) if H - low > 260 else None)
+    else: cadre = write_phrase(finish_tiger(ImageOps.fit(src, (SLIDE_W, H), Image.Resampling.LANCZOS)), phrase)
+    cadre = cadre.resize((round(SLIDE_W * TAILLE), round(H * TAILLE)), Image.Resampling.LANCZOS)
+    final = carousel_background().resize((SLIDE_W, SLIDE_H), Image.Resampling.LANCZOS)
+    final.paste(cadre, ((SLIDE_W - cadre.width) // 2, (SLIDE_H - cadre.height) // 2))
+    return final
 
 def carousel_background(path=None):
-    if path is None:                                        # fond clair d'origine, ramené au format 4:5
-        return Image.open(DEFAULT_BG).convert('RGB').resize((2160, 2700), Image.Resampling.LANCZOS)
-    return ImageOps.fit(ImageOps.exif_transpose(Image.open(path)).convert('RGB'), (2160, 2700), Image.Resampling.LANCZOS)
+    if path is None:                                        # fond clair d'origine, ramené au format 9:16
+        return ImageOps.fit(Image.open(DEFAULT_BG).convert('RGB'), (2160, 3840), Image.Resampling.LANCZOS)
+    return ImageOps.fit(ImageOps.exif_transpose(Image.open(path)).convert('RGB'), (2160, 3840), Image.Resampling.LANCZOS)
 
 def make_slide(photo_path, background, style):
     return make_image(photo_path, background, style).resize((SLIDE_W, SLIDE_H), Image.Resampling.LANCZOS)
@@ -291,8 +298,8 @@ def creer_carrousel(tigre, phrase, photos, dossier, encadre=True, styles=STYLES)
         vues.append(make_slide(p, fond, tires[-1]))
     for n, v in enumerate(vues, 1):
         v.save(os.path.join(dossier, f'{n}.jpg'), quality=92, subsampling=0)
-    bande = Image.new('RGB', (len(vues) * 208 - 8, 250), (255, 255, 255))
+    bande = Image.new('RGB', (len(vues) * 208 - 8, 356), (255, 255, 255))
     for n, v in enumerate(vues):
-        bande.paste(v.resize((200, 250), Image.Resampling.LANCZOS), (n * 208, 0))
+        bande.paste(v.resize((200, 356), Image.Resampling.LANCZOS), (n * 208, 0))
     bande.save(os.path.join(dossier, 'bande.jpg'), quality=80)
-    return tires, vues[0].resize((160, 200), Image.Resampling.LANCZOS)
+    return tires, vues[0].resize((160, 284), Image.Resampling.LANCZOS)

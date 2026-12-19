@@ -1,0 +1,3424 @@
+{
+ "videos": [
+  {
+   "titre": "Le virement de ta cliente",
+   "scene": "Ce matin, ton téléphone vibre sur la table.",
+   "accroche": "Ta manifestation du jour : ce matin, ton téléphone vibre sur la table.",
+   "lignes": [
+    {
+     "texte": "Ce matin, ton téléphone vibre sur la table.",
+     "pause": 1.5
+    },
+    {
+     "texte": "Le café fume encore à côté.",
+     "pause": 3
+    },
+    {
+     "texte": "Tu lis le nom de ta cliente principale.",
+     "pause": 3
+    },
+    {
+     "texte": "Quel montant s'affiche à l'écran ?",
+     "pause": 4.5
+    },
+    {
+     "texte": "Qui est la première personne à qui tu l'annonces ?",
+     "pause": 4.5
+    },
+    {
+     "texte": "Tu souris, les épaules bien droites.",
+     "pause": 3
+    },
+    {
+     "texte": "Tu portes ton pull en cachemire.",
+     "pause": 3
+    },
+    {
+     "texte": "Sens la vitre tiède sous ton pouce.",
+     "pause": 5.5
+    },
+    {
+     "texte": "Je mérite cet argent.",
+     "pause": 5,
+     "fort": true
+    },
+    {
+     "texte": "Garde cette image en toi. Envoie une offre aujourd'hui.",
+     "pause": 2
+    }
+   ],
+   "musique": "",
+   "chemin": "dos",
+   "rayures": {
+    "graine": 1952,
+    "vitesse": 0.86,
+    "ondulation": 1.35,
+    "montee": 0.65
+   },
+   "legende": "Visualisation de manifestation d'une minute : ce matin, ton téléphone vibre sur la table.\n\n#manifestation #visualisation #argent"
+  },
+  {
+   "titre": "Ta première salariée",
+   "scene": "Lundi matin, ta première salariée arrive au bureau.",
+   "accroche": "Manifeste-le maintenant : lundi matin, ta première salariée arrive au bureau.",
+   "lignes": [
+    {
+     "texte": "Lundi matin, ta première salariée arrive au bureau.",
+     "pause": 1.5
+    },
+    {
+     "texte": "La lumière entre par la grande fenêtre.",
+     "pause": 3
+    },
+    {
+     "texte": "Ça sent le café et la peinture neuve.",
+     "pause": 3
+    },
+    {
+     "texte": "Quel est son prénom ?",
+     "pause": 4.5
+    },
+    {
+     "texte": "Tu lui montres sa place, avec un carnet neuf.",
+     "pause": 3
+    },
+    {
+     "texte": "Que lui dis-tu pour l'accueillir ?",
+     "pause": 4.5
+    },
+    {
+     "texte": "Tu te tiens droite, calme et sûre de toi.",
+     "pause": 3
+    },
+    {
+     "texte": "Sens la clé froide entre vos mains.",
+     "pause": 5.5
+    },
+    {
+     "texte": "Je construis une belle équipe.",
+     "pause": 5,
+     "fort": true
+    },
+    {
+     "texte": "Emporte cette image avec toi. Écris l'annonce de ce poste aujourd'hui.",
+     "pause": 2
+    }
+   ],
+   "musique": "",
+   "chemin": "repos",
+   "rayures": {
+    "graine": 1682,
+    "vitesse": 1.31,
+    "ondulation": 1.29,
+    "montee": 0.62
+   },
+   "legende": "Visualisation de manifestation d'une minute : lundi matin, ta première salariée arrive au bureau.\n\n#manifestation #visualisation #entrepreneuse"
+  },
+  {
+   "titre": "Les dix kilomètres",
+   "scene": "Ce dimanche, tu cours le dernier kilomètre.",
+   "accroche": "Manifeste ce moment : ce dimanche, tu cours le dernier kilomètre.",
+   "lignes": [
+    {
+     "texte": "Ce dimanche, tu cours le dernier kilomètre.",
+     "pause": 1.5
+    },
+    {
+     "texte": "La foule applaudit des deux côtés de la rue.",
+     "pause": 3
+    },
+    {
+     "texte": "Le ciel est clair, l'air sent l'herbe coupée.",
+     "pause": 3
+    },
+    {
+     "texte": "Qui crie ton prénom derrière la barrière ?",
+     "pause": 4.5
+    },
+    {
+     "texte": "Tes jambes sont légères, ton souffle régulier.",
+     "pause": 3
+    },
+    {
+     "texte": "Quelle couleur ont tes baskets ?",
+     "pause": 4.5
+    },
+    {
+     "texte": "L'arche d'arrivée grandit devant toi.",
+     "pause": 3
+    },
+    {
+     "texte": "Sens la médaille fraîche contre ta poitrine.",
+     "pause": 5.5
+    },
+    {
+     "texte": "Je suis forte.",
+     "pause": 5,
+     "fort": true
+    },
+    {
+     "texte": "Garde cette scène en toi. Bouge ton corps aujourd'hui.",
+     "pause": 2
+    }
+   ],
+   "musique": "",
+   "chemin": "sortie",
+   "rayures": {
+    "graine": 6892,
+    "vitesse": 1.23,
+    "ondulation": 0.95,
+    "montee": 0.73
+   },
+   "legende": "Visualisation de manifestation d'une minute : ce dimanche, tu cours le dernier kilomètre.\n\n#manifestation #visualisation #course"
+  },
+  {
+   "titre": "Le dîner avec tes amies",
+   "scene": "Ce soir, tu dînes avec tes amies.",
+   "accroche": "Ta manifestation du jour : ce soir, tu dînes avec tes amies.",
+   "lignes": [
+    {
+     "texte": "Ce soir, tu dînes avec tes amies.",
+     "pause": 1.5
+    },
+    {
+     "texte": "La salle est chaude, pleine de rires.",
+     "pause": 3
+    },
+    {
+     "texte": "Des bougies brillent au milieu de la table.",
+     "pause": 3
+    },
+    {
+     "texte": "Qui est assise juste à côté de toi ?",
+     "pause": 4.5
+    },
+    {
+     "texte": "Elles lèvent leur verre en ton honneur.",
+     "pause": 3
+    },
+    {
+     "texte": "Qu'est-ce qu'elles fêtent avec toi ce soir ?",
+     "pause": 4.5
+    },
+    {
+     "texte": "Tu portes ta robe noire préférée.",
+     "pause": 3
+    },
+    {
+     "texte": "Sens la coupe fraîche sous tes doigts.",
+     "pause": 5.5
+    },
+    {
+     "texte": "Je suis entourée et fière.",
+     "pause": 5,
+     "fort": true
+    },
+    {
+     "texte": "Garde ce moment en toi. Appelle une amie aujourd'hui.",
+     "pause": 2
+    }
+   ],
+   "musique": "",
+   "chemin": "tete",
+   "rayures": {
+    "graine": 8043,
+    "vitesse": 1.2,
+    "ondulation": 0.99,
+    "montee": 0.24
+   },
+   "legende": "Visualisation de manifestation d'une minute : ce soir, tu dînes avec tes amies.\n\n#manifestation #visualisation #amitie"
+  },
+  {
+   "titre": "La clé de ton appartement",
+   "scene": "Aujourd'hui, tu ouvres la porte de ton appartement.",
+   "accroche": "Manifeste-le maintenant : aujourd'hui, tu ouvres la porte de ton appartement.",
+   "lignes": [
+    {
+     "texte": "Aujourd'hui, tu ouvres la porte de ton appartement.",
+     "pause": 1.5
+    },
+    {
+     "texte": "Le salon est grand et baigné de soleil.",
+     "pause": 3
+    },
+    {
+     "texte": "Par la fenêtre, tu vois toute la ville.",
+     "pause": 3
+    },
+    {
+     "texte": "À quel étage es-tu ?",
+     "pause": 4.5
+    },
+    {
+     "texte": "Le parquet craque doucement sous tes pas.",
+     "pause": 3
+    },
+    {
+     "texte": "Où poses-tu ta première plante ?",
+     "pause": 4.5
+    },
+    {
+     "texte": "Tu t'appuies contre le mur, le cœur léger.",
+     "pause": 3
+    },
+    {
+     "texte": "Sens le métal de la clé dans ta paume.",
+     "pause": 5.5
+    },
+    {
+     "texte": "Je suis chez moi.",
+     "pause": 5,
+     "fort": true
+    },
+    {
+     "texte": "Garde cette image en toi. Économise un peu aujourd'hui.",
+     "pause": 2
+    }
+   ],
+   "musique": "",
+   "chemin": "dos",
+   "rayures": {
+    "graine": 1323,
+    "vitesse": 0.69,
+    "ondulation": 1.22,
+    "montee": 0.45
+   },
+   "legende": "Visualisation de manifestation d'une minute : aujourd'hui, tu ouvres la porte de ton appartement.\n\n#manifestation #visualisation #appartement"
+  },
+  {
+   "titre": "Le billet sans comparer",
+   "scene": "Ce soir, tu réserves un billet pour l'Italie.",
+   "accroche": "Manifeste ce moment : ce soir, tu réserves un billet pour l'Italie.",
+   "lignes": [
+    {
+     "texte": "Ce soir, tu réserves un billet pour l'Italie.",
+     "pause": 1.5
+    },
+    {
+     "texte": "Tu es dans ton canapé, avec une tisane.",
+     "pause": 3
+    },
+    {
+     "texte": "Tu choisis le vol qui te plaît, simplement.",
+     "pause": 3
+    },
+    {
+     "texte": "Quelle ville vois-tu sur l'écran ?",
+     "pause": 4.5
+    },
+    {
+     "texte": "Tu cliques sur payer, d'un geste léger.",
+     "pause": 3
+    },
+    {
+     "texte": "Avec qui pars-tu ?",
+     "pause": 4.5
+    },
+    {
+     "texte": "Un sourire monte doucement sur ton visage.",
+     "pause": 3
+    },
+    {
+     "texte": "Sens la tasse tiède contre tes mains.",
+     "pause": 5.5
+    },
+    {
+     "texte": "Je m'offre ce que j'aime.",
+     "pause": 5,
+     "fort": true
+    },
+    {
+     "texte": "Emporte cette image avec toi. Note ton prochain voyage aujourd'hui.",
+     "pause": 2
+    }
+   ],
+   "musique": "",
+   "chemin": "repos",
+   "rayures": {
+    "graine": 8033,
+    "vitesse": 1.14,
+    "ondulation": 0.61,
+    "montee": 0.25
+   },
+   "legende": "Visualisation de manifestation d'une minute : ce soir, tu réserves un billet pour l'Italie.\n\n#manifestation #visualisation #voyage"
+  },
+  {
+   "titre": "Ton livre en vitrine",
+   "scene": "Cet après-midi, tu passes devant une librairie.",
+   "accroche": "Ta manifestation du jour : cet après-midi, tu passes devant une librairie.",
+   "lignes": [
+    {
+     "texte": "Cet après-midi, tu passes devant une librairie.",
+     "pause": 1.5
+    },
+    {
+     "texte": "La rue est calme et ensoleillée.",
+     "pause": 3
+    },
+    {
+     "texte": "Ton livre trône au milieu de la vitrine.",
+     "pause": 3
+    },
+    {
+     "texte": "Quelle couleur a sa couverture ?",
+     "pause": 4.5
+    },
+    {
+     "texte": "Tu entres, la clochette de la porte sonne.",
+     "pause": 3
+    },
+    {
+     "texte": "Une lectrice le tient déjà dans ses mains.",
+     "pause": 3
+    },
+    {
+     "texte": "Tu restes un instant, droite et tranquille.",
+     "pause": 3
+    },
+    {
+     "texte": "Sens le papier lisse sous tes doigts.",
+     "pause": 5.5
+    },
+    {
+     "texte": "Je partage mes idées avec le monde.",
+     "pause": 5,
+     "fort": true
+    },
+    {
+     "texte": "Garde cette scène en toi. Écris une page aujourd'hui.",
+     "pause": 2
+    }
+   ],
+   "musique": "",
+   "chemin": "sortie",
+   "rayures": {
+    "graine": 5844,
+    "vitesse": 1.24,
+    "ondulation": 1.4,
+    "montee": 0.51
+   },
+   "legende": "Visualisation de manifestation d'une minute : cet après-midi, tu passes devant une librairie.\n\n#manifestation #visualisation #livre"
+  },
+  {
+   "titre": "Le dimanche tranquille",
+   "scene": "C'est dimanche, ton téléphone reste dans le tiroir.",
+   "accroche": "Manifeste-le maintenant : c'est dimanche, ton téléphone reste dans le tiroir.",
+   "lignes": [
+    {
+     "texte": "C'est dimanche, ton téléphone reste dans le tiroir.",
+     "pause": 1.5
+    },
+    {
+     "texte": "Le soleil entre dans la cuisine.",
+     "pause": 3
+    },
+    {
+     "texte": "Une musique douce joue dans le salon.",
+     "pause": 3
+    },
+    {
+     "texte": "Que prépares-tu pour le déjeuner ?",
+     "pause": 4.5
+    },
+    {
+     "texte": "Ton entreprise tourne pendant que tu te reposes.",
+     "pause": 3
+    },
+    {
+     "texte": "Qui est à table avec toi ?",
+     "pause": 4.5
+    },
+    {
+     "texte": "Tu es en pyjama, les cheveux attachés.",
+     "pause": 3
+    },
+    {
+     "texte": "Sens l'odeur du pain grillé qui monte.",
+     "pause": 5.5
+    },
+    {
+     "texte": "Je m'accorde du repos.",
+     "pause": 5,
+     "fort": true
+    },
+    {
+     "texte": "Garde ce moment en toi. Protège une heure aujourd'hui.",
+     "pause": 2
+    }
+   ],
+   "musique": "",
+   "chemin": "tete",
+   "rayures": {
+    "graine": 1251,
+    "vitesse": 1.18,
+    "ondulation": 0.49,
+    "montee": 0.54
+   },
+   "legende": "Visualisation de manifestation d'une minute : c'est dimanche, ton téléphone reste dans le tiroir.\n\n#manifestation #visualisation #calme"
+  },
+  {
+   "titre": "Sur scène",
+   "scene": "Ce soir, tu montes sur scène pour parler.",
+   "accroche": "Manifeste ce moment : ce soir, tu montes sur scène pour parler.",
+   "lignes": [
+    {
+     "texte": "Ce soir, tu montes sur scène pour parler.",
+     "pause": 1.5
+    },
+    {
+     "texte": "La salle est pleine, les lumières baissent.",
+     "pause": 3
+    },
+    {
+     "texte": "Le silence se fait quand tu avances.",
+     "pause": 3
+    },
+    {
+     "texte": "Combien de personnes te regardent ?",
+     "pause": 4.5
+    },
+    {
+     "texte": "Ta voix est posée, tes mots sont clairs.",
+     "pause": 3
+    },
+    {
+     "texte": "Quelle phrase fait sourire le public ?",
+     "pause": 4.5
+    },
+    {
+     "texte": "Tu portes ta veste couleur crème.",
+     "pause": 3
+    },
+    {
+     "texte": "Sens le micro léger dans ta main.",
+     "pause": 5.5
+    },
+    {
+     "texte": "Je parle avec assurance.",
+     "pause": 5,
+     "fort": true
+    },
+    {
+     "texte": "Garde cette image en toi. Prépare ton message aujourd'hui.",
+     "pause": 2
+    }
+   ],
+   "musique": "",
+   "chemin": "dos",
+   "rayures": {
+    "graine": 4713,
+    "vitesse": 0.97,
+    "ondulation": 1.28,
+    "montee": 0.7
+   },
+   "legende": "Visualisation de manifestation d'une minute : ce soir, tu montes sur scène pour parler.\n\n#manifestation #visualisation #prisedeparole"
+  },
+  {
+   "titre": "Tes parents au restaurant",
+   "scene": "Ce midi, tu invites tes parents au restaurant.",
+   "accroche": "Ta manifestation du jour : ce midi, tu invites tes parents au restaurant.",
+   "lignes": [
+    {
+     "texte": "Ce midi, tu invites tes parents au restaurant.",
+     "pause": 1.5
+    },
+    {
+     "texte": "La terrasse est face à la mer.",
+     "pause": 3
+    },
+    {
+     "texte": "Le serveur apporte des plats qui fument.",
+     "pause": 3
+    },
+    {
+     "texte": "Qu'est-ce que ta mère commande ?",
+     "pause": 4.5
+    },
+    {
+     "texte": "Ton père te raconte une histoire de ton enfance.",
+     "pause": 3
+    },
+    {
+     "texte": "Tu prends l'addition, d'un geste simple.",
+     "pause": 3
+    },
+    {
+     "texte": "Ils te regardent avec des yeux brillants.",
+     "pause": 3
+    },
+    {
+     "texte": "Sens la carte lisse glisser entre tes doigts.",
+     "pause": 5.5
+    },
+    {
+     "texte": "Je donne avec joie.",
+     "pause": 5,
+     "fort": true
+    },
+    {
+     "texte": "Emporte cette image avec toi. Appelle ta famille aujourd'hui.",
+     "pause": 2
+    }
+   ],
+   "musique": "",
+   "chemin": "repos",
+   "rayures": {
+    "graine": 9461,
+    "vitesse": 0.85,
+    "ondulation": 1.25,
+    "montee": 0.37
+   },
+   "legende": "Visualisation de manifestation d'une minute : ce midi, tu invites tes parents au restaurant.\n\n#manifestation #visualisation #famille"
+  },
+  {
+   "titre": "La salle de sport à sept heures",
+   "scene": "Ce matin, tu vas à la salle de sport.",
+   "accroche": "Manifeste-le maintenant : ce matin, tu vas à la salle de sport.",
+   "lignes": [
+    {
+     "texte": "Ce matin, tu vas à la salle de sport.",
+     "pause": 1.5
+    },
+    {
+     "texte": "Il est sept heures, la ville se réveille.",
+     "pause": 3
+    },
+    {
+     "texte": "Ça sent le propre et le caoutchouc.",
+     "pause": 3
+    },
+    {
+     "texte": "Quelle musique passe dans tes écouteurs ?",
+     "pause": 4.5
+    },
+    {
+     "texte": "Tes muscles répondent à chaque mouvement.",
+     "pause": 3
+    },
+    {
+     "texte": "Quel poids soulèves-tu aujourd'hui ?",
+     "pause": 4.5
+    },
+    {
+     "texte": "Tu vois ton reflet, solide et souriant.",
+     "pause": 3
+    },
+    {
+     "texte": "Sens la barre froide sous tes paumes.",
+     "pause": 5.5
+    },
+    {
+     "texte": "J'aime mon corps.",
+     "pause": 5,
+     "fort": true
+    },
+    {
+     "texte": "Garde cette scène en toi. Bouge dix minutes aujourd'hui.",
+     "pause": 2
+    }
+   ],
+   "musique": "",
+   "chemin": "sortie",
+   "rayures": {
+    "graine": 7555,
+    "vitesse": 0.94,
+    "ondulation": 0.8,
+    "montee": 0.59
+   },
+   "legende": "Visualisation de manifestation d'une minute : ce matin, tu vas à la salle de sport.\n\n#manifestation #visualisation #sport"
+  },
+  {
+   "titre": "Le retour chez tes parents",
+   "scene": "Ce week-end, tu rentres chez tes parents.",
+   "accroche": "Manifeste ce moment : ce week-end, tu rentres chez tes parents.",
+   "lignes": [
+    {
+     "texte": "Ce week-end, tu rentres chez tes parents.",
+     "pause": 1.5
+    },
+    {
+     "texte": "La maison sent le gratin de ta mère.",
+     "pause": 3
+    },
+    {
+     "texte": "Le chien court vers toi en remuant la queue.",
+     "pause": 3
+    },
+    {
+     "texte": "Qui ouvre la porte en premier ?",
+     "pause": 4.5
+    },
+    {
+     "texte": "Ton père te serre longtemps dans ses bras.",
+     "pause": 3
+    },
+    {
+     "texte": "Il montre l'article qui parle de toi.",
+     "pause": 3
+    },
+    {
+     "texte": "Tu poses ton sac, calme et heureuse.",
+     "pause": 3
+    },
+    {
+     "texte": "Sens la laine de son pull contre ta joue.",
+     "pause": 5.5
+    },
+    {
+     "texte": "Je rends ma famille fière.",
+     "pause": 5,
+     "fort": true
+    },
+    {
+     "texte": "Garde ce moment en toi. Avance d'un pas aujourd'hui.",
+     "pause": 2
+    }
+   ],
+   "musique": "",
+   "chemin": "tete",
+   "rayures": {
+    "graine": 8167,
+    "vitesse": 1.29,
+    "ondulation": 0.83,
+    "montee": 0.8
+   },
+   "legende": "Visualisation de manifestation d'une minute : ce week-end, tu rentres chez tes parents.\n\n#manifestation #visualisation #famille"
+  },
+  {
+   "titre": "Ta maison à la campagne",
+   "scene": "Ce matin, tu ouvres les yeux à la campagne.",
+   "accroche": "Manifeste : ce matin, tu ouvres les yeux à la campagne.",
+   "lignes": [
+    {
+     "texte": "Ce matin, tu ouvres les yeux à la campagne.",
+     "pause": 1.5
+    },
+    {
+     "texte": "Les volets s'ouvrent sur un jardin vert.",
+     "pause": 3
+    },
+    {
+     "texte": "Des oiseaux chantent dans le grand chêne.",
+     "pause": 3
+    },
+    {
+     "texte": "Quelle fleur pousse sous ta fenêtre ?",
+     "pause": 4.5
+    },
+    {
+     "texte": "Tu descends l'escalier en bois, pieds nus.",
+     "pause": 3
+    },
+    {
+     "texte": "Qui dort encore à l'étage ?",
+     "pause": 4.5
+    },
+    {
+     "texte": "Tu pousses la porte, l'air est frais.",
+     "pause": 3
+    },
+    {
+     "texte": "Sens la rosée froide sous tes orteils.",
+     "pause": 5.5
+    },
+    {
+     "texte": "Je vis dans la maison de mes rêves.",
+     "pause": 5,
+     "fort": true
+    },
+    {
+     "texte": "Garde cette image en toi. Note ce projet aujourd'hui.",
+     "pause": 2
+    }
+   ],
+   "musique": "",
+   "chemin": "dos",
+   "rayures": {
+    "graine": 9834,
+    "vitesse": 1.3,
+    "ondulation": 0.8,
+    "montee": 0.52
+   },
+   "legende": "Visualisation de manifestation d'une minute : ce matin, tu ouvres les yeux à la campagne.\n\n#manifestation #visualisation #maison"
+  },
+  {
+   "titre": "La plage à Bali",
+   "scene": "Cet après-midi, tu marches sur une plage à Bali.",
+   "accroche": "Manifeste-le maintenant : cet après-midi, tu marches sur une plage à Bali.",
+   "lignes": [
+    {
+     "texte": "Cet après-midi, tu marches sur une plage à Bali.",
+     "pause": 1.5
+    },
+    {
+     "texte": "La mer est turquoise et très calme.",
+     "pause": 3
+    },
+    {
+     "texte": "Des palmiers bougent doucement dans le vent.",
+     "pause": 3
+    },
+    {
+     "texte": "Que portes-tu sur ta tête ?",
+     "pause": 4.5
+    },
+    {
+     "texte": "Ton ordinateur dort à l'hôtel.",
+     "pause": 3
+    },
+    {
+     "texte": "Quel fruit tiens-tu dans ta main ?",
+     "pause": 4.5
+    },
+    {
+     "texte": "Ta peau est dorée, ton pas tranquille.",
+     "pause": 3
+    },
+    {
+     "texte": "Sens le sable chaud entre tes orteils.",
+     "pause": 5.5
+    },
+    {
+     "texte": "Je voyage librement.",
+     "pause": 5,
+     "fort": true
+    },
+    {
+     "texte": "Emporte cette image avec toi. Avance ton projet aujourd'hui.",
+     "pause": 2
+    }
+   ],
+   "musique": "",
+   "chemin": "repos",
+   "rayures": {
+    "graine": 6881,
+    "vitesse": 1.05,
+    "ondulation": 1.38,
+    "montee": 0.51
+   },
+   "legende": "Visualisation de manifestation d'une minute : cet après-midi, tu marches sur une plage à Bali.\n\n#manifestation #visualisation #bali"
+  },
+  {
+   "titre": "L'article sur toi",
+   "scene": "Ce matin, un magazine publie un article sur toi.",
+   "accroche": "Manifeste ce moment : ce matin, un magazine publie un article sur toi.",
+   "lignes": [
+    {
+     "texte": "Ce matin, un magazine publie un article sur toi.",
+     "pause": 1.5
+    },
+    {
+     "texte": "Ta photo occupe toute la page.",
+     "pause": 3
+    },
+    {
+     "texte": "Ton téléphone se remplit de messages.",
+     "pause": 3
+    },
+    {
+     "texte": "Quel est le titre de l'article ?",
+     "pause": 4.5
+    },
+    {
+     "texte": "Ta meilleure amie t'envoie une capture en riant.",
+     "pause": 3
+    },
+    {
+     "texte": "Qui t'appelle en premier pour te féliciter ?",
+     "pause": 4.5
+    },
+    {
+     "texte": "Tu relis ta phrase préférée, le cœur chaud.",
+     "pause": 3
+    },
+    {
+     "texte": "Sens le papier épais sous tes doigts.",
+     "pause": 5.5
+    },
+    {
+     "texte": "Je suis reconnue pour mon travail.",
+     "pause": 5,
+     "fort": true
+    },
+    {
+     "texte": "Garde cette scène en toi. Partage ton savoir aujourd'hui.",
+     "pause": 2
+    }
+   ],
+   "musique": "",
+   "chemin": "sortie",
+   "rayures": {
+    "graine": 416,
+    "vitesse": 1.06,
+    "ondulation": 1.17,
+    "montee": 0.82
+   },
+   "legende": "Visualisation de manifestation d'une minute : ce matin, un magazine publie un article sur toi.\n\n#manifestation #visualisation #entrepreneuse"
+  },
+  {
+   "titre": "Le matin lent",
+   "scene": "Ce matin, tu prends ton temps avant de travailler.",
+   "accroche": "Manifeste : ce matin, tu prends ton temps avant de travailler.",
+   "lignes": [
+    {
+     "texte": "Ce matin, tu prends ton temps avant de travailler.",
+     "pause": 1.5
+    },
+    {
+     "texte": "La maison est silencieuse et claire.",
+     "pause": 3
+    },
+    {
+     "texte": "Ton carnet est ouvert sur la table.",
+     "pause": 3
+    },
+    {
+     "texte": "Quel objectif écris-tu en premier ?",
+     "pause": 4.5
+    },
+    {
+     "texte": "Ton stylo glisse, tes idées sont nettes.",
+     "pause": 3
+    },
+    {
+     "texte": "Qu'est-ce que tu vois par la fenêtre ?",
+     "pause": 4.5
+    },
+    {
+     "texte": "Tu respires lentement, les épaules basses.",
+     "pause": 3
+    },
+    {
+     "texte": "Sens le bol chaud entre tes mains.",
+     "pause": 5.5
+    },
+    {
+     "texte": "Je dirige ma vie.",
+     "pause": 5,
+     "fort": true
+    },
+    {
+     "texte": "Garde ce moment en toi. Réécris tes objectifs aujourd'hui.",
+     "pause": 2
+    }
+   ],
+   "musique": "",
+   "chemin": "tete",
+   "rayures": {
+    "graine": 8573,
+    "vitesse": 1.31,
+    "ondulation": 0.5,
+    "montee": 0.62
+   },
+   "legende": "Visualisation de manifestation d'une minute : ce matin, tu prends ton temps avant de travailler.\n\n#manifestation #visualisation #routinedumatin"
+  },
+  {
+   "titre": "Le lancement complet",
+   "scene": "Ce soir, ton lancement est complet en une heure.",
+   "accroche": "Manifeste-le maintenant : ce soir, ton lancement est complet en une heure.",
+   "lignes": [
+    {
+     "texte": "Ce soir, ton lancement est complet en une heure.",
+     "pause": 1.5
+    },
+    {
+     "texte": "Tu es dans ton bureau, la lampe allumée.",
+     "pause": 3
+    },
+    {
+     "texte": "Les inscriptions arrivent les unes après les autres.",
+     "pause": 3
+    },
+    {
+     "texte": "Combien de places as-tu ouvertes ?",
+     "pause": 4.5
+    },
+    {
+     "texte": "Ton associée t'envoie un message plein de joie.",
+     "pause": 3
+    },
+    {
+     "texte": "Que lui réponds-tu ?",
+     "pause": 4.5
+    },
+    {
+     "texte": "Tu te lèves et tu danses dans la pièce.",
+     "pause": 3
+    },
+    {
+     "texte": "Sens le sol frais sous tes pieds nus.",
+     "pause": 5.5
+    },
+    {
+     "texte": "Je crée des offres que les gens aiment.",
+     "pause": 5,
+     "fort": true
+    },
+    {
+     "texte": "Garde cette image en toi. Parle de ton offre aujourd'hui.",
+     "pause": 2
+    }
+   ],
+   "musique": "",
+   "chemin": "dos",
+   "rayures": {
+    "graine": 7702,
+    "vitesse": 0.71,
+    "ondulation": 1.28,
+    "montee": 0.85
+   },
+   "legende": "Visualisation de manifestation d'une minute : ce soir, ton lancement est complet en une heure.\n\n#manifestation #visualisation #business"
+  },
+  {
+   "titre": "Le dernier remboursement",
+   "scene": "Aujourd'hui, tu fais le dernier remboursement de ton prêt.",
+   "accroche": "Manifeste ce moment : aujourd'hui, tu fais le dernier remboursement de ton prêt.",
+   "lignes": [
+    {
+     "texte": "Aujourd'hui, tu fais le dernier remboursement de ton prêt.",
+     "pause": 1.5
+    },
+    {
+     "texte": "Tu es assise à ton bureau, la fenêtre ouverte.",
+     "pause": 3
+    },
+    {
+     "texte": "Le soleil éclaire la page de ta banque.",
+     "pause": 3
+    },
+    {
+     "texte": "Quel chiffre vois-tu sur ton compte ?",
+     "pause": 4.5
+    },
+    {
+     "texte": "Tu cliques, et le prêt est soldé.",
+     "pause": 3
+    },
+    {
+     "texte": "À qui l'annonces-tu en premier ?",
+     "pause": 4.5
+    },
+    {
+     "texte": "Tes épaules se relâchent d'un coup.",
+     "pause": 3
+    },
+    {
+     "texte": "Sens l'air frais qui entre dans ta poitrine.",
+     "pause": 5.5
+    },
+    {
+     "texte": "Je suis libre.",
+     "pause": 5,
+     "fort": true
+    },
+    {
+     "texte": "Emporte cette image avec toi. Range tes comptes aujourd'hui.",
+     "pause": 2
+    }
+   ],
+   "musique": "",
+   "chemin": "repos",
+   "rayures": {
+    "graine": 2000,
+    "vitesse": 1.1,
+    "ondulation": 0.86,
+    "montee": 0.47
+   },
+   "legende": "Visualisation de manifestation d'une minute : aujourd'hui, tu fais le dernier remboursement de ton prêt.\n\n#manifestation #visualisation #liberte"
+  },
+  {
+   "titre": "Le yoga sur la terrasse",
+   "scene": "Ce matin, tu fais du yoga sur ta terrasse.",
+   "accroche": "Manifeste : ce matin, tu fais du yoga sur ta terrasse.",
+   "lignes": [
+    {
+     "texte": "Ce matin, tu fais du yoga sur ta terrasse.",
+     "pause": 1.5
+    },
+    {
+     "texte": "Le ciel est rose au-dessus des toits.",
+     "pause": 3
+    },
+    {
+     "texte": "Un oiseau se pose sur la rambarde.",
+     "pause": 3
+    },
+    {
+     "texte": "Quelle posture prends-tu en premier ?",
+     "pause": 4.5
+    },
+    {
+     "texte": "Ton corps est souple et solide.",
+     "pause": 3
+    },
+    {
+     "texte": "Ton souffle est long et profond.",
+     "pause": 3
+    },
+    {
+     "texte": "Tu portes une tenue douce, couleur sable.",
+     "pause": 3
+    },
+    {
+     "texte": "Sens le tapis un peu rugueux sous tes mains.",
+     "pause": 5.5
+    },
+    {
+     "texte": "Je prends soin de moi.",
+     "pause": 5,
+     "fort": true
+    },
+    {
+     "texte": "Garde cette scène en toi. Étire-toi cinq minutes aujourd'hui.",
+     "pause": 2
+    }
+   ],
+   "musique": "",
+   "chemin": "sortie",
+   "rayures": {
+    "graine": 8940,
+    "vitesse": 0.8,
+    "ondulation": 0.8,
+    "montee": 1.0
+   },
+   "legende": "Visualisation de manifestation d'une minute : ce matin, tu fais du yoga sur ta terrasse.\n\n#manifestation #visualisation #yoga"
+  },
+  {
+   "titre": "Le goûter des enfants",
+   "scene": "Ce mardi, tu vas chercher tes enfants à l'école.",
+   "accroche": "Manifeste-le maintenant : ce mardi, tu vas chercher tes enfants à l'école.",
+   "lignes": [
+    {
+     "texte": "Ce mardi, tu vas chercher tes enfants à l'école.",
+     "pause": 1.5
+    },
+    {
+     "texte": "Il est seize heures, la cour est bruyante.",
+     "pause": 3
+    },
+    {
+     "texte": "Ils courent vers toi en riant.",
+     "pause": 3
+    },
+    {
+     "texte": "Que te racontent-ils en premier ?",
+     "pause": 4.5
+    },
+    {
+     "texte": "Vous rentrez à pied, main dans la main.",
+     "pause": 3
+    },
+    {
+     "texte": "Qu'y a-t-il pour le goûter ?",
+     "pause": 4.5
+    },
+    {
+     "texte": "Tu es là, détendue, ton travail est fait.",
+     "pause": 3
+    },
+    {
+     "texte": "Sens la petite main chaude dans la tienne.",
+     "pause": 5.5
+    },
+    {
+     "texte": "Je choisis mon temps.",
+     "pause": 5,
+     "fort": true
+    },
+    {
+     "texte": "Garde ce moment en toi. Organise ta journée aujourd'hui.",
+     "pause": 2
+    }
+   ],
+   "musique": "",
+   "chemin": "tete",
+   "rayures": {
+    "graine": 8981,
+    "vitesse": 1.24,
+    "ondulation": 0.9,
+    "montee": 0.48
+   },
+   "legende": "Visualisation de manifestation d'une minute : ce mardi, tu vas chercher tes enfants à l'école.\n\n#manifestation #visualisation #maman"
+  },
+  {
+   "titre": "Ton bureau avec vue",
+   "scene": "Ce matin, tu entres dans ton bureau, chez toi.",
+   "accroche": "Manifeste ce moment : ce matin, tu entres dans ton bureau, chez toi.",
+   "lignes": [
+    {
+     "texte": "Ce matin, tu entres dans ton bureau, chez toi.",
+     "pause": 1.5
+    },
+    {
+     "texte": "Une grande fenêtre donne sur les arbres.",
+     "pause": 3
+    },
+    {
+     "texte": "Tes livres sont rangés sur une étagère claire.",
+     "pause": 3
+    },
+    {
+     "texte": "De quelle couleur sont les murs ?",
+     "pause": 4.5
+    },
+    {
+     "texte": "Une bougie parfume doucement la pièce.",
+     "pause": 3
+    },
+    {
+     "texte": "Quelle tâche ouvres-tu en premier ?",
+     "pause": 4.5
+    },
+    {
+     "texte": "Tu t'assois, le dos droit, prête à créer.",
+     "pause": 3
+    },
+    {
+     "texte": "Sens le bois lisse sous tes avant-bras.",
+     "pause": 5.5
+    },
+    {
+     "texte": "J'aime mon travail.",
+     "pause": 5,
+     "fort": true
+    },
+    {
+     "texte": "Garde cette image en toi. Range ton espace aujourd'hui.",
+     "pause": 2
+    }
+   ],
+   "musique": "",
+   "chemin": "dos",
+   "rayures": {
+    "graine": 6586,
+    "vitesse": 0.95,
+    "ondulation": 0.69,
+    "montee": 0.27
+   },
+   "legende": "Visualisation de manifestation d'une minute : ce matin, tu entres dans ton bureau, chez toi.\n\n#manifestation #visualisation #bureau"
+  },
+  {
+   "titre": "New York en hiver",
+   "scene": "Ce soir, tu marches dans New York enneigée.",
+   "accroche": "Ta manifestation du jour : ce soir, tu marches dans New York enneigée.",
+   "lignes": [
+    {
+     "texte": "Ce soir, tu marches dans New York enneigée.",
+     "pause": 1.5
+    },
+    {
+     "texte": "Les vitrines brillent tout le long de l'avenue.",
+     "pause": 3
+    },
+    {
+     "texte": "Des taxis jaunes passent près de toi.",
+     "pause": 3
+    },
+    {
+     "texte": "Quel immeuble lèves-tu les yeux pour voir ?",
+     "pause": 4.5
+    },
+    {
+     "texte": "Tu portes un long manteau camel.",
+     "pause": 3
+    },
+    {
+     "texte": "Avec qui partages-tu cette soirée ?",
+     "pause": 4.5
+    },
+    {
+     "texte": "Tu ris, le nez rouge de froid.",
+     "pause": 3
+    },
+    {
+     "texte": "Sens le flocon qui fond sur ta joue.",
+     "pause": 5.5
+    },
+    {
+     "texte": "Je vis mes rêves.",
+     "pause": 5,
+     "fort": true
+    },
+    {
+     "texte": "Emporte cette image avec toi. Rêve en grand aujourd'hui.",
+     "pause": 2
+    }
+   ],
+   "musique": "",
+   "chemin": "repos",
+   "rayures": {
+    "graine": 543,
+    "vitesse": 0.72,
+    "ondulation": 1.28,
+    "montee": 0.96
+   },
+   "legende": "Visualisation de manifestation d'une minute : ce soir, tu marches dans New York enneigée.\n\n#manifestation #visualisation #newyork"
+  },
+  {
+   "titre": "Le message d'une cliente",
+   "scene": "Ce matin, tu lis le message d'une cliente.",
+   "accroche": "Manifeste-le maintenant : ce matin, tu lis le message d'une cliente.",
+   "lignes": [
+    {
+     "texte": "Ce matin, tu lis le message d'une cliente.",
+     "pause": 1.5
+    },
+    {
+     "texte": "Tu es assise dans ton fauteuil préféré.",
+     "pause": 3
+    },
+    {
+     "texte": "Elle écrit que tu as changé sa vie.",
+     "pause": 3
+    },
+    {
+     "texte": "Quel est son prénom ?",
+     "pause": 4.5
+    },
+    {
+     "texte": "Tu relis ses mots une deuxième fois.",
+     "pause": 3
+    },
+    {
+     "texte": "Que ressens-tu dans ta poitrine ?",
+     "pause": 4.5
+    },
+    {
+     "texte": "Tes yeux brillent, ton sourire est grand.",
+     "pause": 3
+    },
+    {
+     "texte": "Sens la couverture douce sur tes genoux.",
+     "pause": 5.5
+    },
+    {
+     "texte": "Mon travail compte.",
+     "pause": 5,
+     "fort": true
+    },
+    {
+     "texte": "Garde cette scène en toi. Aide une personne aujourd'hui.",
+     "pause": 2
+    }
+   ],
+   "musique": "",
+   "chemin": "sortie",
+   "rayures": {
+    "graine": 8568,
+    "vitesse": 1.34,
+    "ondulation": 0.76,
+    "montee": 0.2
+   },
+   "legende": "Visualisation de manifestation d'une minute : ce matin, tu lis le message d'une cliente.\n\n#manifestation #visualisation #gratitude"
+  },
+  {
+   "titre": "La promenade d'un mardi",
+   "scene": "Mardi, onze heures, tu marches au soleil.",
+   "accroche": "Manifeste ce moment : mardi, onze heures, tu marches au soleil.",
+   "lignes": [
+    {
+     "texte": "Mardi, onze heures, tu marches au soleil.",
+     "pause": 1.5
+    },
+    {
+     "texte": "Le parc est presque vide à cette heure.",
+     "pause": 3
+    },
+    {
+     "texte": "Les feuilles bougent au-dessus de toi.",
+     "pause": 3
+    },
+    {
+     "texte": "Quel chemin prends-tu ?",
+     "pause": 4.5
+    },
+    {
+     "texte": "Tu choisis cette pause toi-même.",
+     "pause": 3
+    },
+    {
+     "texte": "Ton agenda est simple et léger.",
+     "pause": 3
+    },
+    {
+     "texte": "Tu avances, les mains dans les poches.",
+     "pause": 3
+    },
+    {
+     "texte": "Sens la chaleur douce sur ta nuque.",
+     "pause": 5.5
+    },
+    {
+     "texte": "Je décide de mon temps.",
+     "pause": 5,
+     "fort": true
+    },
+    {
+     "texte": "Garde ce moment en toi. Bloque un créneau libre aujourd'hui.",
+     "pause": 2
+    }
+   ],
+   "musique": "",
+   "chemin": "tete",
+   "rayures": {
+    "graine": 7956,
+    "vitesse": 0.97,
+    "ondulation": 1.17,
+    "montee": 0.5
+   },
+   "legende": "Visualisation de manifestation d'une minute : mardi, onze heures, tu marches au soleil.\n\n#manifestation #visualisation #liberte"
+  },
+  {
+   "titre": "Le podcast",
+   "scene": "Cet après-midi, un podcast t'invite à parler.",
+   "accroche": "Ta manifestation du jour : cet après-midi, un podcast t'invite à parler.",
+   "lignes": [
+    {
+     "texte": "Cet après-midi, un podcast t'invite à parler.",
+     "pause": 1.5
+    },
+    {
+     "texte": "Le studio est petit, les murs sont gris.",
+     "pause": 3
+    },
+    {
+     "texte": "La lampe rouge s'allume au-dessus de la porte.",
+     "pause": 3
+    },
+    {
+     "texte": "Quelle question te pose l'animatrice ?",
+     "pause": 4.5
+    },
+    {
+     "texte": "Tu racontes ton parcours avec simplicité.",
+     "pause": 3
+    },
+    {
+     "texte": "Elle rit à une de tes phrases.",
+     "pause": 3
+    },
+    {
+     "texte": "Tu es détendue, les jambes croisées.",
+     "pause": 3
+    },
+    {
+     "texte": "Sens le casque moelleux contre tes oreilles.",
+     "pause": 5.5
+    },
+    {
+     "texte": "Mon histoire inspire.",
+     "pause": 5,
+     "fort": true
+    },
+    {
+     "texte": "Garde cette image en toi. Enregistre une note vocale aujourd'hui.",
+     "pause": 2
+    }
+   ],
+   "musique": "",
+   "chemin": "dos",
+   "rayures": {
+    "graine": 7115,
+    "vitesse": 1.05,
+    "ondulation": 1.31,
+    "montee": 0.83
+   },
+   "legende": "Visualisation de manifestation d'une minute : cet après-midi, un podcast t'invite à parler.\n\n#manifestation #visualisation #podcast"
+  },
+  {
+   "titre": "Ton épargne",
+   "scene": "Ce soir, tu ouvres ton application de banque.",
+   "accroche": "Manifeste-le maintenant : ce soir, tu ouvres ton application de banque.",
+   "lignes": [
+    {
+     "texte": "Ce soir, tu ouvres ton application de banque.",
+     "pause": 1.5
+    },
+    {
+     "texte": "Tu es dans ton lit, la lampe allumée.",
+     "pause": 3
+    },
+    {
+     "texte": "Ton épargne a atteint ton chiffre.",
+     "pause": 3
+    },
+    {
+     "texte": "Quel montant lis-tu ?",
+     "pause": 4.5
+    },
+    {
+     "texte": "Tu fais une capture d'écran, pour toi.",
+     "pause": 3
+    },
+    {
+     "texte": "Que t'offres-tu pour fêter ça ?",
+     "pause": 4.5
+    },
+    {
+     "texte": "Tu poses le téléphone, sereine.",
+     "pause": 3
+    },
+    {
+     "texte": "Sens les draps frais contre tes jambes.",
+     "pause": 5.5
+    },
+    {
+     "texte": "L'argent vient à moi facilement.",
+     "pause": 5,
+     "fort": true
+    },
+    {
+     "texte": "Emporte cette image avec toi. Mets un peu de côté aujourd'hui.",
+     "pause": 2
+    }
+   ],
+   "musique": "",
+   "chemin": "repos",
+   "rayures": {
+    "graine": 5189,
+    "vitesse": 0.97,
+    "ondulation": 1.21,
+    "montee": 0.44
+   },
+   "legende": "Visualisation de manifestation d'une minute : ce soir, tu ouvres ton application de banque.\n\n#manifestation #visualisation #epargne"
+  },
+  {
+   "titre": "Le miroir",
+   "scene": "Ce matin, tu te regardes dans le miroir.",
+   "accroche": "Manifeste ce moment : ce matin, tu te regardes dans le miroir.",
+   "lignes": [
+    {
+     "texte": "Ce matin, tu te regardes dans le miroir.",
+     "pause": 1.5
+    },
+    {
+     "texte": "La salle de bain est claire et chaude.",
+     "pause": 3
+    },
+    {
+     "texte": "Ta peau est fraîche, tes yeux reposés.",
+     "pause": 3
+    },
+    {
+     "texte": "Quel vêtement as-tu choisi ?",
+     "pause": 4.5
+    },
+    {
+     "texte": "Tu te souris, les yeux dans les yeux.",
+     "pause": 3
+    },
+    {
+     "texte": "Qu'est-ce que tu aimes chez toi ?",
+     "pause": 4.5
+    },
+    {
+     "texte": "Tu te tiens droite, le menton levé.",
+     "pause": 3
+    },
+    {
+     "texte": "Sens la vapeur tiède sur ton visage.",
+     "pause": 5.5
+    },
+    {
+     "texte": "Je m'aime bien.",
+     "pause": 5,
+     "fort": true
+    },
+    {
+     "texte": "Garde cette scène en toi. Dis-toi une phrase douce aujourd'hui.",
+     "pause": 2
+    }
+   ],
+   "musique": "",
+   "chemin": "sortie",
+   "rayures": {
+    "graine": 8441,
+    "vitesse": 0.81,
+    "ondulation": 1.32,
+    "montee": 0.18
+   },
+   "legende": "Visualisation de manifestation d'une minute : ce matin, tu te regardes dans le miroir.\n\n#manifestation #visualisation #confianceensoi"
+  },
+  {
+   "titre": "Le voyage avec ta sœur",
+   "scene": "Cet été, tu emmènes ta sœur en voyage.",
+   "accroche": "Ta manifestation du jour : cet été, tu emmènes ta sœur en voyage.",
+   "lignes": [
+    {
+     "texte": "Cet été, tu emmènes ta sœur en voyage.",
+     "pause": 1.5
+    },
+    {
+     "texte": "Vous êtes sur un bateau, la mer brille.",
+     "pause": 3
+    },
+    {
+     "texte": "Le vent emmêle vos cheveux.",
+     "pause": 3
+    },
+    {
+     "texte": "Vers quelle île allez-vous ?",
+     "pause": 4.5
+    },
+    {
+     "texte": "Elle te prend en photo en riant.",
+     "pause": 3
+    },
+    {
+     "texte": "Quelle chanson chantez-vous ensemble ?",
+     "pause": 4.5
+    },
+    {
+     "texte": "Tu offres tout le séjour, avec joie.",
+     "pause": 3
+    },
+    {
+     "texte": "Sens les gouttes salées sur tes lèvres.",
+     "pause": 5.5
+    },
+    {
+     "texte": "Je partage ma réussite.",
+     "pause": 5,
+     "fort": true
+    },
+    {
+     "texte": "Garde ce moment en toi. Écris à ta sœur aujourd'hui.",
+     "pause": 2
+    }
+   ],
+   "musique": "",
+   "chemin": "tete",
+   "rayures": {
+    "graine": 6976,
+    "vitesse": 1.27,
+    "ondulation": 0.88,
+    "montee": 0.06
+   },
+   "legende": "Visualisation de manifestation d'une minute : cet été, tu emmènes ta sœur en voyage.\n\n#manifestation #visualisation #soeur"
+  },
+  {
+   "titre": "La cuisine de tes rêves",
+   "scene": "Ce dimanche, tu inaugures ta nouvelle cuisine.",
+   "accroche": "Manifeste-le maintenant : ce dimanche, tu inaugures ta nouvelle cuisine.",
+   "lignes": [
+    {
+     "texte": "Ce dimanche, tu inaugures ta nouvelle cuisine.",
+     "pause": 1.5
+    },
+    {
+     "texte": "Le plan de travail est en marbre blanc.",
+     "pause": 3
+    },
+    {
+     "texte": "Des herbes poussent sur le rebord de la fenêtre.",
+     "pause": 3
+    },
+    {
+     "texte": "Quel plat prépares-tu ?",
+     "pause": 4.5
+    },
+    {
+     "texte": "Une musique joue, tu danses un peu.",
+     "pause": 3
+    },
+    {
+     "texte": "Qui goûte en premier ?",
+     "pause": 4.5
+    },
+    {
+     "texte": "Tu portes un tablier lin, les manches relevées.",
+     "pause": 3
+    },
+    {
+     "texte": "Sens le basilic frais sous tes doigts.",
+     "pause": 5.5
+    },
+    {
+     "texte": "Je crée la vie que j'aime.",
+     "pause": 5,
+     "fort": true
+    },
+    {
+     "texte": "Garde cette image en toi. Fais-toi plaisir à table aujourd'hui.",
+     "pause": 2
+    }
+   ],
+   "musique": "",
+   "chemin": "dos",
+   "rayures": {
+    "graine": 4366,
+    "vitesse": 1.32,
+    "ondulation": 0.77,
+    "montee": 0.19
+   },
+   "legende": "Visualisation de manifestation d'une minute : ce dimanche, tu inaugures ta nouvelle cuisine.\n\n#manifestation #visualisation #deco"
+  },
+  {
+   "titre": "Paris, première classe",
+   "scene": "Ce matin, tu prends le train en première classe.",
+   "accroche": "Manifeste ce moment : ce matin, tu prends le train en première classe.",
+   "lignes": [
+    {
+     "texte": "Ce matin, tu prends le train en première classe.",
+     "pause": 1.5
+    },
+    {
+     "texte": "Le wagon est calme, les sièges sont larges.",
+     "pause": 3
+    },
+    {
+     "texte": "Les champs défilent derrière la vitre.",
+     "pause": 3
+    },
+    {
+     "texte": "Où vas-tu aujourd'hui ?",
+     "pause": 4.5
+    },
+    {
+     "texte": "Tu travailles un peu, puis tu lis.",
+     "pause": 3
+    },
+    {
+     "texte": "Quel livre as-tu emporté ?",
+     "pause": 4.5
+    },
+    {
+     "texte": "Tu es élégante, détendue, à ta place.",
+     "pause": 3
+    },
+    {
+     "texte": "Sens le café chaud sur tes lèvres.",
+     "pause": 5.5
+    },
+    {
+     "texte": "Je voyage avec aisance.",
+     "pause": 5,
+     "fort": true
+    },
+    {
+     "texte": "Emporte cette image avec toi. Prépare ton prochain rendez-vous aujourd'hui.",
+     "pause": 2
+    }
+   ],
+   "musique": "",
+   "chemin": "repos",
+   "rayures": {
+    "graine": 6739,
+    "vitesse": 0.72,
+    "ondulation": 1.32,
+    "montee": 0.09
+   },
+   "legende": "Visualisation de manifestation d'une minute : ce matin, tu prends le train en première classe.\n\n#manifestation #visualisation #train"
+  },
+  {
+   "titre": "Le prix",
+   "scene": "Ce soir, on t'annonce que tu gagnes un prix.",
+   "accroche": "Manifeste : ce soir, on t'annonce que tu gagnes un prix.",
+   "lignes": [
+    {
+     "texte": "Ce soir, on t'annonce que tu gagnes un prix.",
+     "pause": 1.5
+    },
+    {
+     "texte": "La salle de gala est dorée et lumineuse.",
+     "pause": 3
+    },
+    {
+     "texte": "Tout le monde se tourne vers toi.",
+     "pause": 3
+    },
+    {
+     "texte": "Quel est le nom de ce prix ?",
+     "pause": 4.5
+    },
+    {
+     "texte": "Tu montes les marches, la tête haute.",
+     "pause": 3
+    },
+    {
+     "texte": "Qui applaudit au premier rang ?",
+     "pause": 4.5
+    },
+    {
+     "texte": "Tu portes une robe longue, couleur nuit.",
+     "pause": 3
+    },
+    {
+     "texte": "Sens le trophée lourd et froid dans tes mains.",
+     "pause": 5.5
+    },
+    {
+     "texte": "Je suis à ma place.",
+     "pause": 5,
+     "fort": true
+    },
+    {
+     "texte": "Garde cette scène en toi. Fais ton meilleur travail aujourd'hui.",
+     "pause": 2
+    }
+   ],
+   "musique": "",
+   "chemin": "sortie",
+   "rayures": {
+    "graine": 7393,
+    "vitesse": 1.06,
+    "ondulation": 1.33,
+    "montee": 0.08
+   },
+   "legende": "Visualisation de manifestation d'une minute : ce soir, on t'annonce que tu gagnes un prix.\n\n#manifestation #visualisation #prix"
+  },
+  {
+   "titre": "Dire non posément",
+   "scene": "Ce matin, tu dis non à une demande.",
+   "accroche": "Manifeste-le maintenant : ce matin, tu dis non à une demande.",
+   "lignes": [
+    {
+     "texte": "Ce matin, tu dis non à une demande.",
+     "pause": 1.5
+    },
+    {
+     "texte": "Tu es au téléphone, debout près de la fenêtre.",
+     "pause": 3
+    },
+    {
+     "texte": "Ta voix est douce et ferme.",
+     "pause": 3
+    },
+    {
+     "texte": "Qui est au bout du fil ?",
+     "pause": 4.5
+    },
+    {
+     "texte": "La personne comprend et te remercie.",
+     "pause": 3
+    },
+    {
+     "texte": "Tu raccroches, l'esprit clair.",
+     "pause": 3
+    },
+    {
+     "texte": "Ton agenda reste libre pour l'essentiel.",
+     "pause": 3
+    },
+    {
+     "texte": "Sens ton souffle lent descendre dans ton ventre.",
+     "pause": 5.5
+    },
+    {
+     "texte": "Je choisis mes priorités.",
+     "pause": 5,
+     "fort": true
+    },
+    {
+     "texte": "Garde ce moment en toi. Protège une priorité aujourd'hui.",
+     "pause": 2
+    }
+   ],
+   "musique": "",
+   "chemin": "tete",
+   "rayures": {
+    "graine": 3258,
+    "vitesse": 0.8,
+    "ondulation": 1.02,
+    "montee": 0.75
+   },
+   "legende": "Visualisation de manifestation d'une minute : ce matin, tu dis non à une demande.\n\n#manifestation #visualisation #limites"
+  },
+  {
+   "titre": "Ton premier bureau",
+   "scene": "Aujourd'hui, tu signes le bail de ton premier bureau.",
+   "accroche": "Manifeste ce moment : aujourd'hui, tu signes le bail de ton premier bureau.",
+   "lignes": [
+    {
+     "texte": "Aujourd'hui, tu signes le bail de ton premier bureau.",
+     "pause": 1.5
+    },
+    {
+     "texte": "La pièce est vide et pleine de lumière.",
+     "pause": 3
+    },
+    {
+     "texte": "Tes pas résonnent sur le sol en béton.",
+     "pause": 3
+    },
+    {
+     "texte": "Dans quel quartier est-il ?",
+     "pause": 4.5
+    },
+    {
+     "texte": "Tu imagines ton nom sur la porte.",
+     "pause": 3
+    },
+    {
+     "texte": "Où places-tu ta table ?",
+     "pause": 4.5
+    },
+    {
+     "texte": "Ta signature est nette et sûre.",
+     "pause": 3
+    },
+    {
+     "texte": "Sens le stylo lourd entre tes doigts.",
+     "pause": 5.5
+    },
+    {
+     "texte": "Mon entreprise grandit.",
+     "pause": 5,
+     "fort": true
+    },
+    {
+     "texte": "Garde cette image en toi. Fais grandir ton projet aujourd'hui.",
+     "pause": 2
+    }
+   ],
+   "musique": "",
+   "chemin": "dos",
+   "rayures": {
+    "graine": 4400,
+    "vitesse": 1.13,
+    "ondulation": 1.04,
+    "montee": 0.15
+   },
+   "legende": "Visualisation de manifestation d'une minute : aujourd'hui, tu signes le bail de ton premier bureau.\n\n#manifestation #visualisation #entrepreneuse"
+  },
+  {
+   "titre": "La voiture neuve",
+   "scene": "Ce matin, tu conduis ta voiture neuve.",
+   "accroche": "Ta manifestation du jour : ce matin, tu conduis ta voiture neuve.",
+   "lignes": [
+    {
+     "texte": "Ce matin, tu conduis ta voiture neuve.",
+     "pause": 1.5
+    },
+    {
+     "texte": "Tu longes la mer, le ciel est bleu.",
+     "pause": 3
+    },
+    {
+     "texte": "Ta musique préférée passe à la radio.",
+     "pause": 3
+    },
+    {
+     "texte": "De quelle couleur est-elle ?",
+     "pause": 4.5
+    },
+    {
+     "texte": "Le moteur est doux et silencieux.",
+     "pause": 3
+    },
+    {
+     "texte": "Où t'emmène cette route ?",
+     "pause": 4.5
+    },
+    {
+     "texte": "Tu souris, les lunettes de soleil sur le nez.",
+     "pause": 3
+    },
+    {
+     "texte": "Sens le cuir du volant sous tes mains.",
+     "pause": 5.5
+    },
+    {
+     "texte": "Je m'offre le confort que j'aime.",
+     "pause": 5,
+     "fort": true
+    },
+    {
+     "texte": "Emporte cette image avec toi. Avance vers ton but aujourd'hui.",
+     "pause": 2
+    }
+   ],
+   "musique": "",
+   "chemin": "repos",
+   "rayures": {
+    "graine": 5136,
+    "vitesse": 1.13,
+    "ondulation": 0.97,
+    "montee": 0.93
+   },
+   "legende": "Visualisation de manifestation d'une minute : ce matin, tu conduis ta voiture neuve.\n\n#manifestation #visualisation #voiture"
+  },
+  {
+   "titre": "La randonnée",
+   "scene": "Ce samedi, tu arrives au sommet d'une montagne.",
+   "accroche": "Manifeste-le maintenant : ce samedi, tu arrives au sommet d'une montagne.",
+   "lignes": [
+    {
+     "texte": "Ce samedi, tu arrives au sommet d'une montagne.",
+     "pause": 1.5
+    },
+    {
+     "texte": "La vallée s'étend loin sous tes pieds.",
+     "pause": 3
+    },
+    {
+     "texte": "Le vent est frais, le ciel immense.",
+     "pause": 3
+    },
+    {
+     "texte": "Qui est montée avec toi ?",
+     "pause": 4.5
+    },
+    {
+     "texte": "Tes jambes sont fortes, ton cœur bat calmement.",
+     "pause": 3
+    },
+    {
+     "texte": "Que vois-tu à l'horizon ?",
+     "pause": 4.5
+    },
+    {
+     "texte": "Tu bois une grande gorgée d'eau.",
+     "pause": 3
+    },
+    {
+     "texte": "Sens la pierre chaude sous ta main.",
+     "pause": 5.5
+    },
+    {
+     "texte": "Mon corps m'emmène loin.",
+     "pause": 5,
+     "fort": true
+    },
+    {
+     "texte": "Garde cette scène en toi. Marche un peu aujourd'hui.",
+     "pause": 2
+    }
+   ],
+   "musique": "",
+   "chemin": "sortie",
+   "rayures": {
+    "graine": 8061,
+    "vitesse": 1.15,
+    "ondulation": 1.34,
+    "montee": 0.55
+   },
+   "legende": "Visualisation de manifestation d'une minute : ce samedi, tu arrives au sommet d'une montagne.\n\n#manifestation #visualisation #randonnee"
+  },
+  {
+   "titre": "L'anniversaire de ta mère",
+   "scene": "Ce soir, tu fêtes l'anniversaire de ta mère.",
+   "accroche": "Manifeste ce moment : ce soir, tu fêtes l'anniversaire de ta mère.",
+   "lignes": [
+    {
+     "texte": "Ce soir, tu fêtes l'anniversaire de ta mère.",
+     "pause": 1.5
+    },
+    {
+     "texte": "Toute la famille est réunie dans le jardin.",
+     "pause": 3
+    },
+    {
+     "texte": "Des guirlandes brillent dans les arbres.",
+     "pause": 3
+    },
+    {
+     "texte": "Quel cadeau lui offres-tu ?",
+     "pause": 4.5
+    },
+    {
+     "texte": "Elle ouvre la boîte, les yeux brillants.",
+     "pause": 3
+    },
+    {
+     "texte": "Que dit-elle en te serrant ?",
+     "pause": 4.5
+    },
+    {
+     "texte": "Tu es heureuse de lui faire ce plaisir.",
+     "pause": 3
+    },
+    {
+     "texte": "Sens le parfum de ta mère quand elle t'embrasse.",
+     "pause": 5.5
+    },
+    {
+     "texte": "Je donne à ceux que j'aime.",
+     "pause": 5,
+     "fort": true
+    },
+    {
+     "texte": "Garde ce moment en toi. Dis merci à ta mère aujourd'hui.",
+     "pause": 2
+    }
+   ],
+   "musique": "",
+   "chemin": "tete",
+   "rayures": {
+    "graine": 7750,
+    "vitesse": 1.07,
+    "ondulation": 1.36,
+    "montee": 0.88
+   },
+   "legende": "Visualisation de manifestation d'une minute : ce soir, tu fêtes l'anniversaire de ta mère.\n\n#manifestation #visualisation #maman"
+  },
+  {
+   "titre": "Le bain du soir",
+   "scene": "Ce soir, tu te glisses dans ta grande baignoire.",
+   "accroche": "Manifeste : ce soir, tu te glisses dans ta grande baignoire.",
+   "lignes": [
+    {
+     "texte": "Ce soir, tu te glisses dans ta grande baignoire.",
+     "pause": 1.5
+    },
+    {
+     "texte": "La salle de bain est en pierre claire.",
+     "pause": 3
+    },
+    {
+     "texte": "Des bougies brillent sur le bord.",
+     "pause": 3
+    },
+    {
+     "texte": "Quelle odeur a ton bain ?",
+     "pause": 4.5
+    },
+    {
+     "texte": "Ta journée de travail est terminée et réussie.",
+     "pause": 3
+    },
+    {
+     "texte": "Quelle musique écoutes-tu ?",
+     "pause": 4.5
+    },
+    {
+     "texte": "Tu poses la tête en arrière, les yeux mi-clos.",
+     "pause": 3
+    },
+    {
+     "texte": "Sens l'eau chaude qui couvre tes épaules.",
+     "pause": 5.5
+    },
+    {
+     "texte": "Je mérite ce confort.",
+     "pause": 5,
+     "fort": true
+    },
+    {
+     "texte": "Garde cette image en toi. Offre-toi un moment doux aujourd'hui.",
+     "pause": 2
+    }
+   ],
+   "musique": "",
+   "chemin": "dos",
+   "rayures": {
+    "graine": 8270,
+    "vitesse": 0.83,
+    "ondulation": 0.82,
+    "montee": 0.16
+   },
+   "legende": "Visualisation de manifestation d'une minute : ce soir, tu te glisses dans ta grande baignoire.\n\n#manifestation #visualisation #selfcare"
+  },
+  {
+   "titre": "Le marché en Provence",
+   "scene": "Ce matin, tu flânes dans un marché en Provence.",
+   "accroche": "Manifeste-le maintenant : ce matin, tu flânes dans un marché en Provence.",
+   "lignes": [
+    {
+     "texte": "Ce matin, tu flânes dans un marché en Provence.",
+     "pause": 1.5
+    },
+    {
+     "texte": "Les étals débordent de fruits colorés.",
+     "pause": 3
+    },
+    {
+     "texte": "Ça sent la lavande et les tomates mûres.",
+     "pause": 3
+    },
+    {
+     "texte": "Quel panier portes-tu au bras ?",
+     "pause": 4.5
+    },
+    {
+     "texte": "Une vendeuse te tend une pêche à goûter.",
+     "pause": 3
+    },
+    {
+     "texte": "Qu'achètes-tu pour le déjeuner ?",
+     "pause": 4.5
+    },
+    {
+     "texte": "Tu portes un chapeau de paille.",
+     "pause": 3
+    },
+    {
+     "texte": "Sens le jus sucré sur ta langue.",
+     "pause": 5.5
+    },
+    {
+     "texte": "Je savoure ma vie.",
+     "pause": 5,
+     "fort": true
+    },
+    {
+     "texte": "Emporte cette image avec toi. Prends le temps de bien manger aujourd'hui.",
+     "pause": 2
+    }
+   ],
+   "musique": "",
+   "chemin": "repos",
+   "rayures": {
+    "graine": 2218,
+    "vitesse": 1.23,
+    "ondulation": 1.32,
+    "montee": 0.31
+   },
+   "legende": "Visualisation de manifestation d'une minute : ce matin, tu flânes dans un marché en Provence.\n\n#manifestation #visualisation #provence"
+  },
+  {
+   "titre": "Une inconnue te reconnaît",
+   "scene": "Ce midi, une inconnue te reconnaît dans un café.",
+   "accroche": "Manifeste ce moment : ce midi, une inconnue te reconnaît dans un café.",
+   "lignes": [
+    {
+     "texte": "Ce midi, une inconnue te reconnaît dans un café.",
+     "pause": 1.5
+    },
+    {
+     "texte": "Le café est animé, la machine siffle.",
+     "pause": 3
+    },
+    {
+     "texte": "Elle s'approche avec un grand sourire.",
+     "pause": 3
+    },
+    {
+     "texte": "Que te dit-elle ?",
+     "pause": 4.5
+    },
+    {
+     "texte": "Elle suit ton compte depuis des mois.",
+     "pause": 3
+    },
+    {
+     "texte": "Elle te demande une photo ensemble.",
+     "pause": 3
+    },
+    {
+     "texte": "Tu acceptes, simple et chaleureuse.",
+     "pause": 3
+    },
+    {
+     "texte": "Sens sa main qui serre la tienne.",
+     "pause": 5.5
+    },
+    {
+     "texte": "Je touche des vies.",
+     "pause": 5,
+     "fort": true
+    },
+    {
+     "texte": "Garde cette scène en toi. Publie quelque chose aujourd'hui.",
+     "pause": 2
+    }
+   ],
+   "musique": "",
+   "chemin": "sortie",
+   "rayures": {
+    "graine": 6751,
+    "vitesse": 0.91,
+    "ondulation": 0.55,
+    "montee": 0.81
+   },
+   "legende": "Visualisation de manifestation d'une minute : ce midi, une inconnue te reconnaît dans un café.\n\n#manifestation #visualisation #communaute"
+  },
+  {
+   "titre": "Les objectifs réécrits",
+   "scene": "Ce soir, tu réécris tes objectifs dans ton carnet.",
+   "accroche": "Manifeste : ce soir, tu réécris tes objectifs dans ton carnet.",
+   "lignes": [
+    {
+     "texte": "Ce soir, tu réécris tes objectifs dans ton carnet.",
+     "pause": 1.5
+    },
+    {
+     "texte": "Ta chambre est douce, la lampe est basse.",
+     "pause": 3
+    },
+    {
+     "texte": "Les pages sont pleines de victoires.",
+     "pause": 3
+    },
+    {
+     "texte": "Quel rêve coches-tu cette semaine ?",
+     "pause": 4.5
+    },
+    {
+     "texte": "Tu notes le suivant, au présent.",
+     "pause": 3
+    },
+    {
+     "texte": "Quelle phrase traces-tu ?",
+     "pause": 4.5
+    },
+    {
+     "texte": "Tu souris en relisant le début.",
+     "pause": 3
+    },
+    {
+     "texte": "Sens le grain du papier sous ta main.",
+     "pause": 5.5
+    },
+    {
+     "texte": "J'atteins mes buts.",
+     "pause": 5,
+     "fort": true
+    },
+    {
+     "texte": "Garde ce moment en toi. Note une envie aujourd'hui.",
+     "pause": 2
+    }
+   ],
+   "musique": "",
+   "chemin": "tete",
+   "rayures": {
+    "graine": 6161,
+    "vitesse": 0.61,
+    "ondulation": 0.51,
+    "montee": 0.89
+   },
+   "legende": "Visualisation de manifestation d'une minute : ce soir, tu réécris tes objectifs dans ton carnet.\n\n#manifestation #visualisation #objectifs"
+  },
+  {
+   "titre": "La signature du gros contrat",
+   "scene": "Cet après-midi, tu signes ton contrat record.",
+   "accroche": "Manifeste-le maintenant : cet après-midi, tu signes ton contrat record.",
+   "lignes": [
+    {
+     "texte": "Cet après-midi, tu signes ton contrat record.",
+     "pause": 1.5
+    },
+    {
+     "texte": "La salle de réunion domine la ville.",
+     "pause": 3
+    },
+    {
+     "texte": "Ton client te tend un stylo en souriant.",
+     "pause": 3
+    },
+    {
+     "texte": "Quelle entreprise te fait confiance ?",
+     "pause": 4.5
+    },
+    {
+     "texte": "Ton associée te fait un clin d'œil.",
+     "pause": 3
+    },
+    {
+     "texte": "Quel montant est écrit en bas de la page ?",
+     "pause": 4.5
+    },
+    {
+     "texte": "Tu poses ta signature, sereine et fière.",
+     "pause": 3
+    },
+    {
+     "texte": "Sens sa poignée de main ferme.",
+     "pause": 5.5
+    },
+    {
+     "texte": "Je conclus de grands accords.",
+     "pause": 5,
+     "fort": true
+    },
+    {
+     "texte": "Garde cette image en toi. Contacte un prospect aujourd'hui.",
+     "pause": 2
+    }
+   ],
+   "musique": "",
+   "chemin": "dos",
+   "rayures": {
+    "graine": 842,
+    "vitesse": 1.27,
+    "ondulation": 1.05,
+    "montee": 0.93
+   },
+   "legende": "Visualisation de manifestation d'une minute : cet après-midi, tu signes ton contrat record.\n\n#manifestation #visualisation #contrat"
+  },
+  {
+   "titre": "Le don",
+   "scene": "Aujourd'hui, tu fais un don à une association.",
+   "accroche": "Manifeste ce moment : aujourd'hui, tu fais un don à une association.",
+   "lignes": [
+    {
+     "texte": "Aujourd'hui, tu fais un don à une association.",
+     "pause": 1.5
+    },
+    {
+     "texte": "Tu es dans ton salon, le soleil entre.",
+     "pause": 3
+    },
+    {
+     "texte": "Tu choisis une cause qui te touche.",
+     "pause": 3
+    },
+    {
+     "texte": "Quel nom porte-t-elle ?",
+     "pause": 4.5
+    },
+    {
+     "texte": "Tu tapes le montant, le cœur ouvert.",
+     "pause": 3
+    },
+    {
+     "texte": "Que permet ce don ?",
+     "pause": 4.5
+    },
+    {
+     "texte": "Tu reçois un mot de remerciement.",
+     "pause": 3
+    },
+    {
+     "texte": "Sens la chaleur qui monte dans ta poitrine.",
+     "pause": 5.5
+    },
+    {
+     "texte": "Je suis riche et généreuse.",
+     "pause": 5,
+     "fort": true
+    },
+    {
+     "texte": "Emporte cette image avec toi. Donne un peu aujourd'hui.",
+     "pause": 2
+    }
+   ],
+   "musique": "",
+   "chemin": "repos",
+   "rayures": {
+    "graine": 423,
+    "vitesse": 0.62,
+    "ondulation": 0.88,
+    "montee": 0.68
+   },
+   "legende": "Visualisation de manifestation d'une minute : aujourd'hui, tu fais un don à une association.\n\n#manifestation #visualisation #generosite"
+  },
+  {
+   "titre": "Le cours de danse",
+   "scene": "Ce soir, tu prends un cours de danse.",
+   "accroche": "Ta manifestation du jour : ce soir, tu prends un cours de danse.",
+   "lignes": [
+    {
+     "texte": "Ce soir, tu prends un cours de danse.",
+     "pause": 1.5
+    },
+    {
+     "texte": "La salle a un grand miroir.",
+     "pause": 3
+    },
+    {
+     "texte": "La musique est rythmée, tout le monde sourit.",
+     "pause": 3
+    },
+    {
+     "texte": "Quel style apprends-tu ?",
+     "pause": 4.5
+    },
+    {
+     "texte": "Ton corps suit les pas avec aisance.",
+     "pause": 3
+    },
+    {
+     "texte": "Qui est ta partenaire ?",
+     "pause": 4.5
+    },
+    {
+     "texte": "Ta jupe tourne quand tu pivotes.",
+     "pause": 3
+    },
+    {
+     "texte": "Sens le parquet glisser sous tes chaussons.",
+     "pause": 5.5
+    },
+    {
+     "texte": "Je me sens vivante.",
+     "pause": 5,
+     "fort": true
+    },
+    {
+     "texte": "Garde cette scène en toi. Mets ta chanson préférée aujourd'hui.",
+     "pause": 2
+    }
+   ],
+   "musique": "",
+   "chemin": "sortie",
+   "rayures": {
+    "graine": 7376,
+    "vitesse": 0.86,
+    "ondulation": 0.52,
+    "montee": 0.95
+   },
+   "legende": "Visualisation de manifestation d'une minute : ce soir, tu prends un cours de danse.\n\n#manifestation #visualisation #danse"
+  },
+  {
+   "titre": "Le brunch en famille",
+   "scene": "Ce dimanche, tu reçois ta famille pour un brunch.",
+   "accroche": "Manifeste-le maintenant : ce dimanche, tu reçois ta famille pour un brunch.",
+   "lignes": [
+    {
+     "texte": "Ce dimanche, tu reçois ta famille pour un brunch.",
+     "pause": 1.5
+    },
+    {
+     "texte": "La grande table est dressée sur ta terrasse.",
+     "pause": 3
+    },
+    {
+     "texte": "Il y a des croissants et des fruits partout.",
+     "pause": 3
+    },
+    {
+     "texte": "Qui arrive en premier ?",
+     "pause": 4.5
+    },
+    {
+     "texte": "Les enfants rient au bout du banc.",
+     "pause": 3
+    },
+    {
+     "texte": "Qu'est-ce qu'on fête ?",
+     "pause": 4.5
+    },
+    {
+     "texte": "Tu sers le café, détendue et rayonnante.",
+     "pause": 3
+    },
+    {
+     "texte": "Sens le croissant tiède qui craque sous tes doigts.",
+     "pause": 5.5
+    },
+    {
+     "texte": "Ma maison est pleine d'amour.",
+     "pause": 5,
+     "fort": true
+    },
+    {
+     "texte": "Garde ce moment en toi. Invite tes proches aujourd'hui.",
+     "pause": 2
+    }
+   ],
+   "musique": "",
+   "chemin": "tete",
+   "rayures": {
+    "graine": 9366,
+    "vitesse": 1.09,
+    "ondulation": 0.57,
+    "montee": 0.59
+   },
+   "legende": "Visualisation de manifestation d'une minute : ce dimanche, tu reçois ta famille pour un brunch.\n\n#manifestation #visualisation #brunch"
+  },
+  {
+   "titre": "La maison au bord de l'eau",
+   "scene": "Ce soir, tu regardes le lac depuis ta maison.",
+   "accroche": "Manifeste ce moment : ce soir, tu regardes le lac depuis ta maison.",
+   "lignes": [
+    {
+     "texte": "Ce soir, tu regardes le lac depuis ta maison.",
+     "pause": 1.5
+    },
+    {
+     "texte": "La grande baie vitrée donne sur l'eau.",
+     "pause": 3
+    },
+    {
+     "texte": "Le soleil se couche derrière les collines.",
+     "pause": 3
+    },
+    {
+     "texte": "Quelle couleur prend le ciel ?",
+     "pause": 4.5
+    },
+    {
+     "texte": "Un feu crépite dans la cheminée.",
+     "pause": 3
+    },
+    {
+     "texte": "Qui est assis près de toi ?",
+     "pause": 4.5
+    },
+    {
+     "texte": "Tu es enroulée dans un plaid épais.",
+     "pause": 3
+    },
+    {
+     "texte": "Sens le verre rond dans ta main.",
+     "pause": 5.5
+    },
+    {
+     "texte": "Je vis dans l'abondance.",
+     "pause": 5,
+     "fort": true
+    },
+    {
+     "texte": "Garde cette image en toi. Fais un pas vers ce lieu aujourd'hui.",
+     "pause": 2
+    }
+   ],
+   "musique": "",
+   "chemin": "dos",
+   "rayures": {
+    "graine": 3392,
+    "vitesse": 0.95,
+    "ondulation": 0.74,
+    "montee": 0.6
+   },
+   "legende": "Visualisation de manifestation d'une minute : ce soir, tu regardes le lac depuis ta maison.\n\n#manifestation #visualisation #maisondereve"
+  },
+  {
+   "titre": "Tokyo au printemps",
+   "scene": "Ce matin, tu te promènes à Tokyo au printemps.",
+   "accroche": "Manifeste : ce matin, tu te promènes à Tokyo au printemps.",
+   "lignes": [
+    {
+     "texte": "Ce matin, tu te promènes à Tokyo au printemps.",
+     "pause": 1.5
+    },
+    {
+     "texte": "Les cerisiers sont en fleurs le long du canal.",
+     "pause": 3
+    },
+    {
+     "texte": "Des pétales roses tombent doucement.",
+     "pause": 3
+    },
+    {
+     "texte": "Quel temple vois-tu au loin ?",
+     "pause": 4.5
+    },
+    {
+     "texte": "Tu bois un thé vert sur un petit banc.",
+     "pause": 3
+    },
+    {
+     "texte": "Qui marche à tes côtés ?",
+     "pause": 4.5
+    },
+    {
+     "texte": "Tu portes une veste légère, couleur rose pâle.",
+     "pause": 3
+    },
+    {
+     "texte": "Sens un pétale qui se pose sur ta main.",
+     "pause": 5.5
+    },
+    {
+     "texte": "Je découvre le monde.",
+     "pause": 5,
+     "fort": true
+    },
+    {
+     "texte": "Emporte cette image avec toi. Planifie ce voyage aujourd'hui.",
+     "pause": 2
+    }
+   ],
+   "musique": "",
+   "chemin": "repos",
+   "rayures": {
+    "graine": 1139,
+    "vitesse": 1.04,
+    "ondulation": 0.43,
+    "montee": 0.65
+   },
+   "legende": "Visualisation de manifestation d'une minute : ce matin, tu te promènes à Tokyo au printemps.\n\n#manifestation #visualisation #japon"
+  },
+  {
+   "titre": "La conférence complète",
+   "scene": "Ce matin, ta conférence affiche complet.",
+   "accroche": "Manifeste-le maintenant : ce matin, ta conférence affiche complet.",
+   "lignes": [
+    {
+     "texte": "Ce matin, ta conférence affiche complet.",
+     "pause": 1.5
+    },
+    {
+     "texte": "Ton équipe colle les badges à l'entrée.",
+     "pause": 3
+    },
+    {
+     "texte": "Les premières invitées arrivent en souriant.",
+     "pause": 3
+    },
+    {
+     "texte": "Combien de femmes viennent t'écouter ?",
+     "pause": 4.5
+    },
+    {
+     "texte": "Ton nom est écrit en grand sur l'affiche.",
+     "pause": 3
+    },
+    {
+     "texte": "Qui t'envoie des fleurs ?",
+     "pause": 4.5
+    },
+    {
+     "texte": "Tu ajustes ton col, prête et tranquille.",
+     "pause": 3
+    },
+    {
+     "texte": "Sens les pétales doux du bouquet contre ta joue.",
+     "pause": 5.5
+    },
+    {
+     "texte": "J'ai de l'impact.",
+     "pause": 5,
+     "fort": true
+    },
+    {
+     "texte": "Garde cette scène en toi. Invite une personne aujourd'hui.",
+     "pause": 2
+    }
+   ],
+   "musique": "",
+   "chemin": "sortie",
+   "rayures": {
+    "graine": 2841,
+    "vitesse": 0.64,
+    "ondulation": 0.94,
+    "montee": 0.84
+   },
+   "legende": "Visualisation de manifestation d'une minute : ce matin, ta conférence affiche complet.\n\n#manifestation #visualisation #leadership"
+  },
+  {
+   "titre": "La sieste au soleil",
+   "scene": "Cet après-midi, tu fais la sieste au jardin.",
+   "accroche": "Manifeste ce moment : cet après-midi, tu fais la sieste au jardin.",
+   "lignes": [
+    {
+     "texte": "Cet après-midi, tu fais la sieste au jardin.",
+     "pause": 1.5
+    },
+    {
+     "texte": "Les abeilles bourdonnent autour des fleurs.",
+     "pause": 3
+    },
+    {
+     "texte": "Ton hamac se balance doucement.",
+     "pause": 3
+    },
+    {
+     "texte": "Quel arbre te fait de l'ombre ?",
+     "pause": 4.5
+    },
+    {
+     "texte": "Ton travail avance avec ton équipe.",
+     "pause": 3
+    },
+    {
+     "texte": "Tu fermes les yeux, le corps relâché.",
+     "pause": 3
+    },
+    {
+     "texte": "Ta robe légère bouge avec la brise.",
+     "pause": 3
+    },
+    {
+     "texte": "Sens la toile contre ton dos.",
+     "pause": 5.5
+    },
+    {
+     "texte": "Je suis en paix.",
+     "pause": 5,
+     "fort": true
+    },
+    {
+     "texte": "Garde ce moment en toi. Repose-toi vingt minutes aujourd'hui.",
+     "pause": 2
+    }
+   ],
+   "musique": "",
+   "chemin": "tete",
+   "rayures": {
+    "graine": 7403,
+    "vitesse": 1.29,
+    "ondulation": 1.04,
+    "montee": 0.48
+   },
+   "legende": "Visualisation de manifestation d'une minute : cet après-midi, tu fais la sieste au jardin.\n\n#manifestation #visualisation #detente"
+  },
+  {
+   "titre": "Les cent mille abonnés",
+   "scene": "Ce soir, ton compte passe les cent mille abonnés.",
+   "accroche": "Manifeste : ce soir, ton compte passe les cent mille abonnés.",
+   "lignes": [
+    {
+     "texte": "Ce soir, ton compte passe les cent mille abonnés.",
+     "pause": 1.5
+    },
+    {
+     "texte": "Tu es sur ton canapé avec ton chat.",
+     "pause": 3
+    },
+    {
+     "texte": "Les commentaires de félicitations défilent.",
+     "pause": 3
+    },
+    {
+     "texte": "Quelle vidéo te fait connaître ?",
+     "pause": 4.5
+    },
+    {
+     "texte": "Tu enregistres un petit message de merci.",
+     "pause": 3
+    },
+    {
+     "texte": "Quel mot te touche le cœur ?",
+     "pause": 4.5
+    },
+    {
+     "texte": "Tu ris, les joues roses de joie.",
+     "pause": 3
+    },
+    {
+     "texte": "Sens la fourrure douce du chat sous ta main.",
+     "pause": 5.5
+    },
+    {
+     "texte": "Ma voix porte.",
+     "pause": 5,
+     "fort": true
+    },
+    {
+     "texte": "Garde cette image en toi. Publie un contenu aujourd'hui.",
+     "pause": 2
+    }
+   ],
+   "musique": "",
+   "chemin": "dos",
+   "rayures": {
+    "graine": 336,
+    "vitesse": 0.7,
+    "ondulation": 0.93,
+    "montee": 0.79
+   },
+   "legende": "Visualisation de manifestation d'une minute : ce soir, ton compte passe les cent mille abonnés.\n\n#manifestation #visualisation #createurdecontenu"
+  },
+  {
+   "titre": "La boutique des parents",
+   "scene": "Aujourd'hui, tu aides tes parents à rénover leur boutique.",
+   "accroche": "Manifeste-le maintenant : aujourd'hui, tu aides tes parents à rénover leur boutique.",
+   "lignes": [
+    {
+     "texte": "Aujourd'hui, tu aides tes parents à rénover leur boutique.",
+     "pause": 1.5
+    },
+    {
+     "texte": "La vitrine est neuve, la peinture brille.",
+     "pause": 3
+    },
+    {
+     "texte": "Ta mère accroche une pancarte en riant.",
+     "pause": 3
+    },
+    {
+     "texte": "Quel nom s'affiche au-dessus de l'entrée ?",
+     "pause": 4.5
+    },
+    {
+     "texte": "Ton père range les étagères avec fierté.",
+     "pause": 3
+    },
+    {
+     "texte": "Que te disent-ils en regardant le résultat ?",
+     "pause": 4.5
+    },
+    {
+     "texte": "Tu finances tout, simplement.",
+     "pause": 3
+    },
+    {
+     "texte": "Sens la poignée de la porte sous ta main.",
+     "pause": 5.5
+    },
+    {
+     "texte": "Ma réussite profite aux miens.",
+     "pause": 5,
+     "fort": true
+    },
+    {
+     "texte": "Emporte cette image avec toi. Aide un proche aujourd'hui.",
+     "pause": 2
+    }
+   ],
+   "musique": "",
+   "chemin": "repos",
+   "rayures": {
+    "graine": 8469,
+    "vitesse": 1.32,
+    "ondulation": 0.54,
+    "montee": 0.66
+   },
+   "legende": "Visualisation de manifestation d'une minute : aujourd'hui, tu aides tes parents à rénover leur boutique.\n\n#manifestation #visualisation #famille"
+  },
+  {
+   "titre": "La nage au lever du soleil",
+   "scene": "Ce matin, tu nages dans la mer à l'aube.",
+   "accroche": "Manifeste ce moment : ce matin, tu nages dans la mer à l'aube.",
+   "lignes": [
+    {
+     "texte": "Ce matin, tu nages dans la mer à l'aube.",
+     "pause": 1.5
+    },
+    {
+     "texte": "L'eau est claire, la plage encore vide.",
+     "pause": 3
+    },
+    {
+     "texte": "Le ciel passe de l'orange au bleu.",
+     "pause": 3
+    },
+    {
+     "texte": "Combien de longueurs fais-tu ?",
+     "pause": 4.5
+    },
+    {
+     "texte": "Tes bras fendent les vagues avec force.",
+     "pause": 3
+    },
+    {
+     "texte": "Que vois-tu sous la surface ?",
+     "pause": 4.5
+    },
+    {
+     "texte": "Tu reviens au bord, fière et réveillée.",
+     "pause": 3
+    },
+    {
+     "texte": "Sens le sel qui sèche sur ta peau.",
+     "pause": 5.5
+    },
+    {
+     "texte": "Je suis pleine d'énergie.",
+     "pause": 5,
+     "fort": true
+    },
+    {
+     "texte": "Garde cette scène en toi. Bouge ton corps aujourd'hui.",
+     "pause": 2
+    }
+   ],
+   "musique": "",
+   "chemin": "sortie",
+   "rayures": {
+    "graine": 3048,
+    "vitesse": 0.91,
+    "ondulation": 0.83,
+    "montee": 0.41
+   },
+   "legende": "Visualisation de manifestation d'une minute : ce matin, tu nages dans la mer à l'aube.\n\n#manifestation #visualisation #natation"
+  },
+  {
+   "titre": "Le mariage de ta meilleure amie",
+   "scene": "Ce samedi, ta meilleure amie se marie.",
+   "accroche": "Ta manifestation du jour : ce samedi, ta meilleure amie se marie.",
+   "lignes": [
+    {
+     "texte": "Ce samedi, ta meilleure amie se marie.",
+     "pause": 1.5
+    },
+    {
+     "texte": "La salle est décorée de fleurs blanches.",
+     "pause": 3
+    },
+    {
+     "texte": "Tu te lèves pour ton discours.",
+     "pause": 3
+    },
+    {
+     "texte": "Quel souvenir racontes-tu ?",
+     "pause": 4.5
+    },
+    {
+     "texte": "La mariée pleure de rire.",
+     "pause": 3
+    },
+    {
+     "texte": "Qui lève son verre après toi ?",
+     "pause": 4.5
+    },
+    {
+     "texte": "Tu portes une robe vert sauge.",
+     "pause": 3
+    },
+    {
+     "texte": "Sens la feuille fine entre tes doigts.",
+     "pause": 5.5
+    },
+    {
+     "texte": "Je parle avec mon cœur.",
+     "pause": 5,
+     "fort": true
+    },
+    {
+     "texte": "Garde ce moment en toi. Dis je t'aime à une proche aujourd'hui.",
+     "pause": 2
+    }
+   ],
+   "musique": "",
+   "chemin": "tete",
+   "rayures": {
+    "graine": 1289,
+    "vitesse": 0.91,
+    "ondulation": 0.59,
+    "montee": 0.17
+   },
+   "legende": "Visualisation de manifestation d'une minute : ce samedi, ta meilleure amie se marie.\n\n#manifestation #visualisation #amitie"
+  },
+  {
+   "titre": "Le jardin potager",
+   "scene": "Ce soir, tu cueilles des légumes dans ton potager.",
+   "accroche": "Manifeste-le maintenant : ce soir, tu cueilles des légumes dans ton potager.",
+   "lignes": [
+    {
+     "texte": "Ce soir, tu cueilles des légumes dans ton potager.",
+     "pause": 1.5
+    },
+    {
+     "texte": "Le soleil couchant dore les rangées de salades.",
+     "pause": 3
+    },
+    {
+     "texte": "Les tomates sont rouges et pleines.",
+     "pause": 3
+    },
+    {
+     "texte": "Que mets-tu dans ton panier ?",
+     "pause": 4.5
+    },
+    {
+     "texte": "Tu entends les rires qui viennent de la maison.",
+     "pause": 3
+    },
+    {
+     "texte": "Que prépares-tu avec tout ça ?",
+     "pause": 4.5
+    },
+    {
+     "texte": "De la terre sur les genoux, tu souris.",
+     "pause": 3
+    },
+    {
+     "texte": "Sens la tomate tiède dans ta main.",
+     "pause": 5.5
+    },
+    {
+     "texte": "Je récolte ce que je sème.",
+     "pause": 5,
+     "fort": true
+    },
+    {
+     "texte": "Garde cette image en toi. Sème une idée aujourd'hui.",
+     "pause": 2
+    }
+   ],
+   "musique": "",
+   "chemin": "dos",
+   "rayures": {
+    "graine": 7601,
+    "vitesse": 1.0,
+    "ondulation": 1.18,
+    "montee": 0.42
+   },
+   "legende": "Visualisation de manifestation d'une minute : ce soir, tu cueilles des légumes dans ton potager.\n\n#manifestation #visualisation #jardin"
+  },
+  {
+   "titre": "Le safari",
+   "scene": "Ce matin, tu pars en safari au Kenya.",
+   "accroche": "Manifeste ce moment : ce matin, tu pars en safari au Kenya.",
+   "lignes": [
+    {
+     "texte": "Ce matin, tu pars en safari au Kenya.",
+     "pause": 1.5
+    },
+    {
+     "texte": "La savane s'étend, dorée et immense.",
+     "pause": 3
+    },
+    {
+     "texte": "Une girafe traverse lentement la piste.",
+     "pause": 3
+    },
+    {
+     "texte": "Quel animal vois-tu ensuite ?",
+     "pause": 4.5
+    },
+    {
+     "texte": "Le guide te tend ses jumelles.",
+     "pause": 3
+    },
+    {
+     "texte": "Qui partage ce moment avec toi ?",
+     "pause": 4.5
+    },
+    {
+     "texte": "Tu portes une chemise en lin et un chapeau.",
+     "pause": 3
+    },
+    {
+     "texte": "Sens le vent chaud sur ton visage.",
+     "pause": 5.5
+    },
+    {
+     "texte": "Je vis des aventures.",
+     "pause": 5,
+     "fort": true
+    },
+    {
+     "texte": "Emporte cette image avec toi. Ose une chose neuve aujourd'hui.",
+     "pause": 2
+    }
+   ],
+   "musique": "",
+   "chemin": "repos",
+   "rayures": {
+    "graine": 7663,
+    "vitesse": 0.74,
+    "ondulation": 0.92,
+    "montee": 0.44
+   },
+   "legende": "Visualisation de manifestation d'une minute : ce matin, tu pars en safari au Kenya.\n\n#manifestation #visualisation #safari"
+  },
+  {
+   "titre": "L'invitation à enseigner",
+   "scene": "Ce matin, une école t'invite à enseigner ton métier.",
+   "accroche": "Manifeste : ce matin, une école t'invite à enseigner ton métier.",
+   "lignes": [
+    {
+     "texte": "Ce matin, une école t'invite à enseigner ton métier.",
+     "pause": 1.5
+    },
+    {
+     "texte": "L'amphithéâtre est lumineux et plein d'étudiantes.",
+     "pause": 3
+    },
+    {
+     "texte": "Elles prennent des notes pendant que tu parles.",
+     "pause": 3
+    },
+    {
+     "texte": "Quel sujet enseignes-tu ?",
+     "pause": 4.5
+    },
+    {
+     "texte": "Une étudiante lève la main, les yeux brillants.",
+     "pause": 3
+    },
+    {
+     "texte": "Que lui réponds-tu ?",
+     "pause": 4.5
+    },
+    {
+     "texte": "Tu marches devant le tableau, à l'aise.",
+     "pause": 3
+    },
+    {
+     "texte": "Sens la craie douce entre tes doigts.",
+     "pause": 5.5
+    },
+    {
+     "texte": "Mon savoir a de la valeur.",
+     "pause": 5,
+     "fort": true
+    },
+    {
+     "texte": "Garde cette scène en toi. Transmets une idée aujourd'hui.",
+     "pause": 2
+    }
+   ],
+   "musique": "",
+   "chemin": "sortie",
+   "rayures": {
+    "graine": 8639,
+    "vitesse": 1.24,
+    "ondulation": 1.2,
+    "montee": 0.82
+   },
+   "legende": "Visualisation de manifestation d'une minute : ce matin, une école t'invite à enseigner ton métier.\n\n#manifestation #visualisation #expertise"
+  },
+  {
+   "titre": "La retraite au chalet",
+   "scene": "Ce week-end, tu fais une retraite dans un chalet.",
+   "accroche": "Manifeste-le maintenant : ce week-end, tu fais une retraite dans un chalet.",
+   "lignes": [
+    {
+     "texte": "Ce week-end, tu fais une retraite dans un chalet.",
+     "pause": 1.5
+    },
+    {
+     "texte": "La neige couvre les sapins autour de toi.",
+     "pause": 3
+    },
+    {
+     "texte": "Le feu crépite, tout sent le bois.",
+     "pause": 3
+    },
+    {
+     "texte": "Quel livre lis-tu près de la cheminée ?",
+     "pause": 4.5
+    },
+    {
+     "texte": "Ton entreprise fonctionne pendant ton absence.",
+     "pause": 3
+    },
+    {
+     "texte": "Qu'écris-tu dans ton journal ?",
+     "pause": 4.5
+    },
+    {
+     "texte": "Tu es en grosses chaussettes, enroulée dans un plaid.",
+     "pause": 3
+    },
+    {
+     "texte": "Sens la chaleur du chocolat chaud dans tes mains.",
+     "pause": 5.5
+    },
+    {
+     "texte": "Je me ressource.",
+     "pause": 5,
+     "fort": true
+    },
+    {
+     "texte": "Garde ce moment en toi. Prends un temps pour toi aujourd'hui.",
+     "pause": 2
+    }
+   ],
+   "musique": "",
+   "chemin": "tete",
+   "rayures": {
+    "graine": 3512,
+    "vitesse": 0.79,
+    "ondulation": 1.35,
+    "montee": 0.88
+   },
+   "legende": "Visualisation de manifestation d'une minute : ce week-end, tu fais une retraite dans un chalet.\n\n#manifestation #visualisation #retraite"
+  },
+  {
+   "titre": "L'équipe au complet",
+   "scene": "Ce matin, ton équipe se réunit autour de toi.",
+   "accroche": "Manifeste ce moment : ce matin, ton équipe se réunit autour de toi.",
+   "lignes": [
+    {
+     "texte": "Ce matin, ton équipe se réunit autour de toi.",
+     "pause": 1.5
+    },
+    {
+     "texte": "La salle est claire, les tasses fument.",
+     "pause": 3
+    },
+    {
+     "texte": "Le tableau affiche les résultats de l'année.",
+     "pause": 3
+    },
+    {
+     "texte": "Combien de personnes travaillent avec toi ?",
+     "pause": 4.5
+    },
+    {
+     "texte": "Tu remercies chacune par son prénom.",
+     "pause": 3
+    },
+    {
+     "texte": "Quelle victoire fêtez-vous ensemble ?",
+     "pause": 4.5
+    },
+    {
+     "texte": "Tu te tiens debout, ouverte et confiante.",
+     "pause": 3
+    },
+    {
+     "texte": "Sens la tasse en céramique chaude dans ta main.",
+     "pause": 5.5
+    },
+    {
+     "texte": "Je guide avec confiance.",
+     "pause": 5,
+     "fort": true
+    },
+    {
+     "texte": "Garde cette image en toi. Remercie quelqu'un aujourd'hui.",
+     "pause": 2
+    }
+   ],
+   "musique": "",
+   "chemin": "dos",
+   "rayures": {
+    "graine": 5414,
+    "vitesse": 0.93,
+    "ondulation": 1.18,
+    "montee": 0.85
+   },
+   "legende": "Visualisation de manifestation d'une minute : ce matin, ton équipe se réunit autour de toi.\n\n#manifestation #visualisation #equipe"
+  },
+  {
+   "titre": "Le manteau de ta boutique",
+   "scene": "Cet après-midi, tu entres dans ta boutique préférée.",
+   "accroche": "Ta manifestation du jour : cet après-midi, tu entres dans ta boutique préférée.",
+   "lignes": [
+    {
+     "texte": "Cet après-midi, tu entres dans ta boutique préférée.",
+     "pause": 1.5
+    },
+    {
+     "texte": "La musique est douce, la vendeuse te salue.",
+     "pause": 3
+    },
+    {
+     "texte": "Tu choisis un manteau qui te plaît.",
+     "pause": 3
+    },
+    {
+     "texte": "De quelle couleur est-il ?",
+     "pause": 4.5
+    },
+    {
+     "texte": "Tu l'essaies, il tombe parfaitement.",
+     "pause": 3
+    },
+    {
+     "texte": "Tu paies, d'un geste simple.",
+     "pause": 3
+    },
+    {
+     "texte": "Tu ressors, le sac à la main.",
+     "pause": 3
+    },
+    {
+     "texte": "Sens la laine épaisse sur tes épaules.",
+     "pause": 5.5
+    },
+    {
+     "texte": "Je m'habille comme la femme que je suis.",
+     "pause": 5,
+     "fort": true
+    },
+    {
+     "texte": "Emporte cette image avec toi. Soigne ta tenue aujourd'hui.",
+     "pause": 2
+    }
+   ],
+   "musique": "",
+   "chemin": "repos",
+   "rayures": {
+    "graine": 2990,
+    "vitesse": 1.37,
+    "ondulation": 0.75,
+    "montee": 0.16
+   },
+   "legende": "Visualisation de manifestation d'une minute : cet après-midi, tu entres dans ta boutique préférée.\n\n#manifestation #visualisation #abondance"
+  },
+  {
+   "titre": "Le marathon de Paris",
+   "scene": "Ce dimanche, tu franchis l'arrivée du marathon de Paris.",
+   "accroche": "Manifeste-le maintenant : ce dimanche, tu franchis l'arrivée du marathon de Paris.",
+   "lignes": [
+    {
+     "texte": "Ce dimanche, tu franchis l'arrivée du marathon de Paris.",
+     "pause": 1.5
+    },
+    {
+     "texte": "Les Champs-Élysées sont noirs de monde.",
+     "pause": 3
+    },
+    {
+     "texte": "Une fanfare joue au bord de la course.",
+     "pause": 3
+    },
+    {
+     "texte": "Quel temps affiche le chrono ?",
+     "pause": 4.5
+    },
+    {
+     "texte": "Ton cœur bat fort, ton visage rayonne.",
+     "pause": 3
+    },
+    {
+     "texte": "Qui t'attend derrière les barrières ?",
+     "pause": 4.5
+    },
+    {
+     "texte": "Une bénévole te couvre d'une cape argentée.",
+     "pause": 3
+    },
+    {
+     "texte": "Sens la cape qui crisse sur tes épaules.",
+     "pause": 5.5
+    },
+    {
+     "texte": "J'accomplis mes rêves.",
+     "pause": 5,
+     "fort": true
+    },
+    {
+     "texte": "Garde cette scène en toi. Cours un peu aujourd'hui.",
+     "pause": 2
+    }
+   ],
+   "musique": "",
+   "chemin": "sortie",
+   "rayures": {
+    "graine": 9208,
+    "vitesse": 1.15,
+    "ondulation": 1.19,
+    "montee": 0.22
+   },
+   "legende": "Visualisation de manifestation d'une minute : ce dimanche, tu franchis l'arrivée du marathon de Paris.\n\n#manifestation #visualisation #marathon"
+  },
+  {
+   "titre": "Le pique-nique d'été",
+   "scene": "Ce samedi, tu fais un pique-nique avec ton amoureux.",
+   "accroche": "Manifeste ce moment : ce samedi, tu fais un pique-nique avec ton amoureux.",
+   "lignes": [
+    {
+     "texte": "Ce samedi, tu fais un pique-nique avec ton amoureux.",
+     "pause": 1.5
+    },
+    {
+     "texte": "Vous êtes dans un champ, au bord d'une rivière.",
+     "pause": 3
+    },
+    {
+     "texte": "Une nappe à carreaux est posée dans l'herbe.",
+     "pause": 3
+    },
+    {
+     "texte": "Qu'y a-t-il dans le panier ?",
+     "pause": 4.5
+    },
+    {
+     "texte": "Il te regarde comme au premier jour.",
+     "pause": 3
+    },
+    {
+     "texte": "De quoi parlez-vous en riant ?",
+     "pause": 4.5
+    },
+    {
+     "texte": "Tu portes une robe fleurie et des sandales.",
+     "pause": 3
+    },
+    {
+     "texte": "Sens la fraise sucrée qui éclate dans ta bouche.",
+     "pause": 5.5
+    },
+    {
+     "texte": "Je reçois l'amour que je donne.",
+     "pause": 5,
+     "fort": true
+    },
+    {
+     "texte": "Garde ce moment en toi. Offre une soirée à ton couple aujourd'hui.",
+     "pause": 2
+    }
+   ],
+   "musique": "",
+   "chemin": "tete",
+   "rayures": {
+    "graine": 4596,
+    "vitesse": 1.04,
+    "ondulation": 0.97,
+    "montee": 0.21
+   },
+   "legende": "Visualisation de manifestation d'une minute : ce samedi, tu fais un pique-nique avec ton amoureux.\n\n#manifestation #visualisation #ete"
+  }
+ ]
+}

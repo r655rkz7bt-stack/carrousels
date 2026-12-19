@@ -56,10 +56,10 @@ def renouveler(cles):
     return _cles(appel('/v2/oauth/token/', cacher=(cles['renouv'],), formulaire={'client_key': CLE_APP, 'client_secret': SECRET_APP,
                                                                                 'grant_type': 'refresh_token', 'refresh_token': cles['renouv']}))
 
-def ranger(cles, depot, jeton_github):
-    """Écrit les clés dans le secret TIKTOK. Renvoie vrai si c'est fait."""
+def ranger(cles, depot, jeton_github, secret='TIKTOK'):
+    """Écrit les clés dans le secret TIKTOK (TIKTOK_MEDITATION pour le compte des méditations). Renvoie vrai si c'est fait."""
     if not jeton_github: return False
-    s = subprocess.run([GH, 'secret', 'set', 'TIKTOK', '-R', depot], input=json.dumps(cles), text=True, capture_output=True,
+    s = subprocess.run([GH, 'secret', 'set', secret, '-R', depot], input=json.dumps(cles), text=True, capture_output=True,
                        env={**os.environ, 'GH_TOKEN': jeton_github})
     return s.returncode == 0
 
@@ -82,6 +82,22 @@ def envoyer_brouillon(jeton, titre, description, images, couverture=0):
     pid = rep.get('data', {}).get('publish_id')
     if not pid: raise ErreurTikTok('TikTok n’a pas renvoyé de numéro d’envoi.')
     return pid
+
+def envoyer_video(jeton, chemin):
+    """Envoie une vidéo MP4 en brouillon dans la boîte TikTok (la légende s'écrit dans TikTok). 5 brouillons en attente au plus par 24 h."""
+    taille = os.path.getsize(chemin)
+    # un seul morceau jusqu'à 64 Mo (règle TikTok) ; une méditation d'une minute en fait environ 25
+    if taille > 64 * 1024 * 1024: raise ErreurTikTok(f'Vidéo trop lourde pour un seul envoi ({taille // 1048576} Mo).')
+    rep = appel('/v2/post/publish/inbox/video/init/', jeton=jeton, corps={
+        'source_info': {'source': 'FILE_UPLOAD', 'video_size': taille, 'chunk_size': taille, 'total_chunk_count': 1}}).get('data', {})
+    if not rep.get('upload_url'): raise ErreurTikTok('TikTok n’a pas donné d’adresse d’envoi.')
+    with open(chemin, 'rb') as f: octets = f.read()
+    req = urllib.request.Request(rep['upload_url'], data=octets, method='PUT', headers={
+        'Content-Type': 'video/mp4', 'Content-Length': str(taille), 'Content-Range': f'bytes 0-{taille - 1}/{taille}'})
+    try: urllib.request.urlopen(req, timeout=600).close()
+    except urllib.error.HTTPError as e: raise ErreurTikTok(f'TikTok refuse la vidéo ({e.code}).') from None
+    except (urllib.error.URLError, TimeoutError) as e: raise ErreurTikTok(f'Envoi de la vidéo coupé ({type(e).__name__}).') from None
+    return rep['publish_id']
 
 def statut(jeton, publish_id):
     """(statut, raison d'échec, numéros des posts publiés : connus seulement après la modération de TikTok)."""

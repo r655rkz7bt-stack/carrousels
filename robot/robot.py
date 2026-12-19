@@ -370,7 +370,7 @@ def connecter_tiktok(t):
         tk.pop('nom', None); messages.append(f'Connexion TikTok refusée : {e}. Reconnecte TikTok dans Réglages.'); return False
     CLES_TIKTOK.update(cles)
     reste = (cles.get('renouv_fin', 0) - time.time()) / 86400
-    if reste < 15: messages.append(f'La connexion TikTok expire dans {max(0, int(reste))} jours : reconnecte TikTok dans Réglages.')
+    if reste < 15: messages.append(f'La connexion TikTok expire dans {max(0, int(reste))} jours : reconnecte TikTok dans Comptes.')
     return True
 
 def envoyer_tiktok(t, p):
@@ -415,7 +415,7 @@ def relever_tiktok(t):
     if not dus: return
     try: v = tiktok.chiffres(CLES_TIKTOK['acces'], [i for p, _ in dus.values() for i in p['tiktok']['posts']])
     except tiktok.ErreurTikTok as e:
-        messages.append('Chiffres TikTok indisponibles' + (' : reconnecte TikTok dans Réglages pour donner ce droit.' if 'scope' in str(e) else f' : {e}')); return
+        messages.append('Chiffres TikTok indisponibles' + (' : reconnecte TikTok dans Comptes pour donner ce droit.' if 'scope' in str(e) else f' : {e}')); return
     for p, du in dus.values():
         trouves = [v[i] for i in p['tiktok']['posts'] if i in v]
         if not trouves: continue

@@ -10,7 +10,9 @@ def lire(f, d):
 
 def a_faire(t, posts, decisions, reg, etat):
     valider = reg.get('validation', True)
-    du = not reg.get('pause') and any(p['etat'] == 'attente' and (decisions.get(p['id']) == 'maintenant' or datetime.fromisoformat(p['creneau']) <= t
+    dernier = datetime.fromisoformat(etat['tour']) if etat.get('tour') else None
+    # un carrousel devenu dû depuis le dernier tour ; s'il n'a pas pu partir, il est réessayé au tour suivant (30 min), pas toutes les 2 min
+    du = not reg.get('pause') and any(p['etat'] == 'attente' and (decisions.get(p['id']) == 'maintenant' or (not dernier or datetime.fromisoformat(p['creneau']) > dernier) and datetime.fromisoformat(p['creneau']) <= t
              and (not valider or decisions.get(p['id']) == 'ok')) for p in posts)
     return du or not etat.get('tour') or t - datetime.fromisoformat(etat['tour']) > timedelta(minutes=30)
 

@@ -1210,7 +1210,7 @@
   "jour": "2026-12-19",
   "n": 3,
   "creneau": "2026-12-19T14:23:00+01:00",
-  "etat": "attente",
+  "etat": "publie",
   "phrase": "build the life you dream of.",
   "groupe": "TikTok",
   "mots": 6,
@@ -1245,7 +1245,16 @@
   },
   "modele_legende": ".",
   "legende": ".\n\n#jais #manifestaton #quotes #aesthetic #tiger",
-  "images": 6
+  "images": 6,
+  "tiktok": {
+   "id": "p_inbox_url~v2.7721006472095598614",
+   "statut": "envoi",
+   "le": "2026-12-19T14:29:11.265876+01:00"
+  },
+  "publie_le": "2026-12-19T14:29:11.265876+01:00",
+  "heure": 14,
+  "jour_semaine": "samedi",
+  "stats": {}
  },
  {
   "id": "261219-05-961e",

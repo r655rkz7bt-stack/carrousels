@@ -131,9 +131,16 @@ def chiffres(jeton, ids):
             sortie[str(v['id'])] = {'vues': v.get('view_count', 0), 'likes': v.get('like_count', 0), 'commentaires': v.get('comment_count', 0), 'partages': v.get('share_count', 0)}
     return sortie
 
-def prevenir(sujet, titre, texte, lien=None):
+# Pour reconnaître le compte d'un coup d'œil : une couleur (carré en tête du titre) et un nom par compte
+MARQUES = {'carrousels': ('red_square', '@noirjais'), 'meditation': ('purple_square', '@manifestyourjais'),
+           'c2': ('blue_square', 'Carrousels 2'), 'c3': ('green_square', 'Carrousels 3')}
+
+def prevenir(sujet, titre, texte, lien=None, compte=None):
     """Notification sur le téléphone par ntfy.sh (appli gratuite, sans compte). Le sujet est secret : qui le connaît reçoit les messages."""
     if not sujet: return
-    corps = {'topic': sujet, 'title': titre, 'message': texte, 'tags': ['tiger'], **({'click': lien} if lien else {})}
+    tag, nom = MARQUES.get(compte, ('tiger', ''))
+    if nom: titre = f'{nom.upper()} · {titre}'
+    if nom.startswith('@') and lien == 'https://www.tiktok.com/': lien += nom
+    corps = {'topic': sujet, 'title': titre, 'message': texte, 'tags': [tag], **({'click': lien} if lien else {})}
     try: urllib.request.urlopen(urllib.request.Request(os.environ.get('NTFY', 'https://ntfy.sh'), data=json.dumps(corps).encode(), headers={'Content-Type': 'application/json'}), timeout=20)
     except OSError: pass                        # une notification ratée ne doit pas bloquer le robot

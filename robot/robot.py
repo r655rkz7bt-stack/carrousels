@@ -408,7 +408,7 @@ def suivre_tiktok(t):
         if ids: tt['posts'] = ids
         if tt['statut'] == 'publie' and avant != 'publie': tt['publie_le'] = t.isoformat()
         if tt['statut'] == 'brouillon' and avant == 'envoi':
-            tiktok.prevenir(SUJET, 'Carrousel prêt sur TikTok', f"« {p['phrase']} » t’attend dans ta boîte TikTok : choisis un son et publie.", 'https://www.tiktok.com/')
+            tiktok.prevenir(SUJET, 'Carrousel à poster', f"« {p['phrase']} » t’attend dans la boîte TikTok de {tiktok.MARQUES[COMPTE or 'carrousels'][1]} : choisis un son et publie.", 'https://www.tiktok.com/', COMPTE or 'carrousels')
         if s == 'FAILED':
             tt['erreur'] = raison or 'raison inconnue'; messages.append(f"TikTok n’a pas pu prendre « {p['phrase']} » : {tt['erreur']}")
 

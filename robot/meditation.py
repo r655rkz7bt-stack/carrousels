@@ -96,7 +96,7 @@ def cles_tiktok():
         cles = tiktok.renouveler(cles)
         # l'ancienne clé de renouvellement ne marche plus : sans ce rangement, il faudrait se reconnecter
         if not tiktok.ranger(cles, os.environ['GITHUB_REPOSITORY'], os.environ.get('JETON_GITHUB'), 'TIKTOK_MEDITATION'):
-            tiktok.prevenir(SUJET, 'Méditations : clé TikTok non rangée', 'Donne le droit Secrets (Read and write) à JETON_GITHUB, puis reconnecte le compte des méditations.')
+            tiktok.prevenir(SUJET, 'Méditations : clé TikTok non rangée', 'Donne le droit Secrets (Read and write) à JETON_GITHUB, puis reconnecte le compte des méditations.', compte='meditation')
     if cles.get('open_id') and cles['open_id'] in {tiktok.compte_carrousels(s) for r, s in tiktok.SECRETS.items() if r != 'meditation'}:   # jamais de méditation sur un compte des carrousels
         raise tiktok.ErreurTikTok('le compte des méditations connecté est celui des carrousels : reconnecte-le (Comptes)')
     return cles
@@ -108,7 +108,7 @@ def tour():
     videos = json.loads((M / 'reserve.json').read_text(encoding='utf-8'))['videos']
     if etat['suivant'] >= len(videos):
         etat['faites'].append({'creneau': t.isoformat(), 'statut': 'reserve_vide'}); ecrire_etat()
-        tiktok.prevenir(SUJET, 'Méditations : réserve vide', f'Les {len(videos)} textes sont faits. Il faut une nouvelle réserve.'); return
+        tiktok.prevenir(SUJET, 'Méditations : réserve vide', f'Les {len(videos)} textes sont faits. Il faut une nouvelle réserve.', compte='meditation'); return
     v = dict(videos[etat['suivant']])
     try:
         cles = cles_tiktok()
@@ -122,7 +122,7 @@ def tour():
         k = t.isoformat(); etat['essais'][k] = etat['essais'].get(k, 0) + 1
         if etat['essais'][k] >= 3:   # trois essais ratés : on laisse ce créneau, le texte reste pour le suivant
             etat['faites'].append({'creneau': k, 'statut': 'erreur', 'erreur': str(e)[:300]})
-            tiktok.prevenir(SUJET, 'Méditation ratée', f'« {v["titre"]} » : {e}'[:500])
+            tiktok.prevenir(SUJET, 'Méditation ratée', f'« {v["titre"]} » : {e}'[:500], compte='meditation')
         ecrire_etat(); raise
     fait = {'creneau': t.isoformat(), 'n': etat['suivant'] + 1, 'titre': v['titre'], 'musique': v['musique'], 'id': pid, 'statut': 'envoi'}
     etat['faites'].append(fait); etat['suivant'] += 1; etat['essais'].pop(t.isoformat(), None); ecrire_etat()
@@ -133,8 +133,8 @@ def tour():
     fait['statut'] = {'SEND_TO_USER_INBOX': 'brouillon', 'FAILED': 'erreur', 'PUBLISH_COMPLETE': 'publie'}.get(s, 'envoi')
     if s == 'FAILED': fait['erreur'] = raison or 'raison inconnue'
     ecrire_etat()
-    if s == 'FAILED': tiktok.prevenir(SUJET, 'Méditation refusée par TikTok', f'« {v["titre"]} » : {fait["erreur"]}')
-    else: tiktok.prevenir(SUJET, 'Méditation prête sur TikTok', f'« {v["titre"]} » t’attend dans la boîte TikTok du compte des méditations. Coche « contenu généré par IA ». Légende à coller :\n\n{v["legende"]}', 'https://www.tiktok.com/')
+    if s == 'FAILED': tiktok.prevenir(SUJET, 'Méditation refusée par TikTok', f'« {v["titre"]} » : {fait["erreur"]}', compte='meditation')
+    else: tiktok.prevenir(SUJET, 'Méditation à poster', f'« {v["titre"]} » t’attend dans la boîte TikTok du compte des méditations. Coche « contenu généré par IA ». Légende à coller :\n\n{v["legende"]}', 'https://www.tiktok.com/', compte='meditation')
 
 
 if __name__ == '__main__':

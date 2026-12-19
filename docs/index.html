@@ -171,7 +171,7 @@ function medAVenir() {
 }
 function carteMed(m) {
   const st = m.fait?.statut, mot = st ? MED[st] || st : m.v ? 'prévue' : 'réserve vide';
-  return h('article', { class: 'post' }, h('header', {}, h('h3', {}, m.v?.titre || 'Plus de texte en réserve'), h('span', { class: 'tag' + (st === 'erreur' || !m.v ? ' hot' : '') }, heure(m.t))),
+  return h('article', { class: 'post', style: st && st !== 'erreur' ? 'opacity:.5' : '' }, h('header', {}, h('h3', {}, m.v?.titre || 'Plus de texte en réserve'), h('span', { class: 'tag' + (st === 'erreur' || !m.v ? ' hot' : '') }, heure(m.t))),
     h('p', { class: 'soft' }, `Méditation, compte TikTok des méditations : ${mot}.`), m.v ? h('p', {}, m.v.accroche) : '', m.fait?.erreur ? h('p', { class: 'soft' }, m.fait.erreur) : '',
     m.v && st === 'brouillon' ? h('div', { class: 'row' }, h('button', { class: 'alt', onclick: () => navigator.clipboard.writeText(m.v.legende).then(() => say('Légende copiée.'), () => montrer(m.v.legende)) }, 'Copier la légende')) : '');
 }

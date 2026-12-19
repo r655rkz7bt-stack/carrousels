@@ -24,7 +24,7 @@ nav button{flex:1;background:none;color:var(--soft);border-radius:0;min-height:5
 .opt{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid var(--line)}.opt>:last-child:not(p){flex:none;width:auto}.opt .w{width:130px}
 .opt p{margin:0}input[type=checkbox]{appearance:none;width:52px!important;height:32px;min-height:0;padding:0;border-radius:16px;background:var(--line);border:0;position:relative;transition:background .15s}input[type=checkbox]::after{content:"";position:absolute;inset:3px auto 3px 3px;width:26px;border-radius:50%;background:#fff;transition:transform .15s ease-out}input[type=checkbox]:checked{background:var(--ink)}input[type=checkbox]:checked::after{transform:translateX(20px);background:var(--bg)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px}.grid button{padding:0;min-height:0;aspect-ratio:1;overflow:hidden;background:var(--line);border-radius:5px}.grid img{width:100%;height:100%;object-fit:cover;display:block}.grid button.on{outline:3px solid var(--hot);outline-offset:-3px}.grid button.on img{opacity:.45}
-.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden}.nums div{background:var(--card);padding:14px}.nums b{display:block;font-size:26px;line-height:1.1;font-variant-numeric:tabular-nums}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden}.nums div{background:var(--card);padding:14px}.nums b{display:block;font-size:26px;line-height:1.1;font-variant-numeric:tabular-nums}.nums .case{display:block;text-align:left;background:var(--card);color:var(--ink);border-radius:0;padding:14px;min-height:0;font-weight:400}.courbe{display:block;height:28px;margin-top:6px;color:var(--soft)}.sante{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}.sante p{margin:0}.sante>b{width:22px;flex:none;text-align:center}.sante .ok{color:var(--ok)}.sante .hot{color:var(--hot)}
 .bar{display:grid;grid-template-columns:minmax(0,38%) 1fr 74px;gap:10px;align-items:center;padding:5px 0;font-size:15px}.bar span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bar i{display:block;height:12px;border-radius:2px;background:var(--ink);min-width:2px}.bar.few{color:var(--soft)}.bar.few i{background:var(--soft);opacity:.45}.bar b{font-weight:600;text-align:right;font-variant-numeric:tabular-nums}.bar b small{font-weight:400;color:var(--soft)}
 #say{position:fixed;left:50%;bottom:calc(74px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:11px 16px;border-radius:9px;max-width:calc(100% - 32px);width:max-content;z-index:9;font-size:15px}
 dialog{width:min(600px,100%);max-width:100%;height:100%;max-height:100%;margin:auto;border:0;padding:16px;background:var(--bg);color:var(--ink);overflow:auto}dialog::backdrop{background:#000b}.full img{width:100%;display:block;margin-bottom:8px;border-radius:4px;background:var(--line);height:auto}
@@ -344,7 +344,9 @@ const mesures = () => posts.filter(p => p.etat === 'publie' && val(p) != null);
 function moyennes(f, l) { const m = {}; for (const p of l) for (const k of f(p)) (m[k] ||= []).push(val(p)); return Object.entries(m).map(([k, v]) => ({ k, n: v.length, m: v.reduce((a, b) => a + b, 0) / v.length })).sort((a, b) => b.m - a.m); }
 function vueChiffres() {
   const pub = posts.filter(p => p.etat === 'publie'), l = mesures(), tot = k => pub.reduce((s, p) => s + (p.stats?.dernier?.[k] || 0), 0), ab = Object.entries(etat.abonnes || {}).sort(), out = [];
-  out.push(h('h2', {}, 'Depuis le début'), h('div', { class: 'nums' }, [['Publiés', pub.length], ['Vues', tot('vues')], ['Partages', tot('partages')], ['Enregistrements', tot('enregistrements')], ['Abonnés', ab.length ? ab.at(-1)[1] : null]].map(([n, v]) => h('div', {}, h('b', {}, fmt(v)), h('span', { class: 'soft' }, n)))));
+  out.push(h('h2', {}, 'Depuis le début'), h('div', { class: 'nums' }, SERIES.map(([n, k]) => { const sr = serie(k), v = k === 'publies' ? pub.length : k === 'abonnes' ? (sr.length ? sr.at(-1)[1] : null) : tot(k);
+    return h('button', { class: 'case', onclick: () => grand(n, sr, k === 'abonnes') }, h('b', {}, fmt(v)), h('span', { class: 'soft' }, n), courbe(sr, 110, 28)); })));
+  out.push(h('h2', {}, 'Les comptes'), ...santeComptes().map(([nom, ok, texte]) => h('div', { class: 'sante' }, h('b', { class: ok ? 'ok' : 'hot' }, ok ? '✓' : '!'), h('p', {}, h('b', {}, nom), h('br'), h('span', { class: 'soft' }, texte)))));
   out.push(h('h2', {}, 'Analyser avec Claude'), h('p', { class: 'soft' }, 'Copie le bilan dans une conversation avec Claude. Il répond avec des réglages et des phrases à coller ici.'),
     h('div', { class: 'row' }, h('button', { disabled: !pub.length, onclick: async () => { const t = bilan(); try { await navigator.clipboard.writeText(t); say('Bilan copié.'); } catch { montrer(t); } } }, 'Copier le bilan'), h('button', { class: 'alt', onclick: coller }, 'Coller sa réponse')));
   out.push(h('h2', {}, 'Ce qui marche'), h('div', { class: 'row' }, h('select', { id: 'm', 'aria-label': 'Mesure', onchange: e => { metrique = e.target.value; dessiner(); } }, Object.entries(METR).map(([k, n]) => h('option', { value: k, selected: k === metrique }, n))), h('select', { id: 'j', 'aria-label': 'Délai', onchange: e => { jalon = e.target.value; dessiner(); } }, Object.entries(JAL).map(([k, n]) => h('option', { value: k, selected: k === jalon }, 'Après ' + n)))));
@@ -357,6 +359,45 @@ function vueChiffres() {
   const tri = [...l].sort((a, b) => val(b) - val(a));
   out.push(h('h2', {}, 'Les meilleurs'), ...tri.slice(0, 3).map(carte)); if (tri.length > 6) out.push(h('h2', {}, 'Les moins bons'), ...tri.slice(-3).reverse().map(carte));
   return out;
+}
+// ---------- Petits graphiques : un point par jour, tous comptes de carrousels réunis ----------
+const SERIES = [['Publiés', 'publies'], ['Vues', 'vues'], ['Partages', 'partages'], ['Enregistrements', 'enregistrements'], ['Abonnés', 'abonnes']];
+function serie(k) {
+  const j = {};
+  if (k === 'abonnes') { for (const e of [etat, ...EN_PLUS.map(c => extra[c]?.etat || {})]) for (const [d, v] of Object.entries(e.abonnes || {})) j[d] = (j[d] || 0) + v; }
+  else for (const p of posts) if (p.etat === 'publie' && p.publie_le) { const d = p.publie_le.slice(0, 10); j[d] = (j[d] || 0) + (k === 'publies' ? 1 : p.stats?.dernier?.[k] || 0); }
+  return Object.entries(j).sort();
+}
+function courbe(sr, w, ht) {
+  const s = h('span', { class: 'courbe', 'aria-hidden': 'true' }); if (sr.length < 2) return s;
+  const max = Math.max(...sr.map(x => x[1]), 1), pts = sr.map(([, v], i) => `${(i / (sr.length - 1) * w).toFixed(1)},${(ht - 2 - v / max * (ht - 4)).toFixed(1)}`).join(' ');
+  s.innerHTML = `<svg viewBox="0 0 ${w} ${ht}" width="100%" height="${ht}" preserveAspectRatio="none"><polyline points="${pts}" fill="none" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>`;
+  return s;
+}
+function grand(nom, sr, niveau) {
+  const d = $('dlg'), max = Math.max(...sr.map(x => x[1]), 1), j = x => new Date(x + 'T12:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
+  d.replaceChildren(h('h2', { style: 'margin-top:0' }, nom), h('p', { class: 'soft' }, niveau ? 'Nombre d’abonnés chaque jour, tous comptes de carrousels réunis.' : 'Par jour de publication, tous comptes de carrousels réunis. Les vues d’un carrousel continuent de monter les jours suivants.'),
+    sr.length ? h('div', {}, ...sr.slice(-30).map(([x, v]) => h('div', { class: 'bar' }, h('span', {}, j(x)), h('span', {}, h('i', { style: `width:${v / max * 100}%` })), h('b', {}, fmt(v))))) : h('p', { class: 'soft' }, 'Pas encore de chiffres.'),
+    h('p', { style: 'margin-top:16px' }, h('button', { class: 'alt', onclick: () => d.close() }, 'Fermer')));
+  d.showModal();
+}
+// ---------- Ce qui marche et ce qui ne marche pas, compte par compte ----------
+function santeComptes() {
+  const L = [], heures = x => (Date.now() - new Date(x)) / 36e5;
+  for (const f of ['carrousels', ...EN_PLUS]) {
+    const e = f === 'carrousels' ? etat : extra[f]?.etat || {}, nom = COMPTES[f] ? '@' + COMPTES[f] : TITRES[f];
+    if (!e.tiktok?.nom) { L.push([nom + ' (TikTok)', false, f === 'carrousels' ? 'Pas connecté : rien ne part. Va dans Comptes.' : 'Pas encore connecté (Comptes).']); continue; }
+    const pub = posts.filter(p => (p.compte || 'carrousels') === f && p.etat === 'publie' && heures(p.publie_le) > 2), lus = pub.filter(p => p.stats?.maj);
+    const err = (e.messages || []).find(x => /Chiffres|Suivi|TikTok (refusée|n’est pas)|expire/.test(x));
+    const der = lus.map(p => p.stats.maj).sort().at(-1);
+    if (err) L.push([nom + ' (TikTok)', false, err]);
+    else if (pub.length && !lus.length) L.push([nom + ' (TikTok)', false, `Connecté, mais aucun chiffre reçu pour ${pub.length} carrousels. TikTok ne donne les chiffres qu’une fois le carrousel publié depuis la boîte de réception.`]);
+    else L.push([nom + ' (TikTok)', true, pub.length ? `Connecté. Chiffres reçus pour ${lus.length} carrousels sur ${pub.length}` + (der ? `, derniers relevés ${jourNom(der.slice(0, 10)).toLowerCase()} à ${der.slice(11, 16)}.` : '.') : 'Connecté. Pas encore de carrousel publié à mesurer.']);
+  }
+  const fm = (med.etat.faites || []).slice(-1)[0];
+  L.push(['@' + COMPTES.meditations + ' (méditations)', comptes.meditation?.ok && fm?.statut !== 'erreur', comptes.meditation?.ok ? (fm ? `Envoi OK (dernière : ${MED[fm.statut] || fm.statut}). Les chiffres des méditations ne sont pas encore relevés.` : 'Connecté. Pas encore de méditation envoyée.') : 'Pas connecté (Comptes).']);
+  L.push(['Instagram', !!etat.compte, etat.compte ? `@${etat.compte.nom}, chiffres relevés.` : 'Pas connecté : Meta bloque l’accès. Tu republies à la main.']);
+  return L;
 }
 function bilan() {
   const pub = posts.filter(p => p.etat === 'publie').sort((a, b) => a.publie_le < b.publie_le ? -1 : 1), g = { metrique, jalon }, L = [];

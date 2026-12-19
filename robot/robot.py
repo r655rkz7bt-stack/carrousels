@@ -403,7 +403,10 @@ def suivre_tiktok(t):
         attente = tt.get('statut') in ('envoi', 'brouillon') or tt.get('statut') == 'publie' and not tt.get('posts')
         if not attente or t - date(tt['le']) > timedelta(days=7): continue
         try: s, raison, ids = tiktok.statut(CLES_TIKTOK['acces'], tt['id'])
-        except tiktok.ErreurTikTok as e: messages.append(f'Suivi TikTok impossible : {e}'); return
+        except tiktok.ErreurTikTok as e:
+            # parti sur un autre compte (mélange du 19/12) : cette clé ne le verra jamais, on arrête de le suivre sans bloquer les autres
+            if 'not_authorized' in str(e): tt.update(statut='erreur', erreur='parti sur un autre compte TikTok, suivi impossible'); continue
+            messages.append(f'Suivi TikTok impossible : {e}'); return
         avant, tt['statut'] = tt['statut'], noms.get(s, tt['statut'])
         if ids: tt['posts'] = ids
         if tt['statut'] == 'publie' and avant != 'publie': tt['publie_le'] = t.isoformat()

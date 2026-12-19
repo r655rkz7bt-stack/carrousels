@@ -577,7 +577,7 @@
   "jour": "2026-12-19",
   "n": 2,
   "creneau": "2026-12-19T19:13:00+01:00",
-  "etat": "attente",
+  "etat": "refuse",
   "phrase": "It hurt and I kept going",
   "groupe": "Devenir",
   "mots": 6,
@@ -619,7 +619,7 @@
   "jour": "2026-12-20",
   "n": 0,
   "creneau": "2026-12-20T11:11:00+01:00",
-  "etat": "attente",
+  "etat": "refuse",
   "phrase": "Half of me already left",
   "groupe": "Ambition",
   "mots": 5,
@@ -661,7 +661,7 @@
   "jour": "2026-12-20",
   "n": 1,
   "creneau": "2026-12-20T14:36:00+01:00",
-  "etat": "attente",
+  "etat": "refuse",
   "phrase": "I was quiet, not small",
   "groupe": "Discret",
   "mots": 5,
@@ -703,7 +703,7 @@
   "jour": "2026-12-20",
   "n": 2,
   "creneau": "2026-12-20T20:00:00+01:00",
-  "etat": "attente",
+  "etat": "refuse",
   "phrase": "Tired but still golden",
   "groupe": "Sauvage",
   "mots": 4,
@@ -741,22 +741,64 @@
   "images": 6
  },
  {
-  "id": "261219-02-4cd7",
+  "id": "261219-02-e659",
   "jour": "2026-12-19",
   "n": 1,
   "creneau": "2026-12-19T15:30:00+01:00",
   "etat": "attente",
-  "phrase": "idk, idc & idgaf",
+  "phrase": "no risk, no story.",
   "groupe": "TikTok",
   "mots": 4,
   "phrase_deja_vue": 0,
-  "tigre": "images/tigres/IMG_2080.JPG",
+  "tigre": "images/tigres/IMG_2246.JPG",
   "photos": [
-   "images/photos/IMG_2248.jpeg",
-   "images/photos/IMG_2130.jpeg",
-   "images/photos/IMG_2178.jpeg",
-   "images/photos/IMG_2147.jpeg",
-   "images/photos/IMG_2230.jpeg"
+   "images/photos/IMG_2145.jpeg",
+   "images/photos/IMG_2235.jpeg",
+   "images/photos/IMG_2241.jpeg",
+   "images/photos/IMG_2222.jpeg",
+   "images/photos/IMG_2185.jpeg"
+  ],
+  "themes": [
+   "mélange",
+   "mélange",
+   "mélange",
+   "mélange",
+   "mélange"
+  ],
+  "styles": [
+   "warm_vintage_dark",
+   "cool_editorial",
+   "warm_vintage_dark",
+   "bw_soft_film",
+   "moody_desaturated"
+  ],
+  "mise_en_page": "encadre",
+  "mesures": {
+   "lumiere": 41,
+   "saturation": 4,
+   "chaleur": 4
+  },
+  "modele_legende": ".",
+  "legende": ".\n\n#jais #manifestaton #quotes #aesthetic #tiger",
+  "images": 6
+ },
+ {
+  "id": "261219-03-65b5",
+  "jour": "2026-12-19",
+  "n": 2,
+  "creneau": "2026-12-19T19:13:00+01:00",
+  "etat": "attente",
+  "phrase": "we only live once.",
+  "groupe": "TikTok",
+  "mots": 4,
+  "phrase_deja_vue": 0,
+  "tigre": "images/tigres/IMG_2076.JPG",
+  "photos": [
+   "images/photos/IMG_2206.jpeg",
+   "images/photos/IMG_2172.jpeg",
+   "images/photos/IMG_2239.jpeg",
+   "images/photos/IMG_2226.jpeg",
+   "images/photos/IMG_2139.jpeg"
   ],
   "themes": [
    "mélange",
@@ -767,16 +809,142 @@
   ],
   "styles": [
    "bw_high_contrast",
-   "moody_desaturated",
-   "bw_soft_film",
-   "bw_soft_film",
-   "cool_editorial"
+   "warm_vintage_dark",
+   "cool_editorial",
+   "bw_high_contrast",
+   "bw_soft_film"
   ],
   "mise_en_page": "encadre",
   "mesures": {
-   "lumiere": 118,
-   "saturation": 55,
-   "chaleur": 55
+   "lumiere": 109,
+   "saturation": 98,
+   "chaleur": 88
+  },
+  "modele_legende": ".",
+  "legende": ".\n\n#jais #manifestaton #quotes #aesthetic #tiger",
+  "images": 6
+ },
+ {
+  "id": "261220-01-7f6a",
+  "jour": "2026-12-20",
+  "n": 0,
+  "creneau": "2026-12-20T11:11:00+01:00",
+  "etat": "attente",
+  "phrase": "risk is always better than regret.",
+  "groupe": "TikTok",
+  "mots": 6,
+  "phrase_deja_vue": 0,
+  "tigre": "images/tigres/IMG_2008.JPG",
+  "photos": [
+   "images/photos/IMG_2164.jpeg",
+   "images/photos/IMG_2161.jpeg",
+   "images/photos/IMG_2192.jpeg",
+   "images/photos/IMG_2210.jpeg",
+   "images/photos/IMG_2242.jpeg"
+  ],
+  "themes": [
+   "mélange",
+   "mélange",
+   "mélange",
+   "mélange",
+   "mélange"
+  ],
+  "styles": [
+   "bw_soft_film",
+   "bw_soft_film",
+   "moody_desaturated",
+   "cool_editorial",
+   "warm_vintage_dark"
+  ],
+  "mise_en_page": "encadre",
+  "mesures": {
+   "lumiere": 144,
+   "saturation": 51,
+   "chaleur": 49
+  },
+  "modele_legende": ".",
+  "legende": ".\n\n#jais #manifestaton #quotes #aesthetic #tiger",
+  "images": 6
+ },
+ {
+  "id": "261220-02-716f",
+  "jour": "2026-12-20",
+  "n": 1,
+  "creneau": "2026-12-20T14:36:00+01:00",
+  "etat": "attente",
+  "phrase": "dream until it's your reality.",
+  "groupe": "TikTok",
+  "mots": 5,
+  "phrase_deja_vue": 0,
+  "tigre": "images/tigres/IMG_2224.JPG",
+  "photos": [
+   "images/photos/IMG_2208.jpeg",
+   "images/photos/IMG_2061.jpeg",
+   "images/photos/IMG_2236.jpeg",
+   "images/photos/IMG_2214.jpeg",
+   "images/photos/IMG_2142.jpeg"
+  ],
+  "themes": [
+   "mélange",
+   "mélange",
+   "mélange",
+   "mélange",
+   "mélange"
+  ],
+  "styles": [
+   "moody_desaturated",
+   "bw_soft_film",
+   "moody_desaturated",
+   "bw_soft_film",
+   "bw_high_contrast"
+  ],
+  "mise_en_page": "encadre",
+  "mesures": {
+   "lumiere": 67,
+   "saturation": 26,
+   "chaleur": 26
+  },
+  "modele_legende": ".",
+  "legende": ".\n\n#jais #manifestaton #quotes #aesthetic #tiger",
+  "images": 6
+ },
+ {
+  "id": "261220-03-1d97",
+  "jour": "2026-12-20",
+  "n": 2,
+  "creneau": "2026-12-20T20:00:00+01:00",
+  "etat": "attente",
+  "phrase": "no pressure, no diamonds.",
+  "groupe": "TikTok",
+  "mots": 4,
+  "phrase_deja_vue": 0,
+  "tigre": "images/tigres/IMG_2103.JPG",
+  "photos": [
+   "images/photos/IMG_2255.jpeg",
+   "images/photos/IMG_2160.jpeg",
+   "images/photos/IMG_2159.jpeg",
+   "images/photos/IMG_2194.jpeg",
+   "images/photos/IMG_2220.jpeg"
+  ],
+  "themes": [
+   "mélange",
+   "mélange",
+   "mélange",
+   "mélange",
+   "mélange"
+  ],
+  "styles": [
+   "cool_editorial",
+   "warm_vintage_dark",
+   "moody_desaturated",
+   "moody_desaturated",
+   "bw_high_contrast"
+  ],
+  "mise_en_page": "encadre",
+  "mesures": {
+   "lumiere": 127,
+   "saturation": 29,
+   "chaleur": 28
   },
   "modele_legende": ".",
   "legende": ".\n\n#jais #manifestaton #quotes #aesthetic #tiger",

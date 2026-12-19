@@ -102,19 +102,20 @@ const TABS = { file: 'File', images: 'Images', reglages: 'Réglages', chiffres: 
 function dessiner() {
   $('nav').replaceChildren(...Object.entries(TABS).map(([k, v]) => h('button', { onclick: () => { tab = k; sel.clear(); dessiner(); scrollTo(0, 0); }, ...(tab === k ? { 'aria-current': 'page' } : {}) }, v)));
   const d = etat.tour && new Date(etat.tour);
-  $('etat').replaceChildren(etat.compte?.nom ? `@${etat.compte.nom}. ` : '', d ? `Dernier passage ${jourNom(etat.tour.slice(0, 10)).toLowerCase()} à ${d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}.` : 'Le robot n’est pas encore passé.', reg.pause ? ' En pause.' : '', jeton ? h('button', { class: 'alt', style: 'display:flex;margin-top:10px', onclick: e => agir(e.currentTarget, async () => { await ecrire('Lancement du robot', [fichier('relance.json', { le: new Date().toISOString() })]); say('C’est lancé. Résultat dans deux ou trois minutes.', 6000); }) }, 'Lancer le robot maintenant') : '');
-  const n = [...(etat.messages || [])]; if (connexionIG.message && (!connexionIG.ok || !etat.compte)) n.unshift((connexionIG.ok ? '' : 'Connexion Instagram : ') + connexionIG.message); if (!jeton) n.unshift('');
+  $('etat').replaceChildren(etat.compte?.nom ? `@${etat.compte.nom}. ` : '', etat.tiktok?.nom ? `TikTok : ${etat.tiktok.nom}. ` : '', d ? `Dernier passage ${jourNom(etat.tour.slice(0, 10)).toLowerCase()} à ${d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}.` : 'Le robot n’est pas encore passé.', reg.pause ? ' En pause.' : '', jeton ? h('button', { class: 'alt', style: 'display:flex;margin-top:10px', onclick: e => agir(e.currentTarget, async () => { await ecrire('Lancement du robot', [fichier('relance.json', { le: new Date().toISOString() })]); say('C’est lancé. Résultat dans deux ou trois minutes.', 6000); }) }, 'Lancer le robot maintenant') : '');
+  const n = [...(etat.messages || [])]; const tkc = connexionIG.plateforme === 'tiktok'; if (connexionIG.message && (!connexionIG.ok || !(tkc ? etat.tiktok?.nom : etat.compte))) n.unshift((connexionIG.ok ? '' : tkc ? 'Connexion TikTok : ' : 'Connexion Instagram : ') + connexionIG.message); if (!jeton) n.unshift('');
   $('notes').replaceChildren(...n.map(m => m ? h('div', { class: 'note' }, m) : h('div', { class: 'note' }, h('p', {}, 'Cette page est en lecture seule sur cet appareil.'), h('button', { onclick: connexion }, 'Ajouter ma clé GitHub'))));
   $('vue').replaceChildren(...({ file: vueFile, images: vueImages, reglages: vueReglages, chiffres: vueChiffres })[tab]());
 }
 
+const TIKTOK = { envoi: 'envoi en cours', brouillon: 'dans ta boîte TikTok, à finir avec un son', publie: 'publié', erreur: 'problème' };
 const ETATS = { attente: 'À valider', envoi: 'Envoi en cours', publie: 'Publié', erreur: 'Problème', perime: 'Non publié à temps' };
 async function decider(ids, choix, btn) {
   await agir(btn, async () => {
     const vivants = new Set(posts.filter(p => p.etat === 'attente').map(p => p.id));
     const neuf = Object.fromEntries(Object.entries(decisions).filter(([k]) => vivants.has(k))); ids.forEach(i => neuf[i] = choix);
     await ecrire({ ok: 'Validation', non: 'Refus', maintenant: 'Poster maintenant' }[choix], [fichier('decisions.json', neuf)]); decisions = neuf; dessiner();
-    say({ ok: 'Validé.', non: 'Supprimé. Le robot en prépare un autre.', maintenant: etat.compte ? 'Il part dans deux ou trois minutes.' : 'Noté, mais Instagram n’est pas encore connecté : il partira une fois la connexion faite.' }[choix], 6000);
+    say({ ok: 'Validé.', non: 'Supprimé. Le robot en prépare un autre.', maintenant: etat.compte || etat.tiktok?.nom ? 'Il part dans deux ou trois minutes.' : 'Noté, mais ni Instagram ni TikTok ne sont connectés : il partira une fois la connexion faite.' }[choix], 6000);
   });
 }
 const url = (p, f) => `${RAW}/publication/${p.id}/${f}.jpg`;
@@ -142,6 +143,7 @@ function carte(p) {
     enLigne ? h('div', { class: 'band' }, h('img', { src: url(p, 'bande'), loading: 'lazy', alt: 'Aperçu des images du carrousel', onclick: () => ouvrir(p) })) : h('div', { class: 'band' }, h('img', { src: `${RAW}/publication/vignettes/${p.id}.jpg`, loading: 'lazy', style: 'height:110px', alt: 'Première image' })),
     p.erreur ? h('p', { class: 'soft', style: 'margin-top:10px' }, p.erreur) : '', s ? h('p', { class: 'soft', style: 'margin:10px 0 0' }, `${fmt(s.vues)} vues, ${fmt(s.likes)} likes, ${fmt(s.partages)} partages, ${fmt(s.enregistrements)} enregistrements`) : '',
     p.lien ? h('p', { style: 'margin:8px 0 0' }, h('a', { href: p.lien, target: '_blank', rel: 'noopener' }, 'Voir sur Instagram')) : '',
+    p.tiktok ? h('p', { class: 'soft', style: 'margin:8px 0 0' }, 'TikTok : ' + (TIKTOK[p.tiktok.statut] || p.tiktok.statut) + (p.tiktok.erreur ? ` (${p.tiktok.erreur})` : '')) : '',
     p.etat === 'attente' && choix !== 'non' ? h('div', { class: 'row' },
       h('button', { class: 'alt', onclick: e => { const b = e.currentTarget; if (!b.sur) { b.sur = 1; b.textContent = 'Supprimer ?'; setTimeout(() => { b.sur = 0; b.textContent = 'Refuser'; }, 4000); return; } decider([p.id], 'non', b); } }, 'Refuser'),
       reg.validation && !choix ? h('button', { class: 'alt', onclick: e => decider([p.id], 'ok', e.currentTarget) }, 'Valider') : '',
@@ -228,7 +230,28 @@ function vueReglages() {
     h('p', { style: 'margin:18px 0 6px' }, h('label', { for: 'r-ph' }, 'Phrases'), h('br'), h('span', { class: 'soft' }, `Une par ligne. Une ligne qui commence par # ouvre un groupe, pour comparer les tons.${etat.phrases_neuves != null ? ` ${etat.phrases_neuves} jamais utilisées.` : ''}`)), h('textarea', { id: 'r-ph', rows: 14, spellcheck: false, value: ph, oninput: e => ph = e.target.value }),
     h('button', { style: 'width:100%;margin-top:16px', onclick: e => { const b = e.currentTarget; document.activeElement?.blur?.(); agir(b, async () => { const a = [fichier('reglages.json', r)]; if (ph !== phrases) a.push(fichier('phrases.txt', ph.trim() + '\n')); await ecrire('Réglages', a); reg = r; phrases = ph; dessiner(); say('Réglages enregistrés. Ils s’appliquent aux prochains carrousels.'); }); } }, 'Enregistrer les réglages'),
     h('h2', {}, 'Instagram'), etat.compte?.nom ? h('p', {}, `Connecté : @${etat.compte.nom}.`) : h('div', {}, h('p', { class: 'soft' }, 'Adresse de retour à donner à Meta, dans « Redirect URL » :'), h('input', { id: 'retour', readOnly: true, value: RETOUR, onclick: e => e.target.select() }), h('p', { style: 'margin-top:10px' }, h('button', { class: 'alt', onclick: () => navigator.clipboard.writeText(RETOUR).then(() => say('Adresse copiée.'), () => $('retour').select()) }, 'Copier l’adresse'))),
+    ...vueTikTok(),
     h('p', { style: 'margin-top:26px' }, h('button', { class: 'alt', onclick: connexion }, 'Clé GitHub de cet appareil'))];
+}
+
+// ---------- TikTok ----------
+const copier = (texte, id) => navigator.clipboard.writeText(texte).then(() => say('Copié.'), () => $(id).select());
+function vueTikTok() {
+  const tk = etat.tiktok;
+  if (!tk?.cle_app) return [h('h2', {}, 'TikTok'), h('p', { class: 'soft' }, 'Pas encore prêt : ajoute les secrets TIKTOK_CLIENT_KEY et TIKTOK_CLIENT_SECRET dans le dépôt (voir le README), puis touche « Lancer le robot maintenant ».')];
+  const sig = h('input', { type: 'file', accept: '.txt,text/plain', hidden: true });
+  const bsig = h('button', { class: 'alt', onclick: () => jeton ? sig.click() : connexion() }, 'Envoyer le fichier de vérification');
+  sig.onchange = () => { const f = sig.files[0]; sig.value = ''; if (!f) return; agir(bsig, async () => {
+    if (!/^[\w.-]+\.txt$/.test(f.name) || /\.txt\.txt$/.test(f.name)) throw Error('Le nom du fichier doit être exactement celui donné par TikTok, avec un seul .txt à la fin.');
+    await ecrire('Vérification TikTok', [fichier('tiktok/' + f.name, (await f.text()).trim())]); say('Fichier envoyé. Attends cinq minutes, puis touche « Verify » chez TikTok.', 9000); }); };
+  return [h('h2', {}, 'TikTok'),
+    h('p', {}, tk.nom ? `Connecté : ${tk.nom}. Chaque carrousel arrive en brouillon dans ta boîte TikTok : choisis un son et publie.` : 'Pas encore connecté.'),
+    h('p', {}, h('button', { class: tk.nom ? 'alt' : '', onclick: () => { const st = 'tiktok-' + crypto.randomUUID(); mem.set('etat-tiktok', st);
+      location.href = 'https://www.tiktok.com/v2/auth/authorize/?' + new URLSearchParams({ client_key: tk.cle_app, response_type: 'code', scope: 'user.info.basic,video.upload', redirect_uri: RETOUR, state: st }); } }, tk.nom ? 'Reconnecter TikTok' : 'Connecter TikTok')),
+    h('p', { class: 'soft', style: 'margin-top:16px' }, 'Adresse de retour à donner à TikTok, dans Login Kit, « Redirect URI » :'), h('input', { id: 'retour-tk', readOnly: true, value: RETOUR, onclick: e => e.target.select() }),
+    h('p', { style: 'margin-top:8px' }, h('button', { class: 'alt', onclick: () => copier(RETOUR, 'retour-tk') }, 'Copier l’adresse de retour')),
+    h('p', { class: 'soft', style: 'margin-top:16px' }, 'Adresse des images à vérifier chez TikTok, dans « URL properties », type « URL prefix » :'), h('input', { id: 'prefixe-tk', readOnly: true, value: tk.prefixe, onclick: e => e.target.select() }),
+    h('div', { class: 'row', style: 'margin-top:8px' }, h('button', { class: 'alt', onclick: () => copier(tk.prefixe, 'prefixe-tk') }, 'Copier l’adresse des images'), bsig, sig)];
 }
 
 // ---------- Chiffres ----------
@@ -299,8 +322,16 @@ async function finirInstagram() {
     h('button', { style: 'width:100%', onclick: e => agir(e.currentTarget, async () => { if (!jeton) { jeton = $('cle2').value.trim(); try { await gh(`/repos/${owner}/${repo}`); } catch (x) { jeton = null; throw x; } mem.set(CLE, jeton); } await envoyer(); d.close(); }) }, 'Terminer'));
   if (!d.open) d.showModal();
 }
-if (code) { history.replaceState(null, '', RETOUR + (test ? '?api=' + encodeURIComponent(test) : '')); finirInstagram(); }
-else if (retour.get('error')) say('Meta a annulé la connexion : ' + (retour.get('error_description') || retour.get('error')), 9000);
+async function finirTikTok() {
+  if (retour.get('state') !== mem.get('etat-tiktok')) { say('Cette réponse de TikTok ne vient pas de cette page. Recommence depuis Réglages.', 9000); return; }
+  mem.set('etat-tiktok', null);
+  const envoyer = async () => { await ecrire('Connexion TikTok', [fichier('connexion.json', { code, retour: RETOUR, plateforme: 'tiktok' })]); say('Connexion en cours. Résultat ici dans deux minutes.', 0); setTimeout(() => { $('say').hidden = true; charger(); }, 100000); };
+  const d = $('dlg'); d.replaceChildren(h('h2', {}, 'Terminer la connexion TikTok'), h('p', {}, 'TikTok a donné son accord. Il reste à envoyer cette réponse au robot, qui range la clé tout seul. Fais-le maintenant : elle expire vite.'), jeton ? '' : h('input', { type: 'password', id: 'cle2', placeholder: 'Ta clé GitHub (github_pat_…)', autocomplete: 'off', style: 'margin-bottom:12px' }),
+    h('button', { style: 'width:100%', onclick: e => agir(e.currentTarget, async () => { if (!jeton) { jeton = $('cle2').value.trim(); try { await gh(`/repos/${owner}/${repo}`); } catch (x) { jeton = null; throw x; } mem.set(CLE, jeton); } await envoyer(); d.close(); }) }, 'Terminer'));
+  if (!d.open) d.showModal();
+}
+if (code) { history.replaceState(null, '', RETOUR + (test ? '?api=' + encodeURIComponent(test) : '')); (retour.get('state') || '').startsWith('tiktok') ? finirTikTok() : finirInstagram(); }
+else if (retour.get('error')) say(((retour.get('state') || '').startsWith('tiktok') ? 'TikTok' : 'Meta') + ' a annulé la connexion : ' + (retour.get('error_description') || retour.get('error')), 9000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && !occupe && !$('dlg').open && tab !== 'reglages' && !sel.size) charger(); });
 charger();
 }

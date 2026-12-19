@@ -1,4 +1,4 @@
-"""Échange le code renvoyé par Meta contre la clé Instagram, et la range dans les secrets du dépôt. N'affiche jamais la clé."""
+"""Échange le code renvoyé par Meta ou TikTok contre une clé, et la range dans les secrets du dépôt. N'affiche jamais la clé."""
 import json, os, subprocess, sys, urllib.error, urllib.parse, urllib.request
 
 API = os.environ.get('META_API', 'https://graph.facebook.com') + '/v26.0/'
@@ -35,8 +35,23 @@ def connecter(demande):
     if s.returncode: raise Refus('La clé Instagram est prête, mais GitHub refuse de la ranger : donne le droit Secrets (Read and write) à ta clé JETON_GITHUB.')
     return 'Instagram est connecté : ' + ', '.join('@' + c.get('username', c['id']) for c in comptes) + '.'
 
+def connecter_tiktok(demande):
+    import tiktok
+    manque = [n for n, v in (('TIKTOK_CLIENT_KEY', tiktok.CLE_APP), ('TIKTOK_CLIENT_SECRET', tiktok.SECRET_APP), ('JETON_GITHUB', JETON)) if not v]
+    if manque: raise Refus('Il manque dans les secrets du dépôt : ' + ', '.join(manque) + '.')
+    try:
+        cles = tiktok.echanger_code(demande['code'], demande['retour'])
+        if 'video.upload' not in cles['scope']: raise Refus('Connexion réussie, mais sans le droit d’envoyer des brouillons. Recommence et laisse tout coché.')
+        nom = tiktok.profil(cles['acces'])
+    except tiktok.ErreurTikTok as e: raise Refus(str(e)) from None
+    if not tiktok.ranger(cles, os.environ['GITHUB_REPOSITORY'], JETON):
+        raise Refus('La clé TikTok est prête, mais GitHub refuse de la ranger : donne le droit Secrets (Read and write) à ta clé JETON_GITHUB.')
+    return f'TikTok est connecté : {nom}.'
+
 demande = json.load(open('connexion.json', encoding='utf-8'))
 if not demande.get('code'): print('Rien à faire.'); sys.exit()
-try: res = {'ok': True, 'message': connecter(demande)}
+plateforme = demande.get('plateforme', 'instagram')
+try: res = {'ok': True, 'message': (connecter_tiktok if plateforme == 'tiktok' else connecter)(demande)}
 except Refus as e: res = {'ok': False, 'message': str(e)}
+res['plateforme'] = plateforme
 print(res['message']); json.dump(res, open('connexion.json', 'w', encoding='utf-8'), ensure_ascii=False)

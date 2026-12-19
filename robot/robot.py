@@ -1,9 +1,10 @@
-"""Robot des carrousels : prépare, publie sur Instagram, relève les chiffres. Aucun appel à une IA."""
+"""Robot des carrousels : prépare, publie sur Instagram, envoie en brouillon sur TikTok, relève les chiffres. Aucun appel à une IA."""
 import hashlib, json, os, random, re, shutil, subprocess, sys, time, traceback
 import urllib.error, urllib.parse, urllib.request
 from datetime import datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
+import tiktok
 
 RACINE = Path(__file__).resolve().parent.parent
 os.chdir(RACINE)
@@ -70,6 +71,16 @@ def envoyer_rendus():
     git('-c', 'user.name=robot', '-c', 'user.email=robot@users.noreply.github.com', 'commit', '-qm', 'Images à publier', '--allow-empty', dossier=RENDUS)
     git('push', '-qf', DEPOT_URL, 'HEAD:publication', dossier=RENDUS)
     shutil.rmtree(RENDUS / '.git')
+
+def copier_signatures():
+    """Fichiers de vérification TikTok (dossier tiktok/ de main) posés à la racine de la branche publication,
+    pour que TikTok accepte d'y prendre les images. Renvoie vrai si quelque chose a changé."""
+    change, voulus = False, {f.name: f.read_bytes() for f in (RACINE / 'tiktok').glob('*.txt')} if (RACINE / 'tiktok').is_dir() else {}
+    for f in RENDUS.glob('*.txt'):
+        if f.name not in voulus: f.unlink(); change = True
+    for nom, octets in voulus.items():
+        if not (RENDUS / nom).exists() or (RENDUS / nom).read_bytes() != octets: (RENDUS / nom).write_bytes(octets); change = True
+    return change
 
 def lister_images():
     noms = git('-c', 'core.quotepath=off', 'ls-tree', '-r', '-z', '--name-only', 'HEAD', 'images/').stdout.split('\0')
@@ -226,7 +237,7 @@ def attendre(conteneur):
         time.sleep(float(os.environ.get('PAUSE', 3)))
     raise ErreurInstagram('Instagram met trop de temps à traiter les images.')
 
-def publier(t):
+def publier(t, ig, tk):
     for p in posts:          # une publication interrompue n'est jamais relancée seule, pour ne pas poster deux fois
         if p['etat'] == 'envoi': p.update(etat='erreur', erreur='Publication interrompue. Vérifie sur Instagram si elle est passée.')
     if reg['pause']: return
@@ -234,6 +245,13 @@ def publier(t):
     prets = sorted([p for p in posts if p['etat'] == 'attente' and (decisions.get(p['id']) == 'maintenant' or date(p['creneau']) <= t
                     and (not reg['validation'] or decisions.get(p['id']) == 'ok'))], key=lambda p: (decisions.get(p['id']) != 'maintenant', p['creneau']))
     for p in prets[:1]:            # un seul par passage, pour espacer les publications
+        if tk and not p.get('tiktok'): envoyer_tiktok(t, p)
+        if not ig:                 # TikTok seul : le carrousel est fini une fois parti en brouillon
+            tt = p.get('tiktok') or {}
+            if tt.get('statut') == 'erreur': p.update(etat='erreur', erreur=f"TikTok : {tt.get('erreur')}")
+            elif tt: p.update(etat='publie', publie_le=t.isoformat(), heure=t.hour, jour_semaine=JOURS[t.weekday()], stats={}); p.pop('erreur', None)
+            else: continue
+            enregistrer(f"Envoyé à TikTok : {p['phrase']}"); continue
         try:
             moi = etat['compte']['id']
             enfants = []
@@ -288,7 +306,9 @@ def surveiller():
 
 def connecter(t):
     if not JETON:
-        etat['compte'] = None; messages.append('Instagram n’est pas encore connecté : les carrousels sont préparés, mais pas publiés.'); return False
+        etat['compte'] = None
+        if not tiktok.CLE_APP: messages.append('Instagram n’est pas encore connecté : les carrousels sont préparés, mais pas publiés.')
+        return False
     empreinte = hashlib.sha256(JETON.encode()).hexdigest()[:10]
     j = etat.get('jeton') or {}
     if j.get('empreinte') != empreinte: j = {'empreinte': empreinte, 'maj': t.isoformat(), 'expire': (t + timedelta(days=59)).isoformat() if ANCIENNE else None}
@@ -321,6 +341,57 @@ def renouveler(t):
         if s.returncode: messages.append('La clé Instagram n’a pas pu être renouvelée automatiquement.'); return
     etat['jeton'] = {'empreinte': hashlib.sha256(neuf.encode()).hexdigest()[:10], 'maj': t.isoformat(), 'expire': (t + timedelta(seconds=r.get('expires_in', 5000000))).isoformat()}
 
+# ---------- TikTok ----------
+
+CLES_TIKTOK = {}
+
+def connecter_tiktok(t):
+    """Vérifie la clé TikTok, la renouvelle si elle expire bientôt, et range la nouvelle. Renvoie vrai si on peut envoyer."""
+    if not tiktok.CLE_APP: etat.pop('tiktok', None); return False
+    tk = etat.setdefault('tiktok', {})
+    tk.update(cle_app=tiktok.CLE_APP, prefixe=IMAGES_URL + '/')
+    try: cles = json.loads(os.environ.get('TIKTOK') or '{}')
+    except ValueError: cles = {}
+    if not cles.get('renouv'):
+        tk.pop('nom', None); messages.append('TikTok n’est pas encore connecté : touche « Connecter TikTok » dans Réglages.'); return False
+    if not tiktok.SECRET_APP: messages.append('Il manque le secret TIKTOK_CLIENT_SECRET dans le dépôt.'); return False
+    try:
+        if cles.get('acces_fin', 0) < time.time() + 20 * 60:
+            cles = tiktok.renouveler(cles)
+            # L'ancienne clé de renouvellement ne marche plus : la nouvelle doit être rangée, sinon il faudra se reconnecter.
+            if not tiktok.ranger(cles, DEPOT, os.environ.get('JETON_GITHUB')):
+                messages.append('La clé TikTok n’a pas pu être rangée : donne le droit Secrets (Read and write) à JETON_GITHUB, puis reconnecte TikTok.')
+        if not tk.get('nom'): tk['nom'] = tiktok.profil(cles['acces'])
+    except tiktok.ErreurTikTok as e:
+        tk.pop('nom', None); messages.append(f'Connexion TikTok refusée : {e}. Reconnecte TikTok dans Réglages.'); return False
+    CLES_TIKTOK.update(cles)
+    reste = (cles.get('renouv_fin', 0) - time.time()) / 86400
+    if reste < 15: messages.append(f'La connexion TikTok expire dans {max(0, int(reste))} jours : reconnecte TikTok dans Réglages.')
+    return True
+
+def envoyer_tiktok(t, p):
+    images = [f"{IMAGES_URL}/{p['id']}/{i}.jpg" for i in range(1, p['images'] + 1)]
+    try: pid = tiktok.envoyer_brouillon(CLES_TIKTOK['acces'], p['phrase'], p['legende'], images)
+    except tiktok.ErreurTikTok as e:
+        p['tiktok_essais'] = p.get('tiktok_essais', 0) + 1
+        if 'url_ownership_unverified' in str(e): e = 'TikTok refuse l’adresse des images : la vérification de l’adresse n’est pas encore faite (voir Réglages).'
+        messages.append(f"« {p['phrase']} » pas encore envoyé à TikTok : {e}")
+        if p['tiktok_essais'] >= 3: p['tiktok'] = {'statut': 'erreur', 'erreur': str(e), 'le': t.isoformat()}
+        return
+    p['tiktok'] = {'id': pid, 'statut': 'envoi', 'le': t.isoformat()}; p.pop('tiktok_essais', None)
+
+def suivre_tiktok(t):
+    """TikTok télécharge les images puis prévient dans la boîte de réception. On note où en est chaque envoi."""
+    noms = {'PROCESSING_DOWNLOAD': 'envoi', 'SEND_TO_USER_INBOX': 'brouillon', 'PUBLISH_COMPLETE': 'publie', 'FAILED': 'erreur'}
+    for p in posts:
+        tt = p.get('tiktok') or {}
+        if tt.get('statut') not in ('envoi', 'brouillon') or t - date(tt['le']) > timedelta(days=7): continue
+        try: s, raison = tiktok.statut(CLES_TIKTOK['acces'], tt['id'])
+        except tiktok.ErreurTikTok as e: messages.append(f'Suivi TikTok impossible : {e}'); return
+        tt['statut'] = noms.get(s, tt['statut'])
+        if s == 'FAILED':
+            tt['erreur'] = raison or 'raison inconnue'; messages.append(f"TikTok n’a pas pu prendre « {p['phrase']} » : {tt['erreur']}")
+
 # ---------- Tour complet ----------
 
 t = maintenant()
@@ -331,13 +402,17 @@ try: reg = {**DEFAUT, **lire('reglages.json', {})}; decisions = lire('decisions.
 except ValueError as e: sys.exit(f'Réglages illisibles : {e}')
 
 def tour():
-    connecte = connecter(t)
+    tk = connecter_tiktok(t)
+    ig = connecter(t)
     surveiller()
     recuperer_rendus()
-    if preparer(t): envoyer_rendus(); time.sleep(float(os.environ.get('PAUSE', 5)))
+    signatures = copier_signatures()
+    if preparer(t) | signatures: envoyer_rendus(); time.sleep(float(os.environ.get('PAUSE', 5)))
     etat['messages'], etat['tour'] = list(dict.fromkeys(messages)), t.isoformat()
     enregistrer('Carrousels préparés')
-    if connecte: publier(t); relever(t)
+    if ig or tk: publier(t, ig, tk)
+    if ig: relever(t)
+    if tk: suivre_tiktok(t)
 
 code = 0
 try: tour()

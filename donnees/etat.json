@@ -11,7 +11,9 @@
   }
  },
  "phrases_neuves": 95,
- "messages": [],
+ "messages": [
+  "Chiffres TikTok indisponibles : reconnecte TikTok dans Réglages pour donner ce droit."
+ ],
  "tour": "2026-12-19T14:18:12.847020+01:00",
  "jeton": {
   "empreinte": "aefe7a07b6",

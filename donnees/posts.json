@@ -535,7 +535,7 @@
   "jour": "2026-12-19",
   "n": 1,
   "creneau": "2026-12-19T15:30:00+01:00",
-  "etat": "attente",
+  "etat": "refuse",
   "phrase": "Less fear, more morning",
   "groupe": "Ambition",
   "mots": 4,
@@ -738,6 +738,48 @@
   },
   "modele_legende": "{phrase}",
   "legende": "Tired but still golden\n\n#mood #quotes #filmphotography #aesthetic #tiger",
+  "images": 6
+ },
+ {
+  "id": "261219-02-4cd7",
+  "jour": "2026-12-19",
+  "n": 1,
+  "creneau": "2026-12-19T15:30:00+01:00",
+  "etat": "attente",
+  "phrase": "idk, idc & idgaf",
+  "groupe": "TikTok",
+  "mots": 4,
+  "phrase_deja_vue": 0,
+  "tigre": "images/tigres/IMG_2080.JPG",
+  "photos": [
+   "images/photos/IMG_2248.jpeg",
+   "images/photos/IMG_2130.jpeg",
+   "images/photos/IMG_2178.jpeg",
+   "images/photos/IMG_2147.jpeg",
+   "images/photos/IMG_2230.jpeg"
+  ],
+  "themes": [
+   "mélange",
+   "mélange",
+   "mélange",
+   "mélange",
+   "mélange"
+  ],
+  "styles": [
+   "bw_high_contrast",
+   "moody_desaturated",
+   "bw_soft_film",
+   "bw_soft_film",
+   "cool_editorial"
+  ],
+  "mise_en_page": "encadre",
+  "mesures": {
+   "lumiere": 118,
+   "saturation": 55,
+   "chaleur": 55
+  },
+  "modele_legende": ".",
+  "legende": ".\n\n#jais #manifestaton #quotes #aesthetic #tiger",
   "images": 6
  }
 ]

@@ -1433,7 +1433,7 @@
   "jour": "2026-12-19",
   "n": 7,
   "creneau": "2026-12-19T20:19:00+01:00",
-  "etat": "attente",
+  "etat": "publie",
   "phrase": "success is a decision.",
   "groupe": "TikTok",
   "mots": 4,
@@ -1468,7 +1468,16 @@
   },
   "modele_legende": ".",
   "legende": ".\n\n#jais #manifestaton #quotes #aesthetic #tiger",
-  "images": 6
+  "images": 6,
+  "tiktok": {
+   "id": "p_inbox_url~v2.7721119393958545430",
+   "statut": "envoi",
+   "le": "2026-12-19T21:47:27.922260+01:00"
+  },
+  "publie_le": "2026-12-19T21:47:27.922260+01:00",
+  "heure": 21,
+  "jour_semaine": "samedi",
+  "stats": {}
  },
  {
   "id": "261219-09-67c6",

@@ -41,12 +41,13 @@ def connecter_tiktok(demande):
     if manque: raise Refus('Il manque dans les secrets du dépôt : ' + ', '.join(manque) + '.')
     try:
         cles = tiktok.echanger_code(demande['code'], demande['retour'])
+        med = demande.get('compte') == 'meditation'
         if 'video.upload' not in cles['scope']: raise Refus('Connexion réussie, mais sans le droit d’envoyer des brouillons. Recommence et laisse tout coché.')
         nom = tiktok.profil(cles['acces'])
     except tiktok.ErreurTikTok as e: raise Refus(str(e)) from None
-    if not tiktok.ranger(cles, os.environ['GITHUB_REPOSITORY'], JETON):
+    if not tiktok.ranger(cles, os.environ['GITHUB_REPOSITORY'], JETON, 'TIKTOK_MEDITATION' if med else 'TIKTOK'):
         raise Refus('La clé TikTok est prête, mais GitHub refuse de la ranger : donne le droit Secrets (Read and write) à ta clé JETON_GITHUB.')
-    return f'TikTok est connecté : {nom}.'
+    return f'TikTok est connecté : {nom}' + (' (compte des méditations).' if med else '.')
 
 demande = json.load(open('connexion.json', encoding='utf-8'))
 if not demande.get('code'): print('Rien à faire.'); sys.exit()

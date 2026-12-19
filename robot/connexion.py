@@ -44,14 +44,18 @@ def connecter_tiktok(demande):
         med = demande.get('compte') == 'meditation'
         if 'video.upload' not in cles['scope']: raise Refus('Connexion réussie, mais sans le droit d’envoyer des brouillons. Recommence et laisse tout coché.')
         nom = tiktok.profil(cles['acces'])
-        autre = tiktok.compte_carrousels('TIKTOK' if med else 'TIKTOK_MEDITATION')
-        if cles['open_id'] and cles['open_id'] == autre:
-            raise Refus(f'TikTok a donné le compte des {"carrousels" if med else "méditations"}. Sur tiktok.com, déconnecte-toi, '
-                        f'connecte-toi au compte des {"méditations" if med else "carrousels"}, puis recommence.')
     except tiktok.ErreurTikTok as e: raise Refus(str(e)) from None
-    if not tiktok.ranger(cles, os.environ['GITHUB_REPOSITORY'], JETON, 'TIKTOK_MEDITATION' if med else 'TIKTOK'):
+    ici, la = ('TIKTOK_MEDITATION', 'TIKTOK') if med else ('TIKTOK', 'TIKTOK_MEDITATION')
+    if not tiktok.ranger(cles, os.environ['GITHUB_REPOSITORY'], JETON, ici):
         raise Refus('La clé TikTok est prête, mais GitHub refuse de la ranger : donne le droit Secrets (Read and write) à ta clé JETON_GITHUB.')
-    return f'TikTok est connecté : {nom}' + (' (compte des méditations).' if med else '.')
+    role = 'méditations' if med else 'carrousels'
+    # un compte ne sert jamais aux deux : s'il servait à l'autre robot, on le lui retire
+    if cles['open_id'] and cles['open_id'] == tiktok.compte_carrousels(la):
+        tiktok.ranger({}, os.environ['GITHUB_REPOSITORY'], JETON, la)
+        autre = 'carrousels' if med else 'méditations'
+        return f'Compte des {role} connecté : {nom}. Ce compte servait aux {autre} : ils sont maintenant débranchés, reconnecte le bon compte des {autre}.'
+    return f'Compte des {role} connecté : {nom}.'
+
 
 demande = json.load(open('connexion.json', encoding='utf-8'))
 if not demande.get('code'): print('Rien à faire.'); sys.exit()
@@ -59,4 +63,5 @@ plateforme = demande.get('plateforme', 'instagram')
 try: res = {'ok': True, 'message': (connecter_tiktok if plateforme == 'tiktok' else connecter)(demande)}
 except Refus as e: res = {'ok': False, 'message': str(e)}
 res['plateforme'] = plateforme
+if plateforme == 'tiktok': res['compte'] = 'meditation' if demande.get('compte') == 'meditation' else 'carrousels'
 print(res['message']); json.dump(res, open('connexion.json', 'w', encoding='utf-8'), ensure_ascii=False)

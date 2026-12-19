@@ -264,11 +264,32 @@ function vueReglages() {
     h('button', { style: 'width:100%;margin-top:16px', onclick: e => { document.activeElement?.blur?.(); agir(e.currentTarget, async () => { await ecrire('Réglages des méditations', [fichier('meditations/reglages.json', mr)]); med.reg = mr; dessiner(); say('Réglages des méditations enregistrés.'); }); } }, 'Enregistrer les méditations')];
 }
 
-// ---------- Comptes (la partie technique) ----------
+// ---------- Comptes : une fenêtre par compte, jamais mélangés ----------
+const COMPTES = { carrousels: 'noirjais', meditations: 'manifestyourjais' };   // noms TikTok donnés par Etienne (les deux s'affichent « Jais »)
+let fenetre = 'carrousels';
+const autoriser = (med, scope) => { const st = (med ? 'tiktok-med-' : 'tiktok-') + crypto.randomUUID(); mem.set('etat-tiktok', st);
+  location.href = 'https://www.tiktok.com/v2/auth/authorize/?' + new URLSearchParams({ client_key: etat.tiktok.cle_app, response_type: 'code', scope, redirect_uri: RETOUR, state: st }); };
+function etapes(med) {
+  const nom = '@' + COMPTES[med ? 'meditations' : 'carrousels'], autre = '@' + COMPTES[med ? 'carrousels' : 'meditations'];
+  return h('ol', { class: 'soft' }, h('li', {}, 'Sur tiktok.com, dans ce navigateur, vérifie que tu es connecté à ', h('b', {}, nom), ` (et pas à ${autre}). Sinon : ta photo > Se déconnecter, puis connecte-toi à ${nom}.`),
+    h('li', {}, 'Reviens ici et touche le bouton ci-dessous, puis accepte chez TikTok.'), h('li', {}, 'De retour ici, touche « Terminer » et attends deux minutes.'));
+}
 function vueComptes() {
-  return [h('h2', {}, 'Instagram des carrousels'), etat.compte?.nom ? h('p', {}, `Connecté : @${etat.compte.nom}.`) : h('div', {}, h('p', { class: 'soft' }, 'Adresse de retour à donner à Meta, dans « Redirect URL » :'), h('input', { id: 'retour', readOnly: true, value: RETOUR, onclick: e => e.target.select() }), h('p', { style: 'margin-top:10px' }, h('button', { class: 'alt', onclick: () => navigator.clipboard.writeText(RETOUR).then(() => say('Adresse copiée.'), () => $('retour').select()) }, 'Copier l’adresse'))),
-    ...vueTikTok(),
-    h('p', { style: 'margin-top:26px' }, h('button', { class: 'alt', onclick: connexion }, 'Clé GitHub de cet appareil'))];
+  const m = fenetre === 'meditations', tk = etat.tiktok || {}, cx = connexionIG.compte && (connexionIG.compte === 'meditation') === m ? connexionIG : null;
+  const onglet = (f, titre) => h('button', { class: fenetre === f ? '' : 'alt', style: 'flex:1', onclick: () => { fenetre = f; dessiner(); } }, titre);
+  const out = [h('div', { class: 'row', style: 'margin-top:20px' }, onglet('carrousels', 'Carrousels'), onglet('meditations', 'Méditations')),
+    h('h2', {}, m ? 'Compte des méditations' : 'Compte des carrousels'),
+    h('p', {}, 'TikTok : ', h('b', {}, '@' + COMPTES[fenetre]), m ? ' reçoit une méditation en brouillon à chaque heure choisie.' : ' reçoit chaque carrousel en brouillon : choisis un son et publie.')];
+  if (!tk.cle_app) return [...out, h('p', { class: 'soft' }, 'Pas encore prêt : ajoute les secrets TIKTOK_CLIENT_KEY et TIKTOK_CLIENT_SECRET dans le dépôt.')];
+  if (cx) out.push(h('p', { class: 'soft' }, 'Dernière connexion : ' + cx.message));
+  if (m) { const f = (med.etat.faites || []).slice(-1)[0]; if (f) out.push(h('p', { class: 'soft' }, `Dernière méditation : « ${f.titre || ''} », ${MED[f.statut] || f.statut}.`)); }
+  else if (!tk.nom) out.push(h('p', { class: 'soft' }, 'Pas connecté pour l’instant.'));
+  out.push(etapes(m), h('p', {}, h('button', { style: 'width:100%', onclick: () => autoriser(m, m ? 'user.info.basic,video.upload' : 'user.info.basic,user.info.stats,video.upload,video.list') },
+    m ? 'Connecter @' + COMPTES.meditations : 'Connecter @' + COMPTES.carrousels)));
+  out.push(h('h2', {}, 'Instagram'), m ? h('p', { class: 'soft' }, 'Pas encore : un compte Instagram à part pour les méditations viendra plus tard.')
+    : etat.compte?.nom ? h('p', {}, `Connecté : @${etat.compte.nom}.`) : h('p', { class: 'soft' }, 'Pas connecté.'));
+  out.push(h('details', { style: 'margin-top:26px' }, h('summary', {}, 'Réglages techniques'), ...vueTechnique()));
+  return out;
 }
 
 // ---------- Studio : les vidéos d'une minute faites à la main ----------
@@ -278,28 +299,20 @@ function vueStudio() {
     h('iframe', { src: adr, title: 'Studio micro', allow: 'clipboard-write', style: 'width:100%;height:80vh;border:1px solid var(--line);border-radius:12px;background:var(--card)' })];
 }
 
-// ---------- TikTok ----------
+// ---------- Réglages techniques (une seule fois, chez TikTok et Meta) ----------
 const copier = (texte, id) => navigator.clipboard.writeText(texte).then(() => say('Copié.'), () => $(id).select());
-function vueTikTok() {
-  const tk = etat.tiktok;
-  if (!tk?.cle_app) return [h('h2', {}, 'TikTok'), h('p', { class: 'soft' }, 'Pas encore prêt : ajoute les secrets TIKTOK_CLIENT_KEY et TIKTOK_CLIENT_SECRET dans le dépôt (voir le README), puis touche « Lancer le robot maintenant ».')];
+function vueTechnique() {
+  const tk = etat.tiktok || {};
   const sig = h('input', { type: 'file', accept: '.txt,text/plain', hidden: true });
   const bsig = h('button', { class: 'alt', onclick: () => jeton ? sig.click() : connexion() }, 'Envoyer le fichier de vérification');
   sig.onchange = () => { const f = sig.files[0]; sig.value = ''; if (!f) return; agir(bsig, async () => {
     if (!/^[\w.-]+\.txt$/.test(f.name) || /\.txt\.txt$/.test(f.name)) throw Error('Le nom du fichier doit être exactement celui donné par TikTok, avec un seul .txt à la fin.');
     await ecrire('Vérification TikTok', [fichier('tiktok/' + f.name, (await f.text()).trim())]); say('Fichier envoyé. Attends cinq minutes, puis touche « Verify » chez TikTok.', 9000); }); };
-  return [h('h2', {}, 'TikTok'),
-    h('p', {}, tk.nom ? `Connecté : ${tk.nom}. Chaque carrousel arrive en brouillon dans ta boîte TikTok : choisis un son et publie.` : 'Pas encore connecté.'),
-    h('p', {}, h('button', { class: tk.nom ? 'alt' : '', onclick: () => { const st = 'tiktok-' + crypto.randomUUID(); mem.set('etat-tiktok', st);
-      location.href = 'https://www.tiktok.com/v2/auth/authorize/?' + new URLSearchParams({ client_key: tk.cle_app, response_type: 'code', scope: 'user.info.basic,user.info.stats,video.upload,video.list', redirect_uri: RETOUR, state: st }); } }, tk.nom ? 'Reconnecter TikTok' : 'Connecter TikTok')),
-    // le compte des méditations : ouvre d'abord ce compte dans TikTok (navigateur), puis touche le bouton
-    h('p', { class: 'soft', style: 'margin-top:16px' }, 'Compte des méditations : connecte-toi d’abord à ce compte sur tiktok.com, puis touche ce bouton.'),
-    h('p', {}, h('button', { class: 'alt', onclick: () => { const st = 'tiktok-med-' + crypto.randomUUID(); mem.set('etat-tiktok', st);
-      location.href = 'https://www.tiktok.com/v2/auth/authorize/?' + new URLSearchParams({ client_key: tk.cle_app, response_type: 'code', scope: 'user.info.basic,video.upload', redirect_uri: RETOUR, state: st }); } }, 'Connecter le compte des méditations')),
-    h('p', { class: 'soft', style: 'margin-top:16px' }, 'Adresse de retour à donner à TikTok, dans Login Kit, « Redirect URI » :'), h('input', { id: 'retour-tk', readOnly: true, value: RETOUR, onclick: e => e.target.select() }),
+  return [h('p', { class: 'soft', style: 'margin-top:16px' }, 'Adresse de retour à donner à TikTok (Login Kit, « Redirect URI ») et à Meta (« Redirect URL ») :'), h('input', { id: 'retour-tk', readOnly: true, value: RETOUR, onclick: e => e.target.select() }),
     h('p', { style: 'margin-top:8px' }, h('button', { class: 'alt', onclick: () => copier(RETOUR, 'retour-tk') }, 'Copier l’adresse de retour')),
-    h('p', { class: 'soft', style: 'margin-top:16px' }, 'Adresse des images à vérifier chez TikTok, dans « URL properties », type « URL prefix » :'), h('input', { id: 'prefixe-tk', readOnly: true, value: tk.prefixe, onclick: e => e.target.select() }),
-    h('div', { class: 'row', style: 'margin-top:8px' }, h('button', { class: 'alt', onclick: () => copier(tk.prefixe, 'prefixe-tk') }, 'Copier l’adresse des images'), bsig, sig)];
+    tk.prefixe ? [h('p', { class: 'soft', style: 'margin-top:16px' }, 'Adresse des images à vérifier chez TikTok, dans « URL properties », type « URL prefix » :'), h('input', { id: 'prefixe-tk', readOnly: true, value: tk.prefixe, onclick: e => e.target.select() }),
+      h('div', { class: 'row', style: 'margin-top:8px' }, h('button', { class: 'alt', onclick: () => copier(tk.prefixe, 'prefixe-tk') }, 'Copier l’adresse des images'), bsig, sig)] : '',
+    h('p', { style: 'margin-top:16px' }, h('button', { class: 'alt', onclick: connexion }, 'Clé GitHub de cet appareil'))];
 }
 
 // ---------- Chiffres ----------

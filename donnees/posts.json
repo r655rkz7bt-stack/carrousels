@@ -1274,7 +1274,7 @@
   "jour": "2026-12-19",
   "n": 4,
   "creneau": "2026-12-19T15:58:00+01:00",
-  "etat": "attente",
+  "etat": "publie",
   "phrase": "your thoughts create your reality.",
   "groupe": "TikTok",
   "mots": 5,
@@ -1309,7 +1309,16 @@
   },
   "modele_legende": ".",
   "legende": ".\n\n#jais #manifestaton #quotes #aesthetic #tiger",
-  "images": 6
+  "images": 6,
+  "tiktok": {
+   "id": "p_inbox_url~v2.7721041001896364054",
+   "statut": "envoi",
+   "le": "2026-12-19T16:43:18.343951+01:00"
+  },
+  "publie_le": "2026-12-19T16:43:18.343951+01:00",
+  "heure": 16,
+  "jour_semaine": "samedi",
+  "stats": {}
  },
  {
   "id": "261219-06-3ff2",

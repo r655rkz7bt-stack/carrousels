@@ -1,0 +1,86 @@
+[
+ {
+  "id": "c2-261220-01-3c31",
+  "jour": "2026-12-20",
+  "n": 0,
+  "creneau": "2026-12-20T12:46:00+01:00",
+  "etat": "attente",
+  "phrase": "get rich and disappear.",
+  "groupe": "TikTok",
+  "mots": 4,
+  "phrase_deja_vue": 0,
+  "tigre": "images/tigres/IMG_2216.JPG",
+  "photos": [
+   "images/photos/IMG_2394.jpeg",
+   "images/photos/IMG_2391.jpeg",
+   "images/photos/IMG_2409.jpeg",
+   "images/photos/IMG_2402.jpeg",
+   "images/photos/IMG_2411.jpeg"
+  ],
+  "themes": [
+   "mélange",
+   "mélange",
+   "mélange",
+   "mélange",
+   "mélange"
+  ],
+  "styles": [
+   "warm_vintage_dark",
+   "bw_high_contrast",
+   "bw_high_contrast",
+   "bw_soft_film",
+   "cool_editorial"
+  ],
+  "mise_en_page": "encadre",
+  "mesures": {
+   "lumiere": 115,
+   "saturation": 24,
+   "chaleur": 20
+  },
+  "modele_legende": ".",
+  "legende": ".\n\n#jais #manifestaton #quotes #aesthetic #tiger",
+  "images": 6
+ },
+ {
+  "id": "c2-261220-02-6ce8",
+  "jour": "2026-12-20",
+  "n": 1,
+  "creneau": "2026-12-20T18:42:00+01:00",
+  "etat": "attente",
+  "phrase": "chasing money at a young age will mentally kill you. but f*ck it we ball",
+  "groupe": "TikTok",
+  "mots": 15,
+  "phrase_deja_vue": 0,
+  "tigre": "images/tigres/IMG_2078.JPG",
+  "photos": [
+   "images/photos/IMG_2405.jpeg",
+   "images/photos/IMG_2382.jpeg",
+   "images/photos/IMG_2407.jpeg",
+   "images/photos/IMG_2410.jpeg",
+   "images/photos/IMG_2389.jpeg"
+  ],
+  "themes": [
+   "mélange",
+   "mélange",
+   "mélange",
+   "mélange",
+   "mélange"
+  ],
+  "styles": [
+   "warm_vintage_dark",
+   "bw_high_contrast",
+   "bw_soft_film",
+   "bw_high_contrast",
+   "warm_vintage_dark"
+  ],
+  "mise_en_page": "encadre",
+  "mesures": {
+   "lumiere": 63,
+   "saturation": 113,
+   "chaleur": -12
+  },
+  "modele_legende": ".",
+  "legende": ".\n\n#jais #manifestaton #quotes #aesthetic #tiger",
+  "images": 6
+ }
+]

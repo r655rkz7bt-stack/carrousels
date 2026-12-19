@@ -363,6 +363,8 @@ def connecter_tiktok(t):
             # L'ancienne clé de renouvellement ne marche plus : la nouvelle doit être rangée, sinon il faudra se reconnecter.
             if not tiktok.ranger(cles, DEPOT, os.environ.get('JETON_GITHUB')):
                 messages.append('La clé TikTok n’a pas pu être rangée : donne le droit Secrets (Read and write) à JETON_GITHUB, puis reconnecte TikTok.')
+        if cles.get('open_id') and cles['open_id'] == tiktok.compte_carrousels('TIKTOK_MEDITATION'):
+            raise tiktok.ErreurTikTok('c’est le compte des méditations, pas celui des carrousels')
         tk['nom'], abonnes = tiktok.profil(cles['acces'], abonnes=True)
         if abonnes is not None: ABONNES_TIKTOK.append(abonnes)
     except tiktok.ErreurTikTok as e:

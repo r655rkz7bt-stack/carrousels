@@ -741,64 +741,22 @@
   "images": 6
  },
  {
-  "id": "261219-02-e659",
+  "id": "261219-02-4cd7",
   "jour": "2026-12-19",
   "n": 1,
   "creneau": "2026-12-19T15:30:00+01:00",
   "etat": "attente",
-  "phrase": "no risk, no story.",
+  "phrase": "idk, idc & idgaf",
   "groupe": "TikTok",
   "mots": 4,
   "phrase_deja_vue": 0,
-  "tigre": "images/tigres/IMG_2246.JPG",
+  "tigre": "images/tigres/IMG_2080.JPG",
   "photos": [
-   "images/photos/IMG_2145.jpeg",
-   "images/photos/IMG_2235.jpeg",
-   "images/photos/IMG_2241.jpeg",
-   "images/photos/IMG_2222.jpeg",
-   "images/photos/IMG_2185.jpeg"
-  ],
-  "themes": [
-   "mélange",
-   "mélange",
-   "mélange",
-   "mélange",
-   "mélange"
-  ],
-  "styles": [
-   "warm_vintage_dark",
-   "cool_editorial",
-   "warm_vintage_dark",
-   "bw_soft_film",
-   "moody_desaturated"
-  ],
-  "mise_en_page": "encadre",
-  "mesures": {
-   "lumiere": 41,
-   "saturation": 4,
-   "chaleur": 4
-  },
-  "modele_legende": ".",
-  "legende": ".\n\n#jais #manifestaton #quotes #aesthetic #tiger",
-  "images": 6
- },
- {
-  "id": "261219-03-65b5",
-  "jour": "2026-12-19",
-  "n": 2,
-  "creneau": "2026-12-19T19:13:00+01:00",
-  "etat": "attente",
-  "phrase": "we only live once.",
-  "groupe": "TikTok",
-  "mots": 4,
-  "phrase_deja_vue": 0,
-  "tigre": "images/tigres/IMG_2076.JPG",
-  "photos": [
-   "images/photos/IMG_2206.jpeg",
-   "images/photos/IMG_2172.jpeg",
-   "images/photos/IMG_2239.jpeg",
-   "images/photos/IMG_2226.jpeg",
-   "images/photos/IMG_2139.jpeg"
+   "images/photos/IMG_2248.jpeg",
+   "images/photos/IMG_2130.jpeg",
+   "images/photos/IMG_2178.jpeg",
+   "images/photos/IMG_2147.jpeg",
+   "images/photos/IMG_2230.jpeg"
   ],
   "themes": [
    "mélange",
@@ -809,38 +767,80 @@
   ],
   "styles": [
    "bw_high_contrast",
-   "warm_vintage_dark",
+   "moody_desaturated",
+   "bw_soft_film",
+   "bw_soft_film",
+   "cool_editorial"
+  ],
+  "mise_en_page": "encadre",
+  "mesures": {
+   "lumiere": 118,
+   "saturation": 55,
+   "chaleur": 55
+  },
+  "modele_legende": ".",
+  "legende": ".\n\n#jais #manifestaton #quotes #aesthetic #tiger",
+  "images": 6
+ },
+ {
+  "id": "261220-01-6cda",
+  "jour": "2026-12-20",
+  "n": 0,
+  "creneau": "2026-12-20T09:03:00+01:00",
+  "etat": "attente",
+  "phrase": "if you never try, you'll never know.",
+  "groupe": "TikTok",
+  "mots": 7,
+  "phrase_deja_vue": 0,
+  "tigre": "images/tigres/IMG_2079.JPG",
+  "photos": [
+   "images/photos/IMG_2210.jpeg",
+   "images/photos/IMG_2229.jpeg",
+   "images/photos/IMG_2166.jpeg",
+   "images/photos/IMG_2254.jpeg",
+   "images/photos/IMG_2173.jpeg"
+  ],
+  "themes": [
+   "mélange",
+   "mélange",
+   "mélange",
+   "mélange",
+   "mélange"
+  ],
+  "styles": [
+   "bw_high_contrast",
+   "bw_soft_film",
    "cool_editorial",
    "bw_high_contrast",
    "bw_soft_film"
   ],
   "mise_en_page": "encadre",
   "mesures": {
-   "lumiere": 109,
-   "saturation": 98,
-   "chaleur": 88
+   "lumiere": 127,
+   "saturation": 20,
+   "chaleur": 17
   },
   "modele_legende": ".",
   "legende": ".\n\n#jais #manifestaton #quotes #aesthetic #tiger",
   "images": 6
  },
  {
-  "id": "261220-01-7f6a",
+  "id": "261220-02-9f09",
   "jour": "2026-12-20",
-  "n": 0,
-  "creneau": "2026-12-20T11:11:00+01:00",
+  "n": 1,
+  "creneau": "2026-12-20T09:07:00+01:00",
   "etat": "attente",
-  "phrase": "risk is always better than regret.",
+  "phrase": "enjoy where you are right now.",
   "groupe": "TikTok",
   "mots": 6,
   "phrase_deja_vue": 0,
   "tigre": "images/tigres/IMG_2008.JPG",
   "photos": [
-   "images/photos/IMG_2164.jpeg",
-   "images/photos/IMG_2161.jpeg",
-   "images/photos/IMG_2192.jpeg",
-   "images/photos/IMG_2210.jpeg",
-   "images/photos/IMG_2242.jpeg"
+   "images/photos/IMG_2156.jpeg",
+   "images/photos/IMG_2132.jpeg",
+   "images/photos/IMG_2127.jpeg",
+   "images/photos/IMG_2242.jpeg",
+   "images/photos/IMG_2154.jpeg"
   ],
   "themes": [
    "mélange",
@@ -850,11 +850,11 @@
    "mélange"
   ],
   "styles": [
-   "bw_soft_film",
-   "bw_soft_film",
+   "bw_high_contrast",
    "moody_desaturated",
-   "cool_editorial",
-   "warm_vintage_dark"
+   "bw_soft_film",
+   "bw_soft_film",
+   "bw_soft_film"
   ],
   "mise_en_page": "encadre",
   "mesures": {
@@ -867,22 +867,22 @@
   "images": 6
  },
  {
-  "id": "261220-02-716f",
+  "id": "261220-03-5123",
   "jour": "2026-12-20",
-  "n": 1,
-  "creneau": "2026-12-20T14:36:00+01:00",
+  "n": 2,
+  "creneau": "2026-12-20T09:15:00+01:00",
   "etat": "attente",
-  "phrase": "dream until it's your reality.",
+  "phrase": "if you fail, congratulations, most people don't even try.",
   "groupe": "TikTok",
-  "mots": 5,
+  "mots": 9,
   "phrase_deja_vue": 0,
-  "tigre": "images/tigres/IMG_2224.JPG",
+  "tigre": "images/tigres/IMG_2218.JPG",
   "photos": [
-   "images/photos/IMG_2208.jpeg",
-   "images/photos/IMG_2061.jpeg",
-   "images/photos/IMG_2236.jpeg",
-   "images/photos/IMG_2214.jpeg",
-   "images/photos/IMG_2142.jpeg"
+   "images/photos/IMG_2144.jpeg",
+   "images/photos/IMG_2165.jpeg",
+   "images/photos/IMG_2212.jpeg",
+   "images/photos/IMG_2187.jpeg",
+   "images/photos/IMG_2211.jpeg"
   ],
   "themes": [
    "mélange",
@@ -893,38 +893,38 @@
   ],
   "styles": [
    "moody_desaturated",
-   "bw_soft_film",
-   "moody_desaturated",
-   "bw_soft_film",
-   "bw_high_contrast"
+   "bw_high_contrast",
+   "cool_editorial",
+   "warm_vintage_dark",
+   "bw_soft_film"
   ],
   "mise_en_page": "encadre",
   "mesures": {
-   "lumiere": 67,
-   "saturation": 26,
-   "chaleur": 26
+   "lumiere": 105,
+   "saturation": 47,
+   "chaleur": 44
   },
   "modele_legende": ".",
   "legende": ".\n\n#jais #manifestaton #quotes #aesthetic #tiger",
   "images": 6
  },
  {
-  "id": "261220-03-1d97",
+  "id": "261220-04-73a8",
   "jour": "2026-12-20",
-  "n": 2,
-  "creneau": "2026-12-20T20:00:00+01:00",
+  "n": 3,
+  "creneau": "2026-12-20T09:22:00+01:00",
   "etat": "attente",
-  "phrase": "no pressure, no diamonds.",
+  "phrase": "what you think you become.",
   "groupe": "TikTok",
-  "mots": 4,
+  "mots": 5,
   "phrase_deja_vue": 0,
-  "tigre": "images/tigres/IMG_2103.JPG",
+  "tigre": "images/tigres/IMG_2042.JPG",
   "photos": [
-   "images/photos/IMG_2255.jpeg",
-   "images/photos/IMG_2160.jpeg",
-   "images/photos/IMG_2159.jpeg",
-   "images/photos/IMG_2194.jpeg",
-   "images/photos/IMG_2220.jpeg"
+   "images/photos/IMG_2235.jpeg",
+   "images/photos/IMG_2153.jpeg",
+   "images/photos/IMG_2213.jpeg",
+   "images/photos/IMG_2133.jpeg",
+   "images/photos/IMG_2192.jpeg"
   ],
   "themes": [
    "mélange",
@@ -934,17 +934,269 @@
    "mélange"
   ],
   "styles": [
+   "bw_soft_film",
+   "moody_desaturated",
    "cool_editorial",
+   "bw_high_contrast",
+   "cool_editorial"
+  ],
+  "mise_en_page": "encadre",
+  "mesures": {
+   "lumiere": 108,
+   "saturation": 35,
+   "chaleur": 29
+  },
+  "modele_legende": ".",
+  "legende": ".\n\n#jais #manifestaton #quotes #aesthetic #tiger",
+  "images": 6
+ },
+ {
+  "id": "261220-05-d42d",
+  "jour": "2026-12-20",
+  "n": 4,
+  "creneau": "2026-12-20T09:25:00+01:00",
+  "etat": "attente",
+  "phrase": "dream big, work hard, stay humble.",
+  "groupe": "TikTok",
+  "mots": 6,
+  "phrase_deja_vue": 0,
+  "tigre": "images/tigres/IMG_2228.JPG",
+  "photos": [
+   "images/photos/IMG_2184.jpeg",
+   "images/photos/IMG_2148.jpeg",
+   "images/photos/IMG_2241.jpeg",
+   "images/photos/IMG_2255.jpeg",
+   "images/photos/IMG_2222.jpeg"
+  ],
+  "themes": [
+   "mélange",
+   "mélange",
+   "mélange",
+   "mélange",
+   "mélange"
+  ],
+  "styles": [
+   "bw_soft_film",
+   "moody_desaturated",
+   "bw_soft_film",
+   "moody_desaturated",
+   "moody_desaturated"
+  ],
+  "mise_en_page": "encadre",
+  "mesures": {
+   "lumiere": 146,
+   "saturation": 23,
+   "chaleur": -10
+  },
+  "modele_legende": ".",
+  "legende": ".\n\n#jais #manifestaton #quotes #aesthetic #tiger",
+  "images": 6
+ },
+ {
+  "id": "261220-06-7ce8",
+  "jour": "2026-12-20",
+  "n": 5,
+  "creneau": "2026-12-20T09:34:00+01:00",
+  "etat": "attente",
+  "phrase": "in the end they'll judge you anyway.",
+  "groupe": "TikTok",
+  "mots": 7,
+  "phrase_deja_vue": 0,
+  "tigre": "images/tigres/IMG_2150.JPG",
+  "photos": [
+   "images/photos/IMG_2180.jpeg",
+   "images/photos/IMG_2196.jpeg",
+   "images/photos/IMG_2199.jpeg",
+   "images/photos/IMG_2186.jpeg",
+   "images/photos/IMG_2155.jpeg"
+  ],
+  "themes": [
+   "mélange",
+   "mélange",
+   "mélange",
+   "mélange",
+   "mélange"
+  ],
+  "styles": [
+   "bw_high_contrast",
    "warm_vintage_dark",
    "moody_desaturated",
-   "moody_desaturated",
+   "bw_high_contrast",
    "bw_high_contrast"
   ],
   "mise_en_page": "encadre",
   "mesures": {
-   "lumiere": 127,
-   "saturation": 29,
-   "chaleur": 28
+   "lumiere": 108,
+   "saturation": 77,
+   "chaleur": 77
+  },
+  "modele_legende": ".",
+  "legende": ".\n\n#jais #manifestaton #quotes #aesthetic #tiger",
+  "images": 6
+ },
+ {
+  "id": "261220-07-aa80",
+  "jour": "2026-12-20",
+  "n": 6,
+  "creneau": "2026-12-20T09:40:00+01:00",
+  "etat": "attente",
+  "phrase": "winning isn't for everyone.",
+  "groupe": "TikTok",
+  "mots": 4,
+  "phrase_deja_vue": 0,
+  "tigre": "images/tigres/IMG_2215.JPG",
+  "photos": [
+   "images/photos/IMG_2183.jpeg",
+   "images/photos/IMG_2141.jpeg",
+   "images/photos/IMG_2236.jpeg",
+   "images/photos/IMG_2232.jpeg",
+   "images/photos/IMG_2206.jpeg"
+  ],
+  "themes": [
+   "mélange",
+   "mélange",
+   "mélange",
+   "mélange",
+   "mélange"
+  ],
+  "styles": [
+   "moody_desaturated",
+   "bw_soft_film",
+   "warm_vintage_dark",
+   "bw_high_contrast",
+   "bw_high_contrast"
+  ],
+  "mise_en_page": "encadre",
+  "mesures": {
+   "lumiere": 64,
+   "saturation": 13,
+   "chaleur": 9
+  },
+  "modele_legende": ".",
+  "legende": ".\n\n#jais #manifestaton #quotes #aesthetic #tiger",
+  "images": 6
+ },
+ {
+  "id": "261220-08-a5a7",
+  "jour": "2026-12-20",
+  "n": 7,
+  "creneau": "2026-12-20T09:44:00+01:00",
+  "etat": "attente",
+  "phrase": "your comfort zone will kill you.",
+  "groupe": "TikTok",
+  "mots": 6,
+  "phrase_deja_vue": 0,
+  "tigre": "images/tigres/IMG_2212.JPG",
+  "photos": [
+   "images/photos/IMG_2189.jpeg",
+   "images/photos/IMG_2239.jpeg",
+   "images/photos/IMG_2145.jpeg",
+   "images/photos/IMG_2205.jpeg",
+   "images/photos/IMG_2204.jpeg"
+  ],
+  "themes": [
+   "mélange",
+   "mélange",
+   "mélange",
+   "mélange",
+   "mélange"
+  ],
+  "styles": [
+   "bw_high_contrast",
+   "warm_vintage_dark",
+   "warm_vintage_dark",
+   "bw_soft_film",
+   "bw_high_contrast"
+  ],
+  "mise_en_page": "encadre",
+  "mesures": {
+   "lumiere": 181,
+   "saturation": 35,
+   "chaleur": 35
+  },
+  "modele_legende": ".",
+  "legende": ".\n\n#jais #manifestaton #quotes #aesthetic #tiger",
+  "images": 6
+ },
+ {
+  "id": "261220-09-7405",
+  "jour": "2026-12-20",
+  "n": 8,
+  "creneau": "2026-12-20T09:52:00+01:00",
+  "etat": "attente",
+  "phrase": "you will never be ready. just start.",
+  "groupe": "TikTok",
+  "mots": 7,
+  "phrase_deja_vue": 0,
+  "tigre": "images/tigres/IMG_2238.JPG",
+  "photos": [
+   "images/photos/IMG_2194.jpeg",
+   "images/photos/IMG_2231.jpeg",
+   "images/photos/IMG_2171.jpeg",
+   "images/photos/IMG_2164.jpeg",
+   "images/photos/IMG_2061.jpeg"
+  ],
+  "themes": [
+   "mélange",
+   "mélange",
+   "mélange",
+   "mélange",
+   "mélange"
+  ],
+  "styles": [
+   "warm_vintage_dark",
+   "cool_editorial",
+   "warm_vintage_dark",
+   "bw_soft_film",
+   "cool_editorial"
+  ],
+  "mise_en_page": "encadre",
+  "mesures": {
+   "lumiere": 89,
+   "saturation": 11,
+   "chaleur": 3
+  },
+  "modele_legende": ".",
+  "legende": ".\n\n#jais #manifestaton #quotes #aesthetic #tiger",
+  "images": 6
+ },
+ {
+  "id": "261220-10-a06d",
+  "jour": "2026-12-20",
+  "n": 9,
+  "creneau": "2026-12-20T09:58:00+01:00",
+  "etat": "attente",
+  "phrase": "your next move matters more than your last mistake.",
+  "groupe": "TikTok",
+  "mots": 9,
+  "phrase_deja_vue": 0,
+  "tigre": "images/tigres/IMG_2221.JPG",
+  "photos": [
+   "images/photos/IMG_2225.jpeg",
+   "images/photos/IMG_2140.jpeg",
+   "images/photos/IMG_2158.jpeg",
+   "images/photos/IMG_2220.jpeg",
+   "images/photos/IMG_2162.jpeg"
+  ],
+  "themes": [
+   "mélange",
+   "mélange",
+   "mélange",
+   "mélange",
+   "mélange"
+  ],
+  "styles": [
+   "moody_desaturated",
+   "bw_high_contrast",
+   "warm_vintage_dark",
+   "bw_high_contrast",
+   "bw_high_contrast"
+  ],
+  "mise_en_page": "encadre",
+  "mesures": {
+   "lumiere": 72,
+   "saturation": 6,
+   "chaleur": 6
   },
   "modele_legende": ".",
   "legende": ".\n\n#jais #manifestaton #quotes #aesthetic #tiger",

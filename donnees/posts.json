@@ -1484,7 +1484,7 @@
   "jour": "2026-12-19",
   "n": 8,
   "creneau": "2026-12-19T21:47:00+01:00",
-  "etat": "attente",
+  "etat": "publie",
   "phrase": "take the risk or lose the chance.",
   "groupe": "TikTok",
   "mots": 7,
@@ -1519,7 +1519,16 @@
   },
   "modele_legende": ".",
   "legende": ".\n\n#jais #manifestaton #quotes #aesthetic #tiger",
-  "images": 6
+  "images": 6,
+  "tiktok": {
+   "id": "p_inbox_url~v2.7721120358497257494",
+   "statut": "envoi",
+   "le": "2026-12-19T21:51:36.692422+01:00"
+  },
+  "publie_le": "2026-12-19T21:51:36.692422+01:00",
+  "heure": 21,
+  "jour_semaine": "samedi",
+  "stats": {}
  },
  {
   "id": "261219-10-2d72",

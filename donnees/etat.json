@@ -11,7 +11,10 @@
   }
  },
  "phrases_neuves": 95,
- "messages": [],
+ "messages": [
+  "TikTok n’a pas pu prendre « idk, idc & idgaf » : photo_pull_failed",
+  "Chiffres TikTok indisponibles : reconnecte TikTok dans Réglages pour donner ce droit."
+ ],
  "tour": "2026-12-19T15:36:16.376447+01:00",
  "jeton": {
   "empreinte": "aefe7a07b6",

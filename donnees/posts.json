@@ -748,7 +748,7 @@
   "jour": "2026-12-19",
   "n": 1,
   "creneau": "2026-12-19T15:30:00+01:00",
-  "etat": "attente",
+  "etat": "publie",
   "phrase": "idk, idc & idgaf",
   "groupe": "TikTok",
   "mots": 4,
@@ -783,7 +783,16 @@
   },
   "modele_legende": ".",
   "legende": ".\n\n#jais #manifestaton #quotes #aesthetic #tiger",
-  "images": 6
+  "images": 6,
+  "tiktok": {
+   "id": "p_inbox_url~v2.7721023807389272086",
+   "statut": "envoi",
+   "le": "2026-12-19T15:36:16.376447+01:00"
+  },
+  "publie_le": "2026-12-19T15:36:16.376447+01:00",
+  "heure": 15,
+  "jour_semaine": "samedi",
+  "stats": {}
  },
  {
   "id": "261220-01-6cda",

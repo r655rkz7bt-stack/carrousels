@@ -148,7 +148,7 @@ function carte(p) {
   const choix = decisions[p.id], enLigne = ['attente', 'envoi', 'erreur'].includes(p.etat) || p.etat === 'publie' && Date.now() - new Date(p.publie_le) < 864e5;
   const mot = p.etat !== 'attente' ? ETATS[p.etat] : choix === 'maintenant' ? 'Maintenant' : choix === 'ok' || !reg.validation ? 'Prêt' : 'À valider';
   const s = p.stats?.dernier;
-  return h('article', { class: 'post' }, h('header', {}, h('h3', {}, p.phrase), h('span', { class: 'tag' + (mot === 'À valider' || p.etat === 'erreur' ? ' hot' : '') }, `${heure(p.publie_le || p.creneau)}, ${mot.toLowerCase()}`)),
+  return h('article', { class: 'post', style: p.etat === 'publie' ? 'opacity:.5' : '' }, h('header', {}, h('h3', {}, p.phrase), h('span', { class: 'tag' + (mot === 'À valider' || p.etat === 'erreur' ? ' hot' : '') }, `${heure(p.publie_le || p.creneau)}, ${mot.toLowerCase()}`)),
     enLigne ? h('div', { class: 'band' }, h('img', { src: url(p, 'bande'), loading: 'lazy', alt: 'Aperçu des images du carrousel', onclick: () => ouvrir(p) })) : h('div', { class: 'band' }, h('img', { src: `${RAW}/publication/vignettes/${p.id}.jpg`, loading: 'lazy', style: 'height:110px', alt: 'Première image' })),
     p.compte ? h('p', { class: 'soft', style: 'margin-top:10px' }, 'Compte TikTok : ' + nomCompte(p.compte)) : '',
     p.erreur ? h('p', { class: 'soft', style: 'margin-top:10px' }, p.erreur) : '', s ? h('p', { class: 'soft', style: 'margin:10px 0 0' }, `${fmt(s.vues)} vues, ${fmt(s.likes)} likes, ${fmt(s.partages)} partages, ${fmt(s.enregistrements)} enregistrements`) : '',
@@ -182,14 +182,14 @@ function carteMed(m) {
     m.v && st === 'brouillon' ? h('div', { class: 'row' }, h('button', { class: 'alt', onclick: () => navigator.clipboard.writeText(m.v.legende).then(() => say('Légende copiée.'), () => montrer(m.v.legende)) }, 'Copier la légende')) : '');
 }
 function vueFile() {
-  const vus = posts.filter(p => ETATS[p.etat] && !(p.etat === 'attente' && decisions[p.id] === 'non')), avenir = vus.filter(p => p.etat !== 'publie' && p.etat !== 'perime').sort((a, b) => a.creneau < b.creneau ? -1 : 1), faits = vus.filter(p => p.etat === 'publie').sort((a, b) => a.publie_le < b.publie_le ? 1 : -1).slice(0, 20);
+  // déjà publiés : grisés le jour même, puis retirés de la File (leurs chiffres restent dans Chiffres)
+  const auj = jourDe(new Date()), vus = posts.filter(p => ETATS[p.etat] && !(p.etat === 'attente' && decisions[p.id] === 'non')), avenir = vus.filter(p => p.etat !== 'perime' && (p.etat !== 'publie' || p.jour === auj)).sort((a, b) => a.creneau < b.creneau ? -1 : 1);
   const av = avenir.filter(p => p.etat === 'attente' && !decisions[p.id]), out = [];
   if (reg.validation && av.length > 1) out.push(h('p', { style: 'margin-top:20px' }, h('button', { style: 'width:100%', onclick: e => decider(av.map(p => p.id), 'ok', e.currentTarget) }, `Valider les ${av.length} carrousels`)));
   const meds = medAVenir();
   for (const j of [...new Set([...avenir.map(p => p.jour), ...meds.map(m => m.jour)])].sort())
     out.push(h('h2', {}, jourNom(j)), ...[...avenir.filter(p => p.jour === j).map(p => [p.creneau, carte(p)]), ...meds.filter(m => m.jour === j).map(m => [m.t, carteMed(m)])].sort((a, b) => a[0].slice(0, 16) < b[0].slice(0, 16) ? -1 : 1).map(x => x[1]));
   if (!avenir.length && !meds.length) out.push(h('h2', {}, 'Rien de prévu'), h('p', { class: 'soft' }, images.length ? 'Le robot passe deux fois par heure et prépare aujourd’hui et demain.' : 'Commence par ajouter tes images. Le robot prépare ensuite les carrousels tout seul.'));
-  if (faits.length) out.push(h('h2', {}, 'Déjà publiés'), ...faits.map(carte));
   return out;
 }
 

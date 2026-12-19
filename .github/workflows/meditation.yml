@@ -18,6 +18,7 @@ jobs:
           sparse-checkout: |
             robot
             meditations
+            donnees
       # Les horaires de GitHub (cron) arrivent souvent en retard : on installe une fois, puis on reste en marche
       # près de 6 h en regardant toutes les 2 min si une méditation est à faire. Le cron ne sert qu'à relancer.
       - uses: actions/checkout@v4

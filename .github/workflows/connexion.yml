@@ -15,7 +15,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          sparse-checkout: robot
+          sparse-checkout: |
+            robot
+            donnees
       - run: python3 robot/connexion.py
         env:
           META_APP_ID: ${{ secrets.META_APP_ID }}

@@ -56,8 +56,18 @@ def renouveler(cles):
     return _cles(appel('/v2/oauth/token/', cacher=(cles['renouv'],), formulaire={'client_key': CLE_APP, 'client_secret': SECRET_APP,
                                                                                 'grant_type': 'refresh_token', 'refresh_token': cles['renouv']}))
 
+def charger(secret='TIKTOK'):
+    """Les clés du secret, ou celles rangées plus tôt dans ce même job : un robot qui tourne des heures garde le secret
+    de son lancement, et TikTok refuse une clé de renouvellement déjà utilisée."""
+    f = os.path.join(os.environ.get('RUNNER_TEMP', '/tmp'), secret + '.json')
+    try: return json.loads(open(f).read() if os.path.exists(f) else os.environ.get(secret) or '{}')
+    except ValueError: return {}
+
 def ranger(cles, depot, jeton_github, secret='TIKTOK'):
     """Écrit les clés dans le secret TIKTOK (TIKTOK_MEDITATION pour le compte des méditations). Renvoie vrai si c'est fait."""
+    f = os.path.join(os.environ.get('RUNNER_TEMP', '/tmp'), secret + '.json')
+    fd = os.open(f, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, 'w') as o: json.dump(cles, o)
     if not jeton_github: return False
     s = subprocess.run([GH, 'secret', 'set', secret, '-R', depot], input=json.dumps(cles), text=True, capture_output=True,
                        env={**os.environ, 'GH_TOKEN': jeton_github})

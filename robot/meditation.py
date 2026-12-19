@@ -90,7 +90,7 @@ def fabriquer(video, sortie):
 
 
 def cles_tiktok():
-    cles = json.loads(os.environ.get('TIKTOK_MEDITATION') or '{}')
+    cles = tiktok.charger('TIKTOK_MEDITATION')
     if not cles.get('renouv'): raise tiktok.ErreurTikTok('le compte des méditations n’est pas connecté (Réglages, « Connecter le compte des méditations »)')
     if cles.get('acces_fin', 0) < time.time() + 20 * 60:
         cles = tiktok.renouveler(cles)

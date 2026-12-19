@@ -353,8 +353,7 @@ def connecter_tiktok(t):
     if not tiktok.CLE_APP: etat.pop('tiktok', None); return False
     tk = etat.setdefault('tiktok', {})
     tk.update(cle_app=tiktok.CLE_APP, prefixe=IMAGES_URL + '/')
-    try: cles = json.loads(os.environ.get('TIKTOK') or '{}')
-    except ValueError: cles = {}
+    cles = tiktok.charger('TIKTOK')
     if not cles.get('renouv'):
         tk.pop('nom', None); messages.append('TikTok n’est pas encore connecté : touche « Connecter TikTok » dans Réglages.'); return False
     if not tiktok.SECRET_APP: messages.append('Il manque le secret TIKTOK_CLIENT_SECRET dans le dépôt.'); return False

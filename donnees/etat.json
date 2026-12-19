@@ -12,10 +12,9 @@
  },
  "phrases_neuves": 43,
  "messages": [
-  "Connexion Instagram refusée : API access blocked.",
-  "« I miss people I never met » pas encore envoyé à TikTok : TikTok refuse l’adresse des images : la vérification de l’adresse n’est pas encore faite (voir Réglages)."
+  "Connexion Instagram refusée : API access blocked."
  ],
- "tour": "2026-12-19T12:22:06.770297+01:00",
+ "tour": "2026-12-19T12:26:54.957761+01:00",
  "jeton": {
   "empreinte": "aefe7a07b6",
   "maj": "2026-12-17T23:45:32.255962+01:00",

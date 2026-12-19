@@ -3,7 +3,7 @@ https://r655rkz7bt-stack.github.io/carrousels/
 
 # Robot carrousels
 
-Chaque jour, le robot pioche un tigre, une phrase et des photos dans tes dossiers, crée les carrousels, les publie sur Instagram et relève les chiffres. Il n'appelle aucune IA et ne coûte rien tant que le dépôt est public.
+Chaque jour, le robot pioche un tigre, une phrase et des photos dans tes dossiers, crée les carrousels, les publie sur Instagram, les envoie en brouillon sur TikTok et relève les chiffres. Il n'appelle aucune IA et ne coûte rien tant que le dépôt est public.
 
 ## Installation, depuis l'iPad
 
@@ -39,6 +39,19 @@ Ton compte doit être public et professionnel (Créateur ou Entreprise).
 
 Tant que cette étape n'est pas faite, rien n'est publié : tu peux enregistrer les images depuis l'onglet File et les poster à la main.
 
+**5. TikTok**
+
+Le robot envoie chaque carrousel **en brouillon** dans ta boîte TikTok, à l'heure prévue. Tu reçois une notification, tu choisis un son et tu publies. Instagram et TikTok marchent chacun de leur côté : l'un peut être branché sans l'autre.
+
+1. Sur developers.tiktok.com, connecte-toi avec ton compte TikTok, puis Manage apps, Connect an app. Donne un nom à l'app.
+2. En haut de la page de l'app, passe sur **Sandbox** et crée un sandbox. Ajoute les produits **Login Kit** et **Content Posting API**. Dans Login Kit, Redirect URI, onglet Web : colle l'adresse de ta page de contrôle (avec le `/` final).
+3. Dans le sandbox, Target users : ajoute ton compte TikTok.
+4. Copie la **Client key** et le **Client secret** dans Settings, Secrets and variables, Actions, sous les noms `TIKTOK_CLIENT_KEY` et `TIKTOK_CLIENT_SECRET`. Puis « Lancer le robot maintenant » dans la page.
+5. Dans la page, onglet Réglages, partie TikTok : copie l'adresse des images. Chez TikTok : URL properties, Verify properties, **URL prefix**, colle l'adresse, Verify. Télécharge le fichier proposé, envoie-le avec « Envoyer le fichier de vérification », attends cinq minutes, puis Verify chez TikTok.
+6. Dans la page, « Connecter TikTok », accepte, puis « Terminer ».
+
+Le robot renouvelle seul la connexion (secret `TIKTOK`). Pour que TikTok publie sans passer par tes brouillons, il faudra plus tard faire valider l'app par TikTok (audit).
+
 ## À savoir
 
 - Le robot passe deux fois par heure, ou tout de suite avec « Lancer le robot maintenant » dans la page. GitHub peut avoir du retard, donc l'heure de publication est approximative.
@@ -54,4 +67,6 @@ Tant que cette étape n'est pas faite, rien n'est publié : tu peux enregistrer 
 | `phrases.txt`, `reglages.json`, `decisions.json` | Écrits par la page |
 | `donnees/` | Écrit par le robot : carrousels, chiffres, état |
 | `robot/rendu.py` | Le traitement du studio : couleurs, grain, écriture |
+| `robot/tiktok.py` | L'envoi en brouillon sur TikTok |
+| `tiktok/` | Le fichier de vérification de TikTok, recopié par le robot dans la branche publication |
 | branche `publication` | Les images finies, gardées quelques jours |

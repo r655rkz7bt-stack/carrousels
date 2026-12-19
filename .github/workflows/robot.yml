@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['reglages.json', 'phrases.txt', 'decisions.json', 'relance.json', 'images/**']
+    paths: ['reglages.json', 'phrases.txt', 'decisions.json', 'relance.json', 'images/**', 'tiktok/**']
 permissions:
   contents: write
 concurrency:
@@ -22,6 +22,7 @@ jobs:
           sparse-checkout: |
             robot
             donnees
+            tiktok
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -31,5 +32,8 @@ jobs:
       - run: python robot/robot.py
         env:
           INSTAGRAM_TOKEN: ${{ secrets.INSTAGRAM_TOKEN }}
+          TIKTOK: ${{ secrets.TIKTOK }}
+          TIKTOK_CLIENT_KEY: ${{ secrets.TIKTOK_CLIENT_KEY }}
+          TIKTOK_CLIENT_SECRET: ${{ secrets.TIKTOK_CLIENT_SECRET }}
           JETON_GITHUB: ${{ secrets.JETON_GITHUB }}
           GITHUB_TOKEN: ${{ github.token }}

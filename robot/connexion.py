@@ -65,3 +65,10 @@ except Refus as e: res = {'ok': False, 'message': str(e)}
 res['plateforme'] = plateforme
 if plateforme == 'tiktok': res['compte'] = 'meditation' if demande.get('compte') == 'meditation' else 'carrousels'
 print(res['message']); json.dump(res, open('connexion.json', 'w', encoding='utf-8'), ensure_ascii=False)
+if plateforme == 'tiktok':   # l'état de chaque compte, pour la page (connexion.json ne garde que la dernière)
+    import datetime
+    try: comptes = json.load(open('comptes.json', encoding='utf-8'))
+    except FileNotFoundError: comptes = {}
+    comptes[res['compte']] = {'ok': res['ok'], 'le': datetime.datetime.now(datetime.timezone.utc).isoformat(timespec='seconds')}
+    if res['ok'] and 'débranchés' in res['message']: comptes['meditation' if res['compte'] == 'carrousels' else 'carrousels'] = {'ok': False}
+    json.dump(comptes, open('comptes.json', 'w', encoding='utf-8'), ensure_ascii=False)

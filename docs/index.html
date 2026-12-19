@@ -4,14 +4,14 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#f6f5f3" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#0d0d0d" media="(prefers-color-scheme:dark)">
 <style>
 @font-face{font-family:Main;src:url(police.ttf)}
-:root{color-scheme:light dark;--bg:light-dark(#f6f5f3,#0d0d0d);--ink:light-dark(#141414,#f1f0ee);--soft:light-dark(#66635f,#a19e99);--line:light-dark(#dcd9d4,#2d2c2a);--card:light-dark(#fff,#181817);--hot:light-dark(#c2410c,#ff8a4c)}
+:root{color-scheme:light dark;--bg:light-dark(#f6f5f3,#0d0d0d);--ink:light-dark(#141414,#f1f0ee);--soft:light-dark(#66635f,#a19e99);--line:light-dark(#dcd9d4,#2d2c2a);--card:light-dark(#fff,#181817);--hot:light-dark(#c2410c,#ff8a4c);--ok:light-dark(#15803d,#4ade80)}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,"Helvetica Neue",Arial,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 main{max-width:820px;margin:auto;padding:max(20px,env(safe-area-inset-top)) 18px 110px}
 h1{font:34px/1.1 Main,sans-serif;margin:8px 0 2px}h2{font-size:20px;line-height:1.25;margin:34px 0 12px}h3{font-size:16px;margin:0}p{margin:0 0 10px}
 .soft{color:var(--soft);font-size:14px}a{color:inherit;text-underline-offset:3px}
 button,.btn{min-height:46px;padding:0 18px;border:0;border-radius:9px;background:var(--ink);color:var(--bg);font:600 16px/1.2 -apple-system,"Helvetica Neue",Arial,sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;transition:transform .12s ease-out}
-button:active{transform:scale(.97)}button:disabled{opacity:.35;transform:none}.alt{background:none;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+button:active{transform:scale(.97)}button:disabled{opacity:.35;transform:none}.alt{background:none;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}.vert{background:var(--ok);color:#fff}
 input,select,textarea{width:100%;min-height:46px;padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:inherit;font:inherit}textarea{resize:vertical}
 :focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 nav{position:fixed;inset:auto 0 0;display:flex;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:2}
@@ -43,7 +43,7 @@ const local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 const owner = local ? 'local' : location.hostname.split('.')[0], repo = local ? 'local' : location.pathname.split('/')[1] || location.hostname;
 const API = local && test || 'https://api.github.com', CLE = 'jeton-' + repo;
 const RAW = local && test ? test + '/raw' : `https://raw.githubusercontent.com/${owner}/${repo}`;
-let jeton = mem.get(CLE), tab = 'file', reg, decisions = {}, posts = [], etat = {}, phrases = '', connexionIG = {}, images = [], occupe = false, sel = new Set(), metrique = 'vues', jalon = '72', med = { reg: { heures: [] }, etat: {}, reserve: [] };
+let jeton = mem.get(CLE), tab = 'file', reg, decisions = {}, posts = [], etat = {}, phrases = '', connexionIG = {}, comptes = {}, images = [], occupe = false, sel = new Set(), metrique = 'vues', jalon = '72', med = { reg: { heures: [] }, etat: {}, reserve: [] };
 const enc = p => p.split('/').map(encodeURIComponent).join('/');
 const say = (s, ms = 3500) => { $('say').textContent = s; $('say').hidden = false; clearTimeout(say.t); if (ms) say.t = setTimeout(() => $('say').hidden = true, ms); };
 const fmt = n => n == null ? '–' : Math.round(n).toLocaleString('fr-FR');
@@ -84,6 +84,7 @@ async function charger() {
     [reg, decisions, posts, etat, phrases, connexionIG] = await Promise.all([lire('reglages.json'), lire('decisions.json'), lire('donnees/posts.json'), lire('donnees/etat.json'), lire('phrases.txt', false), lire('connexion.json').catch(() => ({}))]);
     const a = await (await gh(`/repos/${owner}/${repo}/git/trees/main?recursive=1`)).json();
     // les méditations : leur propre robot (meditation.yml) et leur propre compte TikTok, jamais mêlés aux carrousels
+    comptes = await lire('comptes.json').catch(() => ({}));
     const [mr, me, mv] = await Promise.all(['reglages', 'etat', 'reserve'].map(f => lire(`meditations/${f}.json`).catch(() => null)));
     med = { reg: mr || { heures: [] }, etat: me || {}, reserve: mv?.videos || [] };
     images = a.tree.filter(x => x.type === 'blob' && /^images\/(tigres|photos)\/.+\.(jpe?g|png|webp|heic|heif)$/i.test(x.path)).map(x => x.path);
@@ -284,7 +285,12 @@ function vueComptes() {
   if (cx) out.push(h('p', { class: 'soft' }, 'Dernière connexion : ' + cx.message));
   if (m) { const f = (med.etat.faites || []).slice(-1)[0]; if (f) out.push(h('p', { class: 'soft' }, `Dernière méditation : « ${f.titre || ''} », ${MED[f.statut] || f.statut}.`)); }
   else if (!tk.nom) out.push(h('p', { class: 'soft' }, 'Pas connecté pour l’instant.'));
-  out.push(etapes(m), h('p', {}, h('button', { style: 'width:100%', onclick: () => autoriser(m, m ? 'user.info.basic,video.upload' : 'user.info.basic,user.info.stats,video.upload,video.list') },
+  // vert quand le compte marche : carrousels d'après le dernier passage du robot, méditations d'après la connexion et la dernière méditation
+  const derniere = (med.etat.faites || []).slice(-1)[0];
+  const bon = m ? comptes.meditation?.ok && derniere?.statut !== 'erreur' : !!tk.nom && !(etat.messages || []).some(x => /TikTok (refusée|n’est pas)|compte des méditations/.test(x));
+  if (bon) out.push(h('p', {}, h('button', { class: 'vert', style: 'width:100%', onclick: () => say('Pour changer de compte, ouvre les étapes ci-dessous.', 5000) }, '✓ Connecté @' + COMPTES[fenetre])),
+    h('details', {}, h('summary', { class: 'soft' }, 'Reconnecter ou changer de compte'), etapes(m), h('p', {}, h('button', { class: 'alt', style: 'width:100%', onclick: () => autoriser(m, m ? 'user.info.basic,video.upload' : 'user.info.basic,user.info.stats,video.upload,video.list') }, 'Reconnecter @' + COMPTES[fenetre]))));
+  else out.push(etapes(m), h('p', {}, h('button', { style: 'width:100%', onclick: () => autoriser(m, m ? 'user.info.basic,video.upload' : 'user.info.basic,user.info.stats,video.upload,video.list') },
     m ? 'Connecter @' + COMPTES.meditations : 'Connecter @' + COMPTES.carrousels)));
   out.push(h('h2', {}, 'Instagram'), m ? h('p', { class: 'soft' }, 'Pas encore : un compte Instagram à part pour les méditations viendra plus tard.')
     : etat.compte?.nom ? h('p', {}, `Connecté : @${etat.compte.nom}.`) : h('p', { class: 'soft' }, 'Pas connecté.'));

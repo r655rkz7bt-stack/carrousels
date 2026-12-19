@@ -1514,8 +1514,9 @@
   "images": 6,
   "tiktok": {
    "id": "p_inbox_url~v2.7721119393958545430",
-   "statut": "envoi",
-   "le": "2026-12-19T21:47:27.922260+01:00"
+   "statut": "erreur",
+   "le": "2026-12-19T21:47:27.922260+01:00",
+   "erreur": "parti sur un autre compte TikTok, suivi impossible"
   },
   "publie_le": "2026-12-19T21:47:27.922260+01:00",
   "heure": 21,
@@ -1565,8 +1566,9 @@
   "images": 6,
   "tiktok": {
    "id": "p_inbox_url~v2.7721120358497257494",
-   "statut": "envoi",
-   "le": "2026-12-19T21:51:36.692422+01:00"
+   "statut": "erreur",
+   "le": "2026-12-19T21:51:36.692422+01:00",
+   "erreur": "parti sur un autre compte TikTok, suivi impossible"
   },
   "publie_le": "2026-12-19T21:51:36.692422+01:00",
   "heure": 21,

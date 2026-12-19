@@ -12,9 +12,9 @@
  },
  "phrases_neuves": 95,
  "messages": [
-  "Chiffres TikTok indisponibles : reconnecte TikTok dans Comptes pour donner ce droit."
+  "Connexion TikTok refusée : invalid_grant : Refresh token is invalid or expired.. Reconnecte TikTok dans Réglages."
  ],
- "tour": "2026-12-19T19:23:07.100527+01:00",
+ "tour": "2026-12-19T19:53:24.245853+01:00",
  "jeton": {
   "empreinte": "aefe7a07b6",
   "maj": "2026-12-17T23:45:32.255962+01:00",
@@ -26,7 +26,6 @@
  },
  "tiktok": {
   "cle_app": "sbawbs6p7b9obejlm7",
-  "prefixe": "https://raw.githubusercontent.com/r655rkz7bt-stack/carrousels/publication/",
-  "nom": "Jais"
+  "prefixe": "https://raw.githubusercontent.com/r655rkz7bt-stack/carrousels/publication/"
  }
 }

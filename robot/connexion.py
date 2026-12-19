@@ -35,40 +35,43 @@ def connecter(demande):
     if s.returncode: raise Refus('La clé Instagram est prête, mais GitHub refuse de la ranger : donne le droit Secrets (Read and write) à ta clé JETON_GITHUB.')
     return 'Instagram est connecté : ' + ', '.join('@' + c.get('username', c['id']) for c in comptes) + '.'
 
+NOMS = {'carrousels': 'carrousels', 'meditation': 'méditations', 'c2': 'carrousels 2', 'c3': 'carrousels 3'}
+
 def connecter_tiktok(demande):
     import tiktok
     manque = [n for n, v in (('TIKTOK_CLIENT_KEY', tiktok.CLE_APP), ('TIKTOK_CLIENT_SECRET', tiktok.SECRET_APP), ('JETON_GITHUB', JETON)) if not v]
     if manque: raise Refus('Il manque dans les secrets du dépôt : ' + ', '.join(manque) + '.')
     try:
         cles = tiktok.echanger_code(demande['code'], demande['retour'])
-        med = demande.get('compte') == 'meditation'
         if 'video.upload' not in cles['scope']: raise Refus('Connexion réussie, mais sans le droit d’envoyer des brouillons. Recommence et laisse tout coché.')
         nom = tiktok.profil(cles['acces'])
     except tiktok.ErreurTikTok as e: raise Refus(str(e)) from None
-    ici, la = ('TIKTOK_MEDITATION', 'TIKTOK') if med else ('TIKTOK', 'TIKTOK_MEDITATION')
-    if not tiktok.ranger(cles, os.environ['GITHUB_REPOSITORY'], JETON, ici):
+    role = demande.get('compte') if demande.get('compte') in tiktok.SECRETS else 'carrousels'
+    if not tiktok.ranger(cles, os.environ['GITHUB_REPOSITORY'], JETON, tiktok.SECRETS[role]):
         raise Refus('La clé TikTok est prête, mais GitHub refuse de la ranger : donne le droit Secrets (Read and write) à ta clé JETON_GITHUB.')
-    role = 'méditations' if med else 'carrousels'
-    # un compte ne sert jamais aux deux : s'il servait à l'autre robot, on le lui retire
-    if cles['open_id'] and cles['open_id'] == tiktok.compte_carrousels(la):
-        tiktok.ranger({}, os.environ['GITHUB_REPOSITORY'], JETON, la)
-        autre = 'carrousels' if med else 'méditations'
-        return f'Compte des {role} connecté : {nom}. Ce compte servait aux {autre} : ils sont maintenant débranchés, reconnecte le bon compte des {autre}.'
-    return f'Compte des {role} connecté : {nom}.'
-
+    # un compte ne sert jamais à deux rôles : s'il servait ailleurs, on le retire de là-bas
+    pris = [r for r, s in tiktok.SECRETS.items() if r != role and cles['open_id'] and cles['open_id'] == tiktok.compte_carrousels(s)]
+    for r in pris: tiktok.ranger({}, os.environ['GITHUB_REPOSITORY'], JETON, tiktok.SECRETS[r])
+    texte = f'Compte des {NOMS[role]} connecté : {nom}.'
+    if pris: texte += ' Ce compte servait aux ' + ', '.join(NOMS[r] for r in pris) + ' : débranchés, reconnecte le bon compte là-bas.'
+    return texte, pris
 
 demande = json.load(open('connexion.json', encoding='utf-8'))
 if not demande.get('code'): print('Rien à faire.'); sys.exit()
 plateforme = demande.get('plateforme', 'instagram')
-try: res = {'ok': True, 'message': (connecter_tiktok if plateforme == 'tiktok' else connecter)(demande)}
+pris = []
+try:
+    if plateforme == 'tiktok': message, pris = connecter_tiktok(demande)
+    else: message = connecter(demande)
+    res = {'ok': True, 'message': message}
 except Refus as e: res = {'ok': False, 'message': str(e)}
 res['plateforme'] = plateforme
-if plateforme == 'tiktok': res['compte'] = 'meditation' if demande.get('compte') == 'meditation' else 'carrousels'
+if plateforme == 'tiktok': res['compte'] = demande.get('compte') if demande.get('compte') in NOMS else 'carrousels'
 print(res['message']); json.dump(res, open('connexion.json', 'w', encoding='utf-8'), ensure_ascii=False)
 if plateforme == 'tiktok':   # l'état de chaque compte, pour la page (connexion.json ne garde que la dernière)
     import datetime
     try: comptes = json.load(open('comptes.json', encoding='utf-8'))
     except FileNotFoundError: comptes = {}
     comptes[res['compte']] = {'ok': res['ok'], 'le': datetime.datetime.now(datetime.timezone.utc).isoformat(timespec='seconds')}
-    if res['ok'] and 'débranchés' in res['message']: comptes['meditation' if res['compte'] == 'carrousels' else 'carrousels'] = {'ok': False}
+    for r in pris: comptes[r] = {'ok': False}
     json.dump(comptes, open('comptes.json', 'w', encoding='utf-8'), ensure_ascii=False)

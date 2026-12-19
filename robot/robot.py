@@ -13,7 +13,11 @@ DEPOT = os.environ.get('GITHUB_REPOSITORY', 'local/local')
 DEPOT_URL = os.environ.get('DEPOT_URL') or f"https://x-access-token:{os.environ.get('GITHUB_TOKEN', '')}@github.com/{DEPOT}.git"
 IMAGES_URL = os.environ.get('IMAGES_URL') or f'https://raw.githubusercontent.com/{DEPOT}/publication'
 VERSION = 'v26.0'
-JETON = os.environ.get('INSTAGRAM_TOKEN', '').strip()
+# COMPTE vide : le compte principal (Instagram + TikTok). « c2 », « c3 » : comptes TikTok en plus, avec leurs propres carrousels.
+COMPTE = os.environ.get('COMPTE', '').strip()
+SECRET_TK = tiktok.SECRETS[COMPTE or 'carrousels']
+DONNEES = f'donnees-{COMPTE}' if COMPTE else 'donnees'
+JETON = '' if COMPTE else os.environ.get('INSTAGRAM_TOKEN', '').strip()
 # Deux sortes de clés : « IG… » (Instagram login, 60 jours) et « EAA… » (Unified login, nouvelles apps Meta)
 ANCIENNE = JETON.startswith('IG')
 API = os.environ.get('INSTAGRAM_API') or ('https://graph.instagram.com' if ANCIENNE else 'https://graph.facebook.com')
@@ -48,8 +52,9 @@ def git(*args, dossier=RACINE, ok=False):
 
 def enregistrer(message):
     """Envoie donnees/ sur main. La page n'écrit jamais dans ce dossier, donc pas de conflit."""
-    ecrire('donnees/posts.json', posts); ecrire('donnees/etat.json', etat)
-    git('add', 'donnees')
+    Path(DONNEES).mkdir(exist_ok=True)
+    ecrire(f'{DONNEES}/posts.json', posts); ecrire(f'{DONNEES}/etat.json', etat)
+    git('add', DONNEES)
     if not git('diff', '--cached', '--quiet', ok=True).returncode: return
     git('commit', '-qm', message)
     for essai in range(5):
@@ -57,6 +62,10 @@ def enregistrer(message):
         if not git('push', '-q', 'origin', 'HEAD:main', ok=True).returncode: return
         time.sleep(2 + essai * 3)
     raise RuntimeError("Impossible d'enregistrer les données sur GitHub.")
+
+def a_moi(nom):
+    """Les comptes partagent la branche publication : chacun ne touche qu'à ses propres carrousels."""
+    return nom.startswith(COMPTE + '-') if COMPTE else bool(re.match(r'\d{6}-', nom))
 
 def recuperer_rendus():
     shutil.rmtree(RENDUS, ignore_errors=True); RENDUS.mkdir()
@@ -130,7 +139,7 @@ def moins_vus(liste, compte, n, hasard=random):
 
 def choisir(tigres, photos, phrases):
     compte = {}
-    for p in posts:
+    for p in posts + AUTRES:             # les autres comptes comptent aussi : chaque compte a ses propres carrousels
         if p['etat'] in ('attente', 'envoi', 'publie'):
             for x in [p['tigre'], p['phrase'], *p['photos']]: compte[x] = compte.get(x, 0) + 1
     tigre = moins_vus(tigres, compte, 1)[0]
@@ -147,7 +156,7 @@ def choisir(tigres, photos, phrases):
 def creer(jour, n, quand, tigres, photos, phrases):
     import rendu
     tigre, phrase, retenues, deja = choisir(tigres, photos, phrases)
-    ident = f"{jour:%y%m%d}-{n + 1:02d}-{random.randrange(16**4):04x}"
+    ident = f"{COMPTE + '-' if COMPTE else ''}{jour:%y%m%d}-{n + 1:02d}-{random.randrange(16**4):04x}"
     tmp = RACINE / 'rendus' / '_tmp'; tmp.mkdir(exist_ok=True)
     try:
         chemins = []
@@ -206,10 +215,10 @@ def preparer(t):
     # Ménage : on ne garde les images que tant qu'elles servent encore
     garder = {p['id'] for p in posts if p['etat'] in ('attente', 'envoi', 'erreur') or (p['etat'] == 'publie' and t - date(p['publie_le']) < timedelta(hours=24))}
     for d in RENDUS.iterdir():
-        if d.is_dir() and d.name != 'vignettes' and d.name not in garder: shutil.rmtree(d); change = True
+        if d.is_dir() and a_moi(d.name) and d.name not in garder: shutil.rmtree(d); change = True
     connus = {p['id'] for p in posts if p['etat'] not in ('annule', 'refuse', 'perime')}
     for v in (RENDUS / 'vignettes').glob('*.jpg') if (RENDUS / 'vignettes').exists() else []:
-        if v.stem not in connus: v.unlink(); change = True
+        if a_moi(v.stem) and v.stem not in connus: v.unlink(); change = True
     return change
 
 # ---------- Instagram ----------
@@ -353,22 +362,23 @@ def connecter_tiktok(t):
     if not tiktok.CLE_APP: etat.pop('tiktok', None); return False
     tk = etat.setdefault('tiktok', {})
     tk.update(cle_app=tiktok.CLE_APP, prefixe=IMAGES_URL + '/')
-    cles = tiktok.charger('TIKTOK')
+    cles = tiktok.charger(SECRET_TK)
     if not cles.get('renouv'):
-        tk.pop('nom', None); messages.append('TikTok n’est pas encore connecté : touche « Connecter TikTok » dans Réglages.'); return False
+        tk.pop('nom', None); messages.append('TikTok n’est pas encore connecté : touche le bouton Connecter dans Comptes.'); return False
     if not tiktok.SECRET_APP: messages.append('Il manque le secret TIKTOK_CLIENT_SECRET dans le dépôt.'); return False
     try:
         if cles.get('acces_fin', 0) < time.time() + 20 * 60:
             cles = tiktok.renouveler(cles)
             # L'ancienne clé de renouvellement ne marche plus : la nouvelle doit être rangée, sinon il faudra se reconnecter.
-            if not tiktok.ranger(cles, DEPOT, os.environ.get('JETON_GITHUB')):
+            if not tiktok.ranger(cles, DEPOT, os.environ.get('JETON_GITHUB'), SECRET_TK):
                 messages.append('La clé TikTok n’a pas pu être rangée : donne le droit Secrets (Read and write) à JETON_GITHUB, puis reconnecte TikTok.')
-        if cles.get('open_id') and cles['open_id'] == tiktok.compte_carrousels('TIKTOK_MEDITATION'):
-            raise tiktok.ErreurTikTok('c’est le compte des méditations, pas celui des carrousels')
+        autres = {r: tiktok.compte_carrousels(s) for r, s in tiktok.SECRETS.items() if s != SECRET_TK}
+        if cles.get('open_id') and cles['open_id'] == autres['meditation']: raise tiktok.ErreurTikTok('c’est le compte des méditations, pas celui des carrousels')
+        if cles.get('open_id') and cles['open_id'] in autres.values(): raise tiktok.ErreurTikTok('ce compte sert déjà à d’autres carrousels')
         tk['nom'], abonnes = tiktok.profil(cles['acces'], abonnes=True)
         if abonnes is not None: ABONNES_TIKTOK.append(abonnes)
     except tiktok.ErreurTikTok as e:
-        tk.pop('nom', None); messages.append(f'Connexion TikTok refusée : {e}. Reconnecte TikTok dans Réglages.'); return False
+        tk.pop('nom', None); messages.append(f'Connexion TikTok refusée : {e}. Reconnecte TikTok dans Comptes.'); return False
     CLES_TIKTOK.update(cles)
     reste = (cles.get('renouv_fin', 0) - time.time()) / 86400
     if reste < 15: messages.append(f'La connexion TikTok expire dans {max(0, int(reste))} jours : reconnecte TikTok dans Comptes.')
@@ -429,9 +439,13 @@ def relever_tiktok(t):
 t = maintenant()
 git('config', 'user.name', 'robot'); git('config', 'user.email', 'robot@users.noreply.github.com')
 messages, ignorees = [], set()
-posts, etat = lire('donnees/posts.json', []), lire('donnees/etat.json', {})
-try: reg = {**DEFAUT, **lire('reglages.json', {})}; decisions = lire('decisions.json', {})
+posts, etat = lire(f'{DONNEES}/posts.json', []), lire(f'{DONNEES}/etat.json', {})
+AUTRES = [p for f in Path().glob('donnees*/posts.json') if f.parent.name != DONNEES for p in lire(f, [])]
+# un compte en plus reprend les réglages du principal, sauf ce que son fichier change (le rythme, par exemple)
+try: reg = {**DEFAUT, **lire('reglages.json', {}), **(lire(f'reglages-{COMPTE}.json', {}) if COMPTE else {})}; decisions = lire('decisions.json', {})
 except ValueError as e: sys.exit(f'Réglages illisibles : {e}')
+
+if COMPTE and not tiktok.charger(SECRET_TK).get('renouv'): sys.exit(f'{COMPTE} : pas encore connecté, rien à faire.')
 
 def tour():
     tk = connecter_tiktok(t)

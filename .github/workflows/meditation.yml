@@ -61,6 +61,7 @@ jobs:
         env:
           VOIX_CLE: ${{ secrets.VOIX_CLE }}
           TIKTOK_MEDITATION: ${{ secrets.TIKTOK_MEDITATION }}
+          TIKTOK: ${{ secrets.TIKTOK }}
           TIKTOK_CLIENT_KEY: ${{ secrets.TIKTOK_CLIENT_KEY }}
           TIKTOK_CLIENT_SECRET: ${{ secrets.TIKTOK_CLIENT_SECRET }}
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}

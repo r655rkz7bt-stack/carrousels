@@ -97,6 +97,8 @@ def cles_tiktok():
         # l'ancienne clé de renouvellement ne marche plus : sans ce rangement, il faudrait se reconnecter
         if not tiktok.ranger(cles, os.environ['GITHUB_REPOSITORY'], os.environ.get('JETON_GITHUB'), 'TIKTOK_MEDITATION'):
             tiktok.prevenir(SUJET, 'Méditations : clé TikTok non rangée', 'Donne le droit Secrets (Read and write) à JETON_GITHUB, puis reconnecte le compte des méditations.')
+    if cles.get('open_id') and cles['open_id'] == tiktok.compte_carrousels():   # jamais de méditation sur le compte des carrousels
+        raise tiktok.ErreurTikTok('le compte des méditations connecté est celui des carrousels : reconnecte-le (Comptes)')
     return cles
 
 

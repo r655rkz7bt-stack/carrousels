@@ -63,6 +63,10 @@ def ranger(cles, depot, jeton_github, secret='TIKTOK'):
                        env={**os.environ, 'GH_TOKEN': jeton_github})
     return s.returncode == 0
 
+def compte_carrousels():
+    """open_id du compte TikTok des carrousels (secret TIKTOK) : pour ne jamais le prendre pour celui des méditations."""
+    return json.loads(os.environ.get('TIKTOK') or '{}').get('open_id')
+
 def profil(jeton, abonnes=False):
     """Nom du compte ; avec abonnes=True, renvoie (nom, nombre d'abonnés ou None)."""
     champs = 'open_id,display_name' + (',follower_count' if abonnes else '')

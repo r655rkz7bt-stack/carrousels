@@ -1,0 +1,30 @@
+name: Images en double
+on:
+  push:
+    branches: [main]
+    paths: ['images/**']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: doublons
+jobs:
+  nettoyer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: robot
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -q pillow==11.3.0 pillow-heif==1.1.0
+      - run: |
+          git config user.name robot; git config user.email robot@users.noreply.github.com
+          python robot/doublons.py
+          git diff --cached --quiet && exit 0
+          git commit -qm "Images en double supprimées"
+          for i in 1 2 3 4; do git pull -q --rebase origin main && git push -q origin HEAD:main && break; sleep 4; done
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}

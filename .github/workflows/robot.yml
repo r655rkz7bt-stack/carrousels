@@ -35,5 +35,6 @@ jobs:
           TIKTOK: ${{ secrets.TIKTOK }}
           TIKTOK_CLIENT_KEY: ${{ secrets.TIKTOK_CLIENT_KEY }}
           TIKTOK_CLIENT_SECRET: ${{ secrets.TIKTOK_CLIENT_SECRET }}
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
           JETON_GITHUB: ${{ secrets.JETON_GITHUB }}
           GITHUB_TOKEN: ${{ github.token }}

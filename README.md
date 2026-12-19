@@ -50,6 +50,10 @@ Le robot envoie chaque carrousel **en brouillon** dans ta boîte TikTok, à l'he
 5. Dans la page, onglet Réglages, partie TikTok : copie l'adresse des images. Chez TikTok : URL properties, Verify properties, **URL prefix**, colle l'adresse, Verify. Télécharge le fichier proposé, envoie-le avec « Envoyer le fichier de vérification », attends cinq minutes, puis Verify chez TikTok.
 6. Dans la page, « Connecter TikTok », accepte, puis « Terminer ».
 
+**Chiffres TikTok** : dans l'app TikTok, Scopes, ajoute `user.info.stats` et `video.list` (s'ils ne sont pas proposés, ajoute le produit Display API), puis « Reconnecter TikTok » dans la page. Le robot relève vues, likes, commentaires et partages à 24 h, 3 jours et 7 jours, une fois le post publié et validé par TikTok.
+
+**Notification sur le téléphone** : installe l'appli gratuite **ntfy**, abonne-toi à un nom de sujet long et impossible à deviner, puis range ce nom dans le secret `NTFY_TOPIC`. Tu reçois une notification à chaque carrousel prêt dans ta boîte TikTok.
+
 Le robot renouvelle seul la connexion (secret `TIKTOK`). Pour que TikTok publie sans passer par tes brouillons, il faudra plus tard faire valider l'app par TikTok (audit).
 
 ## À savoir

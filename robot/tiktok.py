@@ -63,9 +63,15 @@ def ranger(cles, depot, jeton_github):
                        env={**os.environ, 'GH_TOKEN': jeton_github})
     return s.returncode == 0
 
-def profil(jeton):
-    u = appel('/v2/user/info/?fields=open_id,display_name', jeton=jeton).get('data', {}).get('user', {})
-    return u.get('display_name') or u.get('open_id')
+def profil(jeton, abonnes=False):
+    """Nom du compte ; avec abonnes=True, renvoie (nom, nombre d'abonnés ou None)."""
+    champs = 'open_id,display_name' + (',follower_count' if abonnes else '')
+    try: u = appel('/v2/user/info/?fields=' + champs, jeton=jeton).get('data', {}).get('user', {})
+    except ErreurTikTok:
+        if not abonnes: raise
+        return profil(jeton), None          # clé faite sans le droit user.info.stats
+    nom = u.get('display_name') or u.get('open_id')
+    return (nom, u.get('follower_count')) if abonnes else nom
 
 def envoyer_brouillon(jeton, titre, description, images, couverture=0):
     """Envoie les images en brouillon : TikTok prévient dans la boîte de réception, on choisit le son et on publie."""
@@ -78,5 +84,22 @@ def envoyer_brouillon(jeton, titre, description, images, couverture=0):
     return pid
 
 def statut(jeton, publish_id):
+    """(statut, raison d'échec, numéros des posts publiés : connus seulement après la modération de TikTok)."""
     d = appel('/v2/post/publish/status/fetch/', jeton=jeton, corps={'publish_id': publish_id}).get('data', {})
-    return d.get('status'), d.get('fail_reason')
+    return d.get('status'), d.get('fail_reason'), [str(i) for i in d.get('publicaly_available_post_id') or []]
+
+def chiffres(jeton, ids):
+    """Vues, likes, commentaires et partages des posts donnés (droit video.list). {numéro: {...}}"""
+    sortie = {}
+    for i in range(0, len(ids), 20):            # 20 numéros au plus par demande
+        r = appel('/v2/video/query/?fields=id,view_count,like_count,comment_count,share_count', jeton=jeton, corps={'filters': {'video_ids': ids[i:i + 20]}})
+        for v in r.get('data', {}).get('videos', []):
+            sortie[str(v['id'])] = {'vues': v.get('view_count', 0), 'likes': v.get('like_count', 0), 'commentaires': v.get('comment_count', 0), 'partages': v.get('share_count', 0)}
+    return sortie
+
+def prevenir(sujet, titre, texte, lien=None):
+    """Notification sur le téléphone par ntfy.sh (appli gratuite, sans compte). Le sujet est secret : qui le connaît reçoit les messages."""
+    if not sujet: return
+    corps = {'topic': sujet, 'title': titre, 'message': texte, 'tags': ['tiger'], **({'click': lien} if lien else {})}
+    try: urllib.request.urlopen(urllib.request.Request(os.environ.get('NTFY', 'https://ntfy.sh'), data=json.dumps(corps).encode(), headers={'Content-Type': 'application/json'}), timeout=20)
+    except OSError: pass                        # une notification ratée ne doit pas bloquer le robot

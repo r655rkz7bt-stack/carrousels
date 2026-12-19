@@ -302,7 +302,7 @@ def surveiller():
     if len(v) < 28: etat['frein'] = False; return
     recent, avant = sum(v[-8:]) / 8, sum(v[-28:-8]) / 20
     etat['frein'] = recent < avant * (.6 if etat.get('frein') else .35)
-    if etat['frein']: messages.append('Les vues ont fortement baissé' + (' : rythme divisé par deux.' if reg['frein'] else '.') + ' Vérifie le statut du compte dans Instagram.')
+    if etat['frein']: messages.append('Les vues ont fortement baissé' + (' : rythme divisé par deux.' if reg['frein'] else '.') + ' Vérifie le statut du compte.')
 
 def connecter(t):
     if not JETON:
@@ -322,7 +322,9 @@ def connecter(t):
             if not comptes: messages.append('La clé marche, mais aucun compte Instagram n’y est associé. Refais la clé en cochant ton compte Instagram.'); return False
             if len(comptes) > 1: messages.append('La clé donne accès à plusieurs comptes (' + ', '.join('@' + c.get('username', c['id']) for c in comptes) + ') : écris le bon dans « compte », dans reglages.json. Rien n’est publié en attendant.'); return False
             m = {**comptes[0], **instagram('GET', f"{VERSION}/{comptes[0]['id']}", fields='username,followers_count')}
-    except ErreurInstagram as e: messages.append(f'Connexion Instagram refusée : {e}'); return False
+    except ErreurInstagram as e:
+        if not tiktok.CLE_APP: messages.append(f'Connexion Instagram refusée : {e}')   # avec TikTok, Instagram est en réserve : pas d'alerte
+        return False
     etat['compte'] = {'id': str(m.get('user_id') or m['id']), 'nom': m.get('username')}
     if 'followers_count' in m: etat.setdefault('abonnes', {})[f'{t:%F}'] = m['followers_count']
     if not ANCIENNE: return True            # pas de renouvellement pour ces clés
@@ -343,7 +345,8 @@ def renouveler(t):
 
 # ---------- TikTok ----------
 
-CLES_TIKTOK = {}
+CLES_TIKTOK, ABONNES_TIKTOK = {}, []
+SUJET = os.environ.get('NTFY_TOPIC', '').strip()
 
 def connecter_tiktok(t):
     """Vérifie la clé TikTok, la renouvelle si elle expire bientôt, et range la nouvelle. Renvoie vrai si on peut envoyer."""
@@ -361,7 +364,8 @@ def connecter_tiktok(t):
             # L'ancienne clé de renouvellement ne marche plus : la nouvelle doit être rangée, sinon il faudra se reconnecter.
             if not tiktok.ranger(cles, DEPOT, os.environ.get('JETON_GITHUB')):
                 messages.append('La clé TikTok n’a pas pu être rangée : donne le droit Secrets (Read and write) à JETON_GITHUB, puis reconnecte TikTok.')
-        if not tk.get('nom'): tk['nom'] = tiktok.profil(cles['acces'])
+        tk['nom'], abonnes = tiktok.profil(cles['acces'], abonnes=True)
+        if abonnes is not None: ABONNES_TIKTOK.append(abonnes)
     except tiktok.ErreurTikTok as e:
         tk.pop('nom', None); messages.append(f'Connexion TikTok refusée : {e}. Reconnecte TikTok dans Réglages.'); return False
     CLES_TIKTOK.update(cles)
@@ -385,12 +389,39 @@ def suivre_tiktok(t):
     noms = {'PROCESSING_DOWNLOAD': 'envoi', 'SEND_TO_USER_INBOX': 'brouillon', 'PUBLISH_COMPLETE': 'publie', 'FAILED': 'erreur'}
     for p in posts:
         tt = p.get('tiktok') or {}
-        if tt.get('statut') not in ('envoi', 'brouillon') or t - date(tt['le']) > timedelta(days=7): continue
-        try: s, raison = tiktok.statut(CLES_TIKTOK['acces'], tt['id'])
+        attente = tt.get('statut') in ('envoi', 'brouillon') or tt.get('statut') == 'publie' and not tt.get('posts')
+        if not attente or t - date(tt['le']) > timedelta(days=7): continue
+        try: s, raison, ids = tiktok.statut(CLES_TIKTOK['acces'], tt['id'])
         except tiktok.ErreurTikTok as e: messages.append(f'Suivi TikTok impossible : {e}'); return
-        tt['statut'] = noms.get(s, tt['statut'])
+        avant, tt['statut'] = tt['statut'], noms.get(s, tt['statut'])
+        if ids: tt['posts'] = ids
+        if tt['statut'] == 'publie' and avant != 'publie': tt['publie_le'] = t.isoformat()
+        if tt['statut'] == 'brouillon' and avant == 'envoi':
+            tiktok.prevenir(SUJET, 'Carrousel prêt sur TikTok', f"« {p['phrase']} » t’attend dans ta boîte TikTok : choisis un son et publie.", 'https://www.tiktok.com/')
         if s == 'FAILED':
             tt['erreur'] = raison or 'raison inconnue'; messages.append(f"TikTok n’a pas pu prendre « {p['phrase']} » : {tt['erreur']}")
+
+def relever_tiktok(t):
+    """Chiffres TikTok à 24 h, 3 jours et 7 jours, comme pour Instagram, une fois le post publié et passé la modération."""
+    dus = {}
+    for p in posts:
+        tt = p.get('tiktok') or {}
+        if not tt.get('posts') or p.get('instagram'): continue      # shortcut: Instagram et TikTok branchés ensemble partageraient p['stats'] ; Instagram passe d'abord
+        p.setdefault('stats', {})
+        age = (t - date(tt.get('publie_le') or p['publie_le'])).total_seconds() / 3600
+        du = [str(j) for j in JALONS if age >= j and str(j) not in p['stats'] and age < j + 48]
+        vieux = t - date(p['stats']['maj']) > timedelta(hours=6) if p['stats'].get('maj') else age >= 1
+        if du or (age < 180 and vieux): dus[p['id']] = (p, du)
+    if not dus: return
+    try: v = tiktok.chiffres(CLES_TIKTOK['acces'], [i for p, _ in dus.values() for i in p['tiktok']['posts']])
+    except tiktok.ErreurTikTok as e:
+        messages.append('Chiffres TikTok indisponibles' + (' : reconnecte TikTok dans Réglages pour donner ce droit.' if 'scope' in str(e) else f' : {e}')); return
+    for p, du in dus.values():
+        trouves = [v[i] for i in p['tiktok']['posts'] if i in v]
+        if not trouves: continue
+        valeurs = {k: sum(x[k] for x in trouves) for k in trouves[0]}       # un brouillon peut donner plusieurs posts
+        for j in du: p['stats'][j] = valeurs
+        p['stats']['dernier'] = valeurs; p['stats']['maj'] = t.isoformat()
 
 # ---------- Tour complet ----------
 
@@ -412,7 +443,9 @@ def tour():
     enregistrer('Carrousels préparés')
     if ig or tk: publier(t, ig, tk)
     if ig: relever(t)
-    if tk: suivre_tiktok(t)
+    if tk:
+        suivre_tiktok(t); relever_tiktok(t)
+        if not ig and ABONNES_TIKTOK: etat.setdefault('abonnes', {})[f'{t:%F}'] = ABONNES_TIKTOK[0]
 
 code = 0
 try: tour()

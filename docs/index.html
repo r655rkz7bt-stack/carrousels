@@ -247,7 +247,7 @@ function vueTikTok() {
   return [h('h2', {}, 'TikTok'),
     h('p', {}, tk.nom ? `Connecté : ${tk.nom}. Chaque carrousel arrive en brouillon dans ta boîte TikTok : choisis un son et publie.` : 'Pas encore connecté.'),
     h('p', {}, h('button', { class: tk.nom ? 'alt' : '', onclick: () => { const st = 'tiktok-' + crypto.randomUUID(); mem.set('etat-tiktok', st);
-      location.href = 'https://www.tiktok.com/v2/auth/authorize/?' + new URLSearchParams({ client_key: tk.cle_app, response_type: 'code', scope: 'user.info.basic,video.upload', redirect_uri: RETOUR, state: st }); } }, tk.nom ? 'Reconnecter TikTok' : 'Connecter TikTok')),
+      location.href = 'https://www.tiktok.com/v2/auth/authorize/?' + new URLSearchParams({ client_key: tk.cle_app, response_type: 'code', scope: 'user.info.basic,user.info.stats,video.upload,video.list', redirect_uri: RETOUR, state: st }); } }, tk.nom ? 'Reconnecter TikTok' : 'Connecter TikTok')),
     h('p', { class: 'soft', style: 'margin-top:16px' }, 'Adresse de retour à donner à TikTok, dans Login Kit, « Redirect URI » :'), h('input', { id: 'retour-tk', readOnly: true, value: RETOUR, onclick: e => e.target.select() }),
     h('p', { style: 'margin-top:8px' }, h('button', { class: 'alt', onclick: () => copier(RETOUR, 'retour-tk') }, 'Copier l’adresse de retour')),
     h('p', { class: 'soft', style: 'margin-top:16px' }, 'Adresse des images à vérifier chez TikTok, dans « URL properties », type « URL prefix » :'), h('input', { id: 'prefixe-tk', readOnly: true, value: tk.prefixe, onclick: e => e.target.select() }),

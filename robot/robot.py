@@ -120,7 +120,7 @@ def creneaux(jour):
         h, m = map(int, hm.split(':')); return jour.replace(hour=h, minute=m, second=0, microsecond=0)
     if reg['heures'] and not (etat.get('frein') and reg['frein']): return sorted(a(h) for h in reg['heures'])
     n, debut, fin = min(20, rythme()), a(reg['debut']), a(reg['fin'])
-    if fin <= debut: fin = debut + timedelta(hours=1)
+    if fin <= debut: fin += timedelta(days=1)          # « 00:00 » veut dire minuit le soir même, pas avant le début
     pas = (fin - debut) / max(1, n); hasard = random.Random(jour.strftime('%F'))
     return [(debut + pas * (i + .5 + hasard.uniform(-.25, .25))).replace(second=0, microsecond=0) for i in range(n)]
 

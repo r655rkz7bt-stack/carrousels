@@ -14,7 +14,7 @@ concurrency:
 jobs:
   tourner:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 355
     steps:
       # Les images ne sont pas toutes téléchargées : le robot va chercher seulement celles qu'il utilise.
       - uses: actions/checkout@v4
@@ -29,7 +29,16 @@ jobs:
           cache: pip
           cache-dependency-path: robot/requirements.txt
       - run: pip install -q -r robot/requirements.txt
-      - run: python robot/robot.py
+      # Les horaires de GitHub (cron) arrivent souvent en retard ou pas du tout : le robot reste donc en marche
+      # près de 6 h et regarde toutes les 2 min s'il y a quelque chose à faire. Le cron ne sert qu'à le relancer.
+      - run: |
+          fin=$((SECONDS + 340 * 60)); avant=
+          while [ $SECONDS -lt $fin ]; do
+            git pull -q --rebase origin main || true
+            change=$([ -n "$avant" ] && git diff --name-only "$avant" HEAD -- reglages.json phrases.txt decisions.json relance.json images tiktok | head -1)
+            if [ -z "$avant" ] || [ -n "$change" ] || python robot/a_faire.py; then python robot/robot.py || true; fi
+            avant=$(git rev-parse HEAD); sleep 120
+          done
         env:
           INSTAGRAM_TOKEN: ${{ secrets.INSTAGRAM_TOKEN }}
           TIKTOK: ${{ secrets.TIKTOK }}

@@ -11,56 +11,59 @@ concurrency:
 jobs:
   tourner:
     runs-on: ubuntu-latest
-    timeout-minutes: 75
+    timeout-minutes: 355
     steps:
       - uses: actions/checkout@v4
         with:
           sparse-checkout: |
             robot
             meditations
-      - id: v
-        run: python3 robot/meditation.py --verifier
-      # le reste ne tourne que si un créneau est à faire (l'installation prend plusieurs minutes)
-      - if: steps.v.outputs.faire == 'oui'
-        uses: actions/checkout@v4
+      # Les horaires de GitHub (cron) arrivent souvent en retard : on installe une fois, puis on reste en marche
+      # près de 6 h en regardant toutes les 2 min si une méditation est à faire. Le cron ne sert qu'à relancer.
+      - uses: actions/checkout@v4
         with:
           repository: r655rkz7bt-stack/studio-micro
           path: studio
-      - if: steps.v.outputs.faire == 'oui'
-        uses: actions/setup-python@v5
+      - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - if: steps.v.outputs.faire == 'oui'
-        uses: actions/cache@v4
+      - uses: actions/cache@v4
         with:
           path: |
             ~/.cache/pip
             ~/.cache/huggingface
             ~/.cache/ms-playwright
           key: meditation-qwen3-0.6b-v1
-      - if: steps.v.outputs.faire == 'oui'
-        run: |
+      - run: |
           pip install -q --index-url https://download.pytorch.org/whl/cpu torch torchaudio
           pip install -q qwen-tts playwright
           python -m playwright install --with-deps chromium
           sudo apt-get install -y -qq ffmpeg sox > /dev/null
-      # l'extrait de la voix est chiffré dans le dépôt public ; la clé est le secret VOIX_CLE
-      - if: steps.v.outputs.faire == 'oui'
-        run: openssl enc -d -aes-256-cbc -pbkdf2 -in meditations/voix.enc -out /tmp/voix.wav -pass env:VOIX_CLE
+      - run: |
+          git config user.name robot; git config user.email robot@users.noreply.github.com
+          fin=$((SECONDS + 330 * 60))
+          while [ $SECONDS -lt $fin ]; do
+            git pull -q --rebase origin main || true
+            (cd studio && git pull -q || true)   # les musiques ajoutées entre-temps
+            if python robot/meditation.py --verifier; then
+              # l'extrait de la voix est chiffré dans le dépôt public ; la clé est le secret VOIX_CLE
+              openssl enc -d -aes-256-cbc -pbkdf2 -in meditations/voix.enc -out /tmp/voix.wav -pass env:VOIX_CLE \
+                && python robot/meditation.py || true
+              rm -f /tmp/voix.wav
+              git add meditations/etat.json
+              if ! git diff --cached --quiet; then
+                git commit -qm "Méditations : état"
+                for i in 1 2 3 4; do git pull -q --rebase origin main && git push -q origin HEAD:main && break; sleep 4; done
+              fi
+            fi
+            sleep 120
+          done
         env:
           VOIX_CLE: ${{ secrets.VOIX_CLE }}
-      - if: steps.v.outputs.faire == 'oui'
-        run: python robot/meditation.py
-        env:
           TIKTOK_MEDITATION: ${{ secrets.TIKTOK_MEDITATION }}
           TIKTOK_CLIENT_KEY: ${{ secrets.TIKTOK_CLIENT_KEY }}
           TIKTOK_CLIENT_SECRET: ${{ secrets.TIKTOK_CLIENT_SECRET }}
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
           JETON_GITHUB: ${{ secrets.JETON_GITHUB }}
-      - if: always() && steps.v.outputs.faire == 'oui'
-        run: |
-          rm -f /tmp/voix.wav
-          git config user.name robot; git config user.email robot@users.noreply.github.com
-          git add meditations/etat.json; git diff --cached --quiet && exit 0
-          git commit -qm "Méditations : état"
-          for i in 1 2 3 4; do git pull -q --rebase origin main && git push -q origin HEAD:main && break; sleep 4; done
+      - if: always()
+        run: rm -f /tmp/voix.wav

@@ -37,7 +37,8 @@ def creneau(maintenant):
     for hm in sorted(reg.get('heures', [])):
         h, m = map(int, hm.split(':'))
         t = maintenant.replace(hour=h, minute=m, second=0, microsecond=0)
-        if t <= maintenant < t + FENETRE and t.isoformat() not in faits: return t
+        # commencée 15 min avant l'heure : la vidéo met une dizaine de minutes à se faire
+        if t - timedelta(minutes=15) <= maintenant < t + FENETRE and t.isoformat() not in faits: return t
     return None
 
 
@@ -138,5 +139,5 @@ if __name__ == '__main__':
     if '--verifier' in sys.argv:
         a_faire = bool(creneau(datetime.now(PARIS)))
         print('À faire.' if a_faire else 'Rien à faire.')
-        if os.environ.get('GITHUB_OUTPUT'): open(os.environ['GITHUB_OUTPUT'], 'a').write(f'faire={"oui" if a_faire else "non"}\n')
+        sys.exit(0 if a_faire else 1)
     else: tour()

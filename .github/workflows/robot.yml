@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['reglages.json', 'phrases.txt', 'decisions.json', 'relance.json', 'images/**', 'tiktok/**']
+    paths: ['reglages.json', 'reglages-c2.json', 'reglages-c3.json', 'phrases.txt', 'decisions.json', 'relance.json', 'images/**', 'tiktok/**']
 permissions:
   contents: write
 concurrency:
@@ -22,6 +22,8 @@ jobs:
           sparse-checkout: |
             robot
             donnees
+            donnees-c2
+            donnees-c3
             tiktok
       - uses: actions/setup-python@v5
         with:
@@ -35,16 +37,21 @@ jobs:
           fin=$((SECONDS + 340 * 60)); avant=
           while [ $SECONDS -lt $fin ]; do
             git pull -q --rebase origin main || true
-            change=; [ -n "$avant" ] && change=$(git diff --name-only "$avant" HEAD -- reglages.json phrases.txt decisions.json relance.json images tiktok)
+            change=; [ -n "$avant" ] && change=$(git diff --name-only "$avant" HEAD -- reglages.json reglages-c2.json reglages-c3.json phrases.txt decisions.json relance.json images tiktok)
             # une reconnexion change les secrets : on s'arrête pour que le passage suivant (déjà demandé) les lise
             [ -n "$avant" ] && [ -n "$(git diff --name-only "$avant" HEAD -- connexion.json)" ] && break
-            if [ -z "$avant" ] || [ -n "$change" ] || python robot/a_faire.py; then python robot/robot.py || true; fi
+            # le compte principal, puis les comptes TikTok en plus (c2, c3), l'un après l'autre : jamais deux envois en même temps
+            for c in "" c2 c3; do
+              if [ -z "$avant" ] || [ -n "$change" ] || COMPTE=$c python robot/a_faire.py; then COMPTE=$c python robot/robot.py || true; fi
+            done
             avant=$(git rev-parse HEAD); sleep 120
           done
         env:
           INSTAGRAM_TOKEN: ${{ secrets.INSTAGRAM_TOKEN }}
           TIKTOK: ${{ secrets.TIKTOK }}
           TIKTOK_MEDITATION: ${{ secrets.TIKTOK_MEDITATION }}
+          TIKTOK_C2: ${{ secrets.TIKTOK_C2 }}
+          TIKTOK_C3: ${{ secrets.TIKTOK_C3 }}
           TIKTOK_CLIENT_KEY: ${{ secrets.TIKTOK_CLIENT_KEY }}
           TIKTOK_CLIENT_SECRET: ${{ secrets.TIKTOK_CLIENT_SECRET }}
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}

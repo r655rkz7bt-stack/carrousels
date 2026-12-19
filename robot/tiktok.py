@@ -10,6 +10,9 @@ CLE_APP = os.environ.get('TIKTOK_CLIENT_KEY', '').strip()
 SECRET_APP = os.environ.get('TIKTOK_CLIENT_SECRET', '').strip()
 GH = os.environ.get('GH_BIN', 'gh')
 
+# Un secret par compte TikTok. c2 et c3 : comptes de carrousels en plus (TikTok seul). Un compte ne sert jamais à deux rôles.
+SECRETS = {'carrousels': 'TIKTOK', 'meditation': 'TIKTOK_MEDITATION', 'c2': 'TIKTOK_C2', 'c3': 'TIKTOK_C3'}
+
 class ErreurTikTok(RuntimeError): pass
 
 def _cacher(texte, *valeurs):

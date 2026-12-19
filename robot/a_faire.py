@@ -1,5 +1,5 @@
 """Code 0 s'il faut un tour du robot des carrousels maintenant : un carrousel à l'heure, « Poster maintenant », ou 30 min sans tour."""
-import json, sys
+import json, os, sys
 from datetime import datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -17,5 +17,6 @@ def a_faire(t, posts, decisions, reg, etat):
     return du or not etat.get('tour') or t - datetime.fromisoformat(etat['tour']) > timedelta(minutes=30)
 
 if __name__ == '__main__':
-    t = datetime.now(ZoneInfo('Europe/Paris'))
-    sys.exit(0 if a_faire(t, lire('donnees/posts.json', []), lire('decisions.json', {}), lire('reglages.json', {}), lire('donnees/etat.json', {})) else 1)
+    t, c = datetime.now(ZoneInfo('Europe/Paris')), os.environ.get('COMPTE', '')   # c2, c3 : comptes TikTok en plus
+    d, reg = f'donnees-{c}' if c else 'donnees', {**lire('reglages.json', {}), **(lire(f'reglages-{c}.json', {}) if c else {})}
+    sys.exit(0 if a_faire(t, lire(f'{d}/posts.json', []), lire('decisions.json', {}), reg, lire(f'{d}/etat.json', {})) else 1)

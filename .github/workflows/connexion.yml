@@ -22,6 +22,8 @@ jobs:
           META_APP_SECRET: ${{ secrets.META_APP_SECRET }}
           TIKTOK: ${{ secrets.TIKTOK }}
           TIKTOK_MEDITATION: ${{ secrets.TIKTOK_MEDITATION }}
+          TIKTOK_C2: ${{ secrets.TIKTOK_C2 }}
+          TIKTOK_C3: ${{ secrets.TIKTOK_C3 }}
           TIKTOK_CLIENT_KEY: ${{ secrets.TIKTOK_CLIENT_KEY }}
           TIKTOK_CLIENT_SECRET: ${{ secrets.TIKTOK_CLIENT_SECRET }}
           JETON_GITHUB: ${{ secrets.JETON_GITHUB }}

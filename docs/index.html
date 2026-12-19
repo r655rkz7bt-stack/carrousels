@@ -43,7 +43,7 @@ const local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 const owner = local ? 'local' : location.hostname.split('.')[0], repo = local ? 'local' : location.pathname.split('/')[1] || location.hostname;
 const API = local && test || 'https://api.github.com', CLE = 'jeton-' + repo;
 const RAW = local && test ? test + '/raw' : `https://raw.githubusercontent.com/${owner}/${repo}`;
-let jeton = mem.get(CLE), tab = 'file', reg, decisions = {}, posts = [], etat = {}, phrases = '', connexionIG = {}, comptes = {}, images = [], occupe = false, sel = new Set(), metrique = 'vues', jalon = '72', med = { reg: { heures: [] }, etat: {}, reserve: [] };
+let jeton = mem.get(CLE), tab = 'file', reg, decisions = {}, posts = [], etat = {}, phrases = '', connexionIG = {}, comptes = {}, images = [], occupe = false, sel = new Set(), metrique = 'vues', jalon = '72', med = { reg: { heures: [] }, etat: {}, reserve: [] }, extra = {};
 const enc = p => p.split('/').map(encodeURIComponent).join('/');
 const say = (s, ms = 3500) => { $('say').textContent = s; $('say').hidden = false; clearTimeout(say.t); if (ms) say.t = setTimeout(() => $('say').hidden = true, ms); };
 const fmt = n => n == null ? '–' : Math.round(n).toLocaleString('fr-FR');
@@ -85,6 +85,11 @@ async function charger() {
     const a = await (await gh(`/repos/${owner}/${repo}/git/trees/main?recursive=1`)).json();
     // les méditations : leur propre robot (meditation.yml) et leur propre compte TikTok, jamais mêlés aux carrousels
     comptes = await lire('comptes.json').catch(() => ({}));
+    // comptes TikTok en plus : leurs propres carrousels, montrés dans la même file
+    for (const c of EN_PLUS) {
+      const [p, e] = await Promise.all([lire(`donnees-${c}/posts.json`).catch(() => []), lire(`donnees-${c}/etat.json`).catch(() => ({}))]);
+      extra[c] = { etat: e }; posts.push(...p.map(x => ({ ...x, compte: c })));
+    }
     const [mr, me, mv] = await Promise.all(['reglages', 'etat', 'reserve'].map(f => lire(`meditations/${f}.json`).catch(() => null)));
     med = { reg: mr || { heures: [] }, etat: me || {}, reserve: mv?.videos || [] };
     images = a.tree.filter(x => x.type === 'blob' && /^images\/(tigres|photos)\/.+\.(jpe?g|png|webp|heic|heif)$/i.test(x.path)).map(x => x.path);
@@ -145,6 +150,7 @@ function carte(p) {
   const s = p.stats?.dernier;
   return h('article', { class: 'post' }, h('header', {}, h('h3', {}, p.phrase), h('span', { class: 'tag' + (mot === 'À valider' || p.etat === 'erreur' ? ' hot' : '') }, `${heure(p.publie_le || p.creneau)}, ${mot.toLowerCase()}`)),
     enLigne ? h('div', { class: 'band' }, h('img', { src: url(p, 'bande'), loading: 'lazy', alt: 'Aperçu des images du carrousel', onclick: () => ouvrir(p) })) : h('div', { class: 'band' }, h('img', { src: `${RAW}/publication/vignettes/${p.id}.jpg`, loading: 'lazy', style: 'height:110px', alt: 'Première image' })),
+    p.compte ? h('p', { class: 'soft', style: 'margin-top:10px' }, 'Compte TikTok : ' + nomCompte(p.compte)) : '',
     p.erreur ? h('p', { class: 'soft', style: 'margin-top:10px' }, p.erreur) : '', s ? h('p', { class: 'soft', style: 'margin:10px 0 0' }, `${fmt(s.vues)} vues, ${fmt(s.likes)} likes, ${fmt(s.partages)} partages, ${fmt(s.enregistrements)} enregistrements`) : '',
     p.lien ? h('p', { style: 'margin:8px 0 0' }, h('a', { href: p.lien, target: '_blank', rel: 'noopener' }, 'Voir sur Instagram')) : '',
     p.tiktok ? h('p', { class: 'soft', style: 'margin:8px 0 0' }, 'TikTok : ' + (TIKTOK[p.tiktok.statut] || p.tiktok.statut) + (p.tiktok.erreur ? ` (${p.tiktok.erreur})` : '')) : '',
@@ -266,34 +272,39 @@ function vueReglages() {
 }
 
 // ---------- Comptes : une fenêtre par compte, jamais mélangés ----------
-const COMPTES = { carrousels: 'noirjais', meditations: 'manifestyourjais' };   // noms TikTok donnés par Etienne (les deux s'affichent « Jais »)
+// noms TikTok donnés par Etienne (tous s'affichent « Jais ») ; c2 et c3 : comptes de carrousels en plus, TikTok seul
+const COMPTES = { carrousels: 'noirjais', meditations: 'manifestyourjais', c2: '', c3: '' }, EN_PLUS = ['c2', 'c3'];
+const TITRES = { carrousels: 'Carrousels', meditations: 'Méditations', c2: 'Carrousels 2', c3: 'Carrousels 3' };
+const nomCompte = f => COMPTES[f] ? '@' + COMPTES[f] : 'le compte « ' + TITRES[f] + ' »';
 let fenetre = 'carrousels';
-const autoriser = (med, scope) => { const st = (med ? 'tiktok-med-' : 'tiktok-') + crypto.randomUUID(); mem.set('etat-tiktok', st);
-  location.href = 'https://www.tiktok.com/v2/auth/authorize/?' + new URLSearchParams({ client_key: etat.tiktok.cle_app, response_type: 'code', scope, redirect_uri: RETOUR, state: st }); };
-function etapes(med) {
-  const nom = '@' + COMPTES[med ? 'meditations' : 'carrousels'], autre = '@' + COMPTES[med ? 'carrousels' : 'meditations'];
-  return h('ol', { class: 'soft' }, h('li', {}, 'Sur tiktok.com, dans ce navigateur, vérifie que tu es connecté à ', h('b', {}, nom), ` (et pas à ${autre}). Sinon : ta photo > Se déconnecter, puis connecte-toi à ${nom}.`),
+const autoriser = (f, scope) => { const st = { carrousels: 'tiktok-', meditations: 'tiktok-med-' }[f] || `tiktok-${f}-`; mem.set('etat-tiktok', st + crypto.randomUUID());
+  location.href = 'https://www.tiktok.com/v2/auth/authorize/?' + new URLSearchParams({ client_key: etat.tiktok.cle_app, response_type: 'code', scope, redirect_uri: RETOUR, state: mem.get('etat-tiktok') }); };
+function etapes(f) {
+  const autres = Object.keys(COMPTES).filter(x => x !== f).map(nomCompte).join(', ');
+  return h('ol', { class: 'soft' }, h('li', {}, 'Sur tiktok.com, dans ce navigateur, vérifie que tu es connecté à ', h('b', {}, nomCompte(f)), ` (et pas à ${autres}). Sinon : ta photo > Se déconnecter, puis connecte-toi au bon compte.`),
     h('li', {}, 'Reviens ici et touche le bouton ci-dessous, puis accepte chez TikTok.'), h('li', {}, 'De retour ici, touche « Terminer » et attends deux minutes.'));
 }
 function vueComptes() {
-  const m = fenetre === 'meditations', tk = etat.tiktok || {}, cx = connexionIG.compte && (connexionIG.compte === 'meditation') === m ? connexionIG : null;
-  const onglet = (f, titre) => h('button', { class: fenetre === f ? '' : 'alt', style: 'flex:1', onclick: () => { fenetre = f; dessiner(); } }, titre);
-  const out = [h('div', { class: 'row', style: 'margin-top:20px' }, onglet('carrousels', 'Carrousels'), onglet('meditations', 'Méditations')),
-    h('h2', {}, m ? 'Compte des méditations' : 'Compte des carrousels'),
-    h('p', {}, 'TikTok : ', h('b', {}, '@' + COMPTES[fenetre]), m ? ' reçoit une méditation en brouillon à chaque heure choisie.' : ' reçoit chaque carrousel en brouillon : choisis un son et publie.')];
-  if (!tk.cle_app) return [...out, h('p', { class: 'soft' }, 'Pas encore prêt : ajoute les secrets TIKTOK_CLIENT_KEY et TIKTOK_CLIENT_SECRET dans le dépôt.')];
+  const m = fenetre === 'meditations', role = m ? 'meditation' : fenetre, plus = EN_PLUS.includes(fenetre);
+  const e = plus ? extra[fenetre]?.etat || {} : etat, tk = e.tiktok || {}, cx = connexionIG.compte === role ? connexionIG : null;
+  const onglet = f => h('button', { class: fenetre === f ? '' : 'alt', style: 'flex:1 1 40%', onclick: () => { fenetre = f; dessiner(); } }, TITRES[f]);
+  const out = [h('div', { class: 'row', style: 'margin-top:20px;flex-wrap:wrap' }, ...Object.keys(TITRES).map(onglet)),
+    h('h2', {}, m ? 'Compte des méditations' : 'Compte des carrousels' + (plus ? ' ' + fenetre.slice(1) : '')),
+    h('p', {}, 'TikTok : ', h('b', {}, nomCompte(fenetre)), m ? ' reçoit une méditation en brouillon à chaque heure choisie.' : plus ? ' reçoit ses propres carrousels en brouillon, dans le même style, 2 par jour au départ.' : ' reçoit chaque carrousel en brouillon : choisis un son et publie.')];
+  if (!etat.tiktok?.cle_app) return [...out, h('p', { class: 'soft' }, 'Pas encore prêt : ajoute les secrets TIKTOK_CLIENT_KEY et TIKTOK_CLIENT_SECRET dans le dépôt.')];
   if (cx) out.push(h('p', { class: 'soft' }, 'Dernière connexion : ' + cx.message));
   if (m) { const f = (med.etat.faites || []).slice(-1)[0]; if (f) out.push(h('p', { class: 'soft' }, `Dernière méditation : « ${f.titre || ''} », ${MED[f.statut] || f.statut}.`)); }
-  else if (!tk.nom) out.push(h('p', { class: 'soft' }, 'Pas connecté pour l’instant.'));
+  else if (!tk.nom) out.push(h('p', { class: 'soft' }, plus && comptes[role]?.ok ? 'Connecté. Le robot le prend en charge à son prochain passage.' : 'Pas connecté pour l’instant.'));
+  if (plus) (e.messages || []).forEach(x => out.push(h('div', { class: 'note' }, x)));
   // vert quand le compte marche : carrousels d'après le dernier passage du robot, méditations d'après la connexion et la dernière méditation
   const derniere = (med.etat.faites || []).slice(-1)[0];
-  const bon = m ? comptes.meditation?.ok && derniere?.statut !== 'erreur' : !!tk.nom && !(etat.messages || []).some(x => /TikTok (refusée|n’est pas)|compte des méditations/.test(x));
-  if (bon) out.push(h('p', {}, h('button', { class: 'vert', style: 'width:100%', onclick: () => say('Pour changer de compte, ouvre les étapes ci-dessous.', 5000) }, '✓ Connecté @' + COMPTES[fenetre])),
-    h('details', {}, h('summary', { class: 'soft' }, 'Reconnecter ou changer de compte'), etapes(m), h('p', {}, h('button', { class: 'alt', style: 'width:100%', onclick: () => autoriser(m, m ? 'user.info.basic,video.upload' : 'user.info.basic,user.info.stats,video.upload,video.list') }, 'Reconnecter @' + COMPTES[fenetre]))));
-  else out.push(etapes(m), h('p', {}, h('button', { style: 'width:100%', onclick: () => autoriser(m, m ? 'user.info.basic,video.upload' : 'user.info.basic,user.info.stats,video.upload,video.list') },
-    m ? 'Connecter @' + COMPTES.meditations : 'Connecter @' + COMPTES.carrousels)));
+  const bon = m ? comptes.meditation?.ok && derniere?.statut !== 'erreur' : !!tk.nom && !(e.messages || []).some(x => /TikTok (refusée|n’est pas)|compte des méditations/.test(x));
+  const droits = m ? 'user.info.basic,video.upload' : 'user.info.basic,user.info.stats,video.upload,video.list', nom = COMPTES[fenetre] ? nomCompte(fenetre) : TITRES[fenetre];
+  if (bon) out.push(h('p', {}, h('button', { class: 'vert', style: 'width:100%', onclick: () => say('Pour changer de compte, ouvre les étapes ci-dessous.', 5000) }, '✓ Connecté ' + (COMPTES[fenetre] ? nomCompte(fenetre) : tk.nom))),
+    h('details', {}, h('summary', { class: 'soft' }, 'Reconnecter ou changer de compte'), etapes(fenetre), h('p', {}, h('button', { class: 'alt', style: 'width:100%', onclick: () => autoriser(fenetre, droits) }, 'Reconnecter ' + nom))));
+  else out.push(etapes(fenetre), h('p', {}, h('button', { style: 'width:100%', onclick: () => autoriser(fenetre, droits) }, 'Connecter ' + nom)));
   out.push(h('h2', {}, 'Instagram'), m ? h('p', { class: 'soft' }, 'Pas encore : un compte Instagram à part pour les méditations viendra plus tard.')
-    : etat.compte?.nom ? h('p', {}, `Connecté : @${etat.compte.nom}.`) : h('p', { class: 'soft' }, 'Pas connecté.'));
+    : plus ? h('p', { class: 'soft' }, 'Pas pour ce compte : TikTok seulement.') : etat.compte?.nom ? h('p', {}, `Connecté : @${etat.compte.nom}.`) : h('p', { class: 'soft' }, 'Pas connecté.'));
   out.push(h('details', { style: 'margin-top:26px' }, h('summary', {}, 'Réglages techniques'), ...vueTechnique()));
   return out;
 }
@@ -392,7 +403,7 @@ async function finirInstagram() {
 async function finirTikTok() {
   if (retour.get('state') !== mem.get('etat-tiktok')) { say('Cette réponse de TikTok ne vient pas de cette page. Recommence depuis Comptes.', 9000); return; }
   mem.set('etat-tiktok', null);
-  const compte = retour.get('state').startsWith('tiktok-med-') ? 'meditation' : 'carrousels';
+  const compte = { med: 'meditation', c2: 'c2', c3: 'c3' }[retour.get('state').split('-')[1]] || 'carrousels';
   const envoyer = async () => { await ecrire('Connexion TikTok', [fichier('connexion.json', { code, retour: RETOUR, plateforme: 'tiktok', compte })]); say('Connexion en cours. Résultat ici dans deux minutes.', 0); setTimeout(() => { $('say').hidden = true; charger(); }, 100000); };
   const d = $('dlg'); d.replaceChildren(h('h2', {}, 'Terminer la connexion TikTok'), h('p', {}, 'TikTok a donné son accord. Il reste à envoyer cette réponse au robot, qui range la clé tout seul. Fais-le maintenant : elle expire vite.'), jeton ? '' : h('input', { type: 'password', id: 'cle2', placeholder: 'Ta clé GitHub (github_pat_…)', autocomplete: 'off', style: 'margin-bottom:12px' }),
     h('button', { style: 'width:100%', onclick: e => agir(e.currentTarget, async () => { if (!jeton) { jeton = $('cle2').value.trim(); try { await gh(`/repos/${owner}/${repo}`); } catch (x) { jeton = null; throw x; } mem.set(CLE, jeton); } await envoyer(); d.close(); }) }, 'Terminer'));

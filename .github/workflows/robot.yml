@@ -35,7 +35,7 @@ jobs:
           fin=$((SECONDS + 340 * 60)); avant=
           while [ $SECONDS -lt $fin ]; do
             git pull -q --rebase origin main || true
-            change=$([ -n "$avant" ] && git diff --name-only "$avant" HEAD -- reglages.json phrases.txt decisions.json relance.json images tiktok | head -1)
+            change=; [ -n "$avant" ] && change=$(git diff --name-only "$avant" HEAD -- reglages.json phrases.txt decisions.json relance.json images tiktok)
             if [ -z "$avant" ] || [ -n "$change" ] || python robot/a_faire.py; then python robot/robot.py || true; fi
             avant=$(git rev-parse HEAD); sleep 120
           done

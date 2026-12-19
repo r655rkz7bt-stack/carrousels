@@ -1,9 +1,9 @@
 {
   "pause": false,
   "validation": false,
-  "par_jour": 3,
+  "par_jour": 10,
   "debut": "09:00",
-  "fin": "22:00",
+  "fin": "00:00",
   "heures": [],
   "photos_par_carrousel": 5,
   "mise_en_page": "encadre",

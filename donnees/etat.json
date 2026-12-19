@@ -14,7 +14,7 @@
  "messages": [
   "Connexion TikTok refusée : invalid_grant : Refresh token is invalid or expired.. Reconnecte TikTok dans Réglages."
  ],
- "tour": "2026-12-19T21:09:25.722741+01:00",
+ "tour": "2026-12-19T21:11:31.057781+01:00",
  "jeton": {
   "empreinte": "aefe7a07b6",
   "maj": "2026-12-17T23:45:32.255962+01:00",

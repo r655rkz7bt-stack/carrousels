@@ -36,6 +36,8 @@ jobs:
           while [ $SECONDS -lt $fin ]; do
             git pull -q --rebase origin main || true
             change=; [ -n "$avant" ] && change=$(git diff --name-only "$avant" HEAD -- reglages.json phrases.txt decisions.json relance.json images tiktok)
+            # une reconnexion change les secrets : on s'arrête pour que le passage suivant (déjà demandé) les lise
+            [ -n "$avant" ] && [ -n "$(git diff --name-only "$avant" HEAD -- connexion.json)" ] && break
             if [ -z "$avant" ] || [ -n "$change" ] || python robot/a_faire.py; then python robot/robot.py || true; fi
             avant=$(git rev-parse HEAD); sleep 120
           done

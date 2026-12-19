@@ -41,9 +41,11 @@ jobs:
           sudo apt-get install -y -qq ffmpeg sox > /dev/null
       - run: |
           git config user.name robot; git config user.email robot@users.noreply.github.com
-          fin=$((SECONDS + 330 * 60))
+          fin=$((SECONDS + 330 * 60)); debut=$(git rev-parse HEAD)
           while [ $SECONDS -lt $fin ]; do
             git pull -q --rebase origin main || true
+            # une reconnexion change les secrets : on s'arrête, le cron relance un passage qui les lit
+            [ -n "$(git diff --name-only "$debut" HEAD -- connexion.json)" ] && break
             (cd studio && git pull -q || true)   # les musiques ajoutées entre-temps
             if python robot/meditation.py --verifier; then
               # l'extrait de la voix est chiffré dans le dépôt public ; la clé est le secret VOIX_CLE

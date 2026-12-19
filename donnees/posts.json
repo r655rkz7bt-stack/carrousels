@@ -1627,6 +1627,14 @@
   "publie_le": "2026-12-19T22:57:36.612951+01:00",
   "heure": 22,
   "jour_semaine": "samedi",
-  "stats": {}
+  "stats": {
+   "dernier": {
+    "vues": 70,
+    "likes": 2,
+    "commentaires": 0,
+    "partages": 0
+   },
+   "maj": "2026-12-19T23:58:06.473478+01:00"
+  }
  }
 ]

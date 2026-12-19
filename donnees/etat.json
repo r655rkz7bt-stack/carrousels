@@ -12,9 +12,10 @@
  },
  "phrases_neuves": 43,
  "messages": [
+  "TikTok n’est pas encore connecté : touche « Connecter TikTok » dans Réglages.",
   "Connexion Instagram refusée : API access blocked."
  ],
- "tour": "2026-12-19T09:30:57.158978+01:00",
+ "tour": "2026-12-19T11:57:19.765191+01:00",
  "jeton": {
   "empreinte": "aefe7a07b6",
   "maj": "2026-12-17T23:45:32.255962+01:00",
@@ -23,5 +24,9 @@
  "abonnes": {
   "2026-12-17": 0,
   "2026-12-18": 0
+ },
+ "tiktok": {
+  "cle_app": "sbawbs6p7b9obejlm7",
+  "prefixe": "https://raw.githubusercontent.com/r655rkz7bt-stack/carrousels/publication/"
  }
 }

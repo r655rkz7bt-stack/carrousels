@@ -1325,7 +1325,7 @@
   "jour": "2026-12-19",
   "n": 5,
   "creneau": "2026-12-19T16:54:00+01:00",
-  "etat": "attente",
+  "etat": "publie",
   "phrase": "everybody wants to win until they realise how many losses it takes.",
   "groupe": "TikTok",
   "mots": 12,
@@ -1360,7 +1360,16 @@
   },
   "modele_legende": ".",
   "legende": ".\n\n#jais #manifestaton #quotes #aesthetic #tiger",
-  "images": 6
+  "images": 6,
+  "tiktok": {
+   "id": "p_inbox_url~v2.7721045924520232982",
+   "statut": "envoi",
+   "le": "2026-12-19T17:01:37.746378+01:00"
+  },
+  "publie_le": "2026-12-19T17:01:37.746378+01:00",
+  "heure": 17,
+  "jour_semaine": "samedi",
+  "stats": {}
  },
  {
   "id": "261219-07-6abd",

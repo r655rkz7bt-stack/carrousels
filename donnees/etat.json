@@ -12,10 +12,10 @@
  },
  "phrases_neuves": 43,
  "messages": [
-  "TikTok n’est pas encore connecté : touche « Connecter TikTok » dans Réglages.",
-  "Connexion Instagram refusée : API access blocked."
+  "Connexion Instagram refusée : API access blocked.",
+  "« I miss people I never met » pas encore envoyé à TikTok : TikTok refuse l’adresse des images : la vérification de l’adresse n’est pas encore faite (voir Réglages)."
  ],
- "tour": "2026-12-19T12:17:51.337815+01:00",
+ "tour": "2026-12-19T12:18:11.690538+01:00",
  "jeton": {
   "empreinte": "aefe7a07b6",
   "maj": "2026-12-17T23:45:32.255962+01:00",
@@ -27,6 +27,7 @@
  },
  "tiktok": {
   "cle_app": "sbawbs6p7b9obejlm7",
-  "prefixe": "https://raw.githubusercontent.com/r655rkz7bt-stack/carrousels/publication/"
+  "prefixe": "https://raw.githubusercontent.com/r655rkz7bt-stack/carrousels/publication/",
+  "nom": "Jais"
  }
 }

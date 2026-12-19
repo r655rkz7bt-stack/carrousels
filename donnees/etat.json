@@ -11,7 +11,9 @@
   }
  },
  "phrases_neuves": 95,
- "messages": [],
+ "messages": [
+  "Suivi TikTok impossible : invalid_params : token_not_authorized_for_specified_publish_id"
+ ],
  "tour": "2026-12-19T21:53:26.416162+01:00",
  "jeton": {
   "empreinte": "aefe7a07b6",
@@ -21,7 +23,7 @@
  "abonnes": {
   "2026-12-17": 0,
   "2026-12-18": 0,
-  "2026-12-19": 2
+  "2026-12-19": 13
  },
  "tiktok": {
   "cle_app": "sbawbs6p7b9obejlm7",

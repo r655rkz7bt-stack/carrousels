@@ -1078,12 +1078,12 @@
   "jour_semaine": "dimanche",
   "stats": {
    "dernier": {
-    "vues": 256,
-    "likes": 5,
+    "vues": 777,
+    "likes": 29,
     "commentaires": 0,
     "partages": 0
    },
-   "maj": "2026-12-20T16:47:50.065655+01:00"
+   "maj": "2026-12-20T23:05:08.521132+01:00"
   }
  },
  {
@@ -1458,12 +1458,12 @@
   "jour_semaine": "samedi",
   "stats": {
    "dernier": {
-    "vues": 747,
+    "vues": 750,
     "likes": 42,
     "commentaires": 0,
     "partages": 0
    },
-   "maj": "2026-12-20T16:47:50.065655+01:00",
+   "maj": "2026-12-20T23:05:08.521132+01:00",
    "24": {
     "vues": 747,
     "likes": 42,
@@ -1771,7 +1771,13 @@
     "commentaires": 0,
     "partages": 0
    },
-   "maj": "2026-12-20T22:34:44.540372+01:00"
+   "maj": "2026-12-20T23:05:08.521132+01:00",
+   "24": {
+    "vues": 799,
+    "likes": 36,
+    "commentaires": 0,
+    "partages": 0
+   }
   }
  },
  {
@@ -2308,7 +2314,15 @@
   "publie_le": "2026-12-20T22:01:59.306638+01:00",
   "heure": 22,
   "jour_semaine": "dimanche",
-  "stats": {}
+  "stats": {
+   "dernier": {
+    "vues": 292,
+    "likes": 13,
+    "commentaires": 0,
+    "partages": 2
+   },
+   "maj": "2026-12-20T23:05:08.521132+01:00"
+  }
  },
  {
   "id": "261220-10-cf9a",

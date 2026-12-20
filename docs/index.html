@@ -220,12 +220,55 @@ async function ajouter(files, dossier, btn) {
     say(`${ajoutees} ajoutées` + (doubles ? `, ${doubles} déjà là` : '') + (rates.length ? `, ${rates.length} trop petites ou illisibles` : '') + '.', 8000);
   });
 }
+// Tri d'un gros lot (tri.js) : rien n'est envoyé avant qu'Etienne ait vu les trois groupes.
+async function trier(files, dossierPhotos, btn) {
+  await agir(btn, async () => {
+    say('Chargement du trieur (90 Mo la première fois). Garde la page ouverte.', 0);
+    const T = await import('./tri.js'), total = T.aFaire(images);
+    const refs = await T.references(images, p => `${RAW}/main/${enc(p)}`, n => say(`Première fois : la page apprend ta réserve, image ${n} sur ${total}.`, 0));
+    if (!refs.length) throw Error('Ajoute d’abord quelques tigres et photos : le tri compare à ta réserve.');
+    const base = await T.base(), out = [];
+    for (const [i, f] of files.entries()) { say(`Tri : photo ${i + 1} sur ${files.length}.`, 0); try { const v = await T.vecteur(f); out.push({ f, v, ...T.noter(v, refs, base) }); } catch { out.push({ f, note: -1 }); } }
+    $('say').hidden = true; montrerTri(out, dossierPhotos, T);
+  });
+}
+const GROUPES = { tigres: 'Tigres', photos: 'Photos pour les carrousels', apart: 'À part' }, SUIVANT = { tigres: 'photos', photos: 'apart', apart: 'tigres' };
+function montrerTri(out, dossierPhotos, T) {
+  const d = $('dlg'); let seuil = 0;
+  const groupe = x => x.force || (x.note <= seuil ? 'apart' : x.tigre ? 'tigres' : 'photos');
+  out.forEach(x => x.src = URL.createObjectURL(x.f)); out.sort((a, b) => b.note - a.note);
+  const fermer = () => { d.close(); out.forEach(x => URL.revokeObjectURL(x.src)); };
+  const curseur = h('input', { type: 'range', min: -0.06, max: 0.06, step: 0.005, value: 0, id: 'seuil', oninput: e => { seuil = -e.target.value; rendre(); } });
+  const zone = h('div');
+  function rendre() {
+    const g = { tigres: [], photos: [], apart: [] }; out.forEach(x => g[groupe(x)].push(x));
+    const envoyer = h('button', { disabled: !g.tigres.length && !g.photos.length, onclick: async e => {
+      if (!dossierPhotos && g.photos.length) return say('Choisis d’abord un thème pour les photos.');
+      fermer(); T.retenirAPart(g.apart.filter(x => x.v).map(x => x.v));
+      if (g.tigres.length) await ajouter(g.tigres.map(x => x.f), 'images/tigres', e.currentTarget);
+      if (g.photos.length) await ajouter(g.photos.map(x => x.f), dossierPhotos, e.currentTarget);
+    } }, `Ajouter ${g.tigres.length} tigres et ${g.photos.length} photos`);
+    const garder = h('button', { class: 'alt', disabled: !g.apart.length, onclick: async () => {
+      const f = g.apart.map(x => x.f);
+      if (navigator.canShare?.({ files: f })) { try { await navigator.share({ files: f }); } catch (e) { if (e.name !== 'AbortError') say('Le partage a échoué.'); } }
+      else f.forEach((x, i) => setTimeout(() => h('a', { href: URL.createObjectURL(x), download: x.name }).click(), i * 250));
+    } }, `Enregistrer les ${g.apart.length} à part`);
+    zone.replaceChildren(...Object.entries(GROUPES).flatMap(([k, n]) => [h('h2', {}, `${n} (${g[k].length})`),
+      h('div', { class: 'grid' }, g[k].map(x => h('button', { 'aria-label': `${x.f.name}, ${n}. Toucher pour changer de groupe.`, onclick: () => { x.force = SUIVANT[groupe(x)]; rendre(); } }, h('img', { src: x.src, alt: '' }))))]),
+      h('div', { class: 'row', style: 'position:sticky;bottom:0;background:var(--bg);padding:12px 0;margin-top:16px' }, garder, envoyer));
+  }
+  d.replaceChildren(h('div', { class: 'row', style: 'margin-bottom:8px' }, h('button', { class: 'alt', onclick: fermer }, 'Fermer')),
+    h('p', { class: 'soft' }, 'Touche une photo pour la changer de groupe. Rien n’est envoyé tant que tu n’as pas touché « Ajouter ».' + (dossierPhotos ? ` Les photos iront dans le thème « ${dossierPhotos.split('/').pop()} ».` : '')),
+    h('label', { for: 'seuil', class: 'soft' }, 'À part : plus de photos ← → moins de photos'), curseur, zone);
+  rendre(); if (!d.open) d.showModal();
+}
 let dossierVu = 'images/tigres', combien = 48;
 function vueImages() {
   const themes = [...new Set([...images.filter(i => i.startsWith('images/photos/') && i.split('/').length > 3).map(i => i.split('/')[2])])].sort();
   const t = h('select', { id: 'theme' }, [...new Set([...themes, 'Voitures', 'Course', 'Mer', 'Soirées', 'Silhouettes', 'Voyage', 'Sport chic', 'Rue', 'Mélange'])].map(x => h('option', { value: x }, x)), h('option', { value: '+' }, 'Nouveau thème…'));
   const nom = h('input', { id: 'nouveau', placeholder: 'Nom du thème', hidden: true, style: 'margin-top:8px' }); t.onchange = () => { nom.hidden = t.value !== '+'; };
   const choix = (id, label, dossier) => { const i = h('input', { type: 'file', id, accept: 'image/*', multiple: true, hidden: true }), b = h('button', { onclick: () => { if (!jeton) return connexion(); if (dossier()) i.click(); else say('Écris le nom du thème.'); } }, label); i.onchange = () => { const f = [...i.files]; i.value = ''; if (f.length) ajouter(f, dossier(), b); }; return [b, i]; };
+  const triBouton = dossier => { const i = h('input', { type: 'file', id: 'ftri', accept: 'image/*', multiple: true, hidden: true }), b = h('button', { onclick: () => jeton ? i.click() : connexion() }, 'Trier des photos'); i.onchange = () => { const f = [...i.files]; i.value = ''; if (f.length) trier(f, dossier(), b); }; return [b, i]; };
   const dossierTheme = () => { const v = (t.value === '+' ? nom.value : t.value).trim().replace(/[\/\\#?%*:|"<>.]/g, ' ').trim(); return v && 'images/photos/' + v; };
   const dossiers = [['images/tigres', 'Tigres'], ...themes.map(x => ['images/photos/' + x, x])]; if (images.some(i => /^images\/photos\/[^/]+$/.test(i))) dossiers.push(['images/photos', 'Sans thème']);
   if (!dossiers.some(d => d[0] === dossierVu)) dossierVu = 'images/tigres';
@@ -234,6 +277,7 @@ function vueImages() {
   return [h('h2', {}, 'Ajouter'), h('p', { class: 'soft' }, 'Choisis autant d’images que tu veux d’un coup. Elles sont allégées ici avant l’envoi, et les doublons sont écartés. Le dépôt est public : tes images le seront aussi.'),
     h('div', { class: 'note' }, h('h3', { style: 'margin-bottom:10px' }, 'Tigres, pour la première image'), ...choix('ft', 'Ajouter des tigres', () => 'images/tigres')),
     h('div', { class: 'note' }, h('h3', { style: 'margin-bottom:10px' }, 'Photos, pour la suite'), h('label', { for: 'theme', class: 'soft' }, 'Thème, pour savoir plus tard lequel marche'), t, nom, h('p', { style: 'margin:10px 0 0' }, ...choix('fp', 'Ajouter des photos', dossierTheme))),
+    h('div', { class: 'note' }, h('h3', { style: 'margin-bottom:6px' }, 'Trier un gros lot'), h('p', { class: 'soft' }, 'Choisis beaucoup de photos d’un coup. La page les range en tigres, photos dans le style des carrousels, et photos à part, en les comparant à ta réserve. Tu vérifies avant l’envoi. Les photos gardées vont dans le thème choisi au-dessus.'), ...triBouton(dossierTheme)),
     h('h2', {}, 'En réserve'), h('select', { id: 'dossier', 'aria-label': 'Dossier affiché', onchange: e => { dossierVu = e.target.value; sel.clear(); combien = 48; dessiner(); } }, dossiers.map(([d, n]) => h('option', { value: d, selected: d === dossierVu }, `${n} (${compte(d)})`))),
     h('p', { class: 'soft', style: 'margin:10px 0' }, vues.length ? 'Touche des images pour les sélectionner et les supprimer.' : 'Ce dossier est vide.'),
     h('div', { class: 'grid' }, vues.slice(0, combien).map(i => h('button', { class: sel.has(i) ? 'on' : '', 'aria-pressed': sel.has(i), 'aria-label': 'Image ' + i.split('/').pop(), onclick: e => { const b = e.currentTarget; sel.has(i) ? sel.delete(i) : sel.add(i); b.classList.toggle('on'); b.setAttribute('aria-pressed', sel.has(i)); suppr.hidden = !sel.size; suppr.sur = 0; suppr.textContent = `Supprimer ${sel.size}`; } }, h('img', { src: `${RAW}/main/${enc(i)}`, loading: 'lazy', alt: '' })))), suppr,

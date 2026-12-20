@@ -378,7 +378,9 @@ def connecter_tiktok(t):
         tk['nom'], abonnes = tiktok.profil(cles['acces'], abonnes=True)
         if abonnes is not None: ABONNES_TIKTOK.append(abonnes)
     except tiktok.ErreurTikTok as e:
-        tk.pop('nom', None); messages.append(f'Connexion TikTok refusée : {e}. Reconnecte TikTok dans Comptes.'); return False
+        if tk.pop('nom', None):     # le compte marchait au passage d'avant : on prévient une seule fois, sur le téléphone
+            tiktok.prevenir(SUJET, 'Compte débranché', f'TikTok refuse la clé ({e}). Plus rien ne part sur ce compte : reconnecte-le dans Comptes.', None, COMPTE or 'carrousels')
+        messages.append(f'Connexion TikTok refusée : {e}. Reconnecte TikTok dans Comptes.'); return False
     CLES_TIKTOK.update(cles)
     reste = (cles.get('renouv_fin', 0) - time.time()) / 86400
     if reste < 15: messages.append(f'La connexion TikTok expire dans {max(0, int(reste))} jours : reconnecte TikTok dans Comptes.')

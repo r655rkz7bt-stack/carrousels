@@ -1,0 +1,86 @@
+[
+ {
+  "id": "c3-261221-01-fddf",
+  "jour": "2026-12-21",
+  "n": 0,
+  "creneau": "2026-12-21T11:08:00+01:00",
+  "etat": "attente",
+  "phrase": "i can and i will.",
+  "groupe": "TikTok",
+  "mots": 5,
+  "phrase_deja_vue": 0,
+  "tigre": "images/tigres/IMG_2076.JPG",
+  "photos": [
+   "images/photos/a4d6d4d3d355.jpg",
+   "images/photos/0f35a984ab34.jpg",
+   "images/photos/fc7368933703.jpg",
+   "images/photos/1cda2cdd107c.jpg",
+   "images/photos/f7fdbab38210.jpg"
+  ],
+  "themes": [
+   "mélange",
+   "mélange",
+   "mélange",
+   "mélange",
+   "mélange"
+  ],
+  "styles": [
+   "moody_desaturated",
+   "moody_desaturated",
+   "warm_vintage_dark",
+   "moody_desaturated",
+   "bw_high_contrast"
+  ],
+  "mise_en_page": "encadre",
+  "mesures": {
+   "lumiere": 109,
+   "saturation": 98,
+   "chaleur": 88
+  },
+  "modele_legende": ".",
+  "legende": ".\n\n#jais #manifestaton #quotes #aesthetic #tiger",
+  "images": 6
+ },
+ {
+  "id": "c3-261221-02-7579",
+  "jour": "2026-12-21",
+  "n": 1,
+  "creneau": "2026-12-21T22:01:00+01:00",
+  "etat": "attente",
+  "phrase": "i can't lose im chosen.",
+  "groupe": "TikTok",
+  "mots": 5,
+  "phrase_deja_vue": 0,
+  "tigre": "images/tigres/e380beb1e8c5.jpg",
+  "photos": [
+   "images/photos/8c2ef9c56f23.jpg",
+   "images/photos/8fefe2b6c361.jpg",
+   "images/photos/9b29887e9ecc.jpg",
+   "images/photos/0b22d8201584.jpg",
+   "images/photos/a77d17665348.jpg"
+  ],
+  "themes": [
+   "mélange",
+   "mélange",
+   "mélange",
+   "mélange",
+   "mélange"
+  ],
+  "styles": [
+   "bw_soft_film",
+   "cool_editorial",
+   "cool_editorial",
+   "moody_desaturated",
+   "moody_desaturated"
+  ],
+  "mise_en_page": "encadre",
+  "mesures": {
+   "lumiere": 137,
+   "saturation": 20,
+   "chaleur": -5
+  },
+  "modele_legende": ".",
+  "legende": ".\n\n#jais #manifestaton #quotes #aesthetic #tiger",
+  "images": 6
+ }
+]

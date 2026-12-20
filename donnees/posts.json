@@ -1486,12 +1486,18 @@
   "jour_semaine": "samedi",
   "stats": {
    "dernier": {
-    "vues": 826,
+    "vues": 827,
     "likes": 8,
     "commentaires": 0,
     "partages": 1
    },
-   "maj": "2026-12-20T16:17:24.476745+01:00"
+   "maj": "2026-12-20T17:18:22.954325+01:00",
+   "24": {
+    "vues": 827,
+    "likes": 8,
+    "commentaires": 0,
+    "partages": 1
+   }
   }
  },
  {

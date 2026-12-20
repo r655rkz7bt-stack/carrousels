@@ -2329,7 +2329,7 @@
   "jour": "2026-12-20",
   "n": 9,
   "creneau": "2026-12-20T23:35:00+01:00",
-  "etat": "attente",
+  "etat": "publie",
   "phrase": "winning is everything.",
   "groupe": "TikTok",
   "mots": 3,
@@ -2364,6 +2364,15 @@
   },
   "modele_legende": ".",
   "legende": ".\n\n#jais #manifestaton #quotes #aesthetic #tiger",
-  "images": 6
+  "images": 6,
+  "tiktok": {
+   "id": "p_inbox_url~v2.7721511623734937622",
+   "statut": "envoi",
+   "le": "2026-12-20T23:09:40.119829+01:00"
+  },
+  "publie_le": "2026-12-20T23:09:40.119829+01:00",
+  "heure": 23,
+  "jour_semaine": "dimanche",
+  "stats": {}
  }
 ]

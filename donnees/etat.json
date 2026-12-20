@@ -12,10 +12,8 @@
   }
  },
  "phrases_neuves": 85,
- "messages": [
-  "Connexion TikTok refusée : invalid_grant : Refresh token is invalid or expired.. Reconnecte TikTok dans Comptes."
- ],
- "tour": "2026-12-20T09:45:10.522803+01:00",
+ "messages": [],
+ "tour": "2026-12-20T10:05:40.589766+01:00",
  "jeton": {
   "empreinte": "aefe7a07b6",
   "maj": "2026-12-17T23:45:32.255962+01:00",
@@ -29,6 +27,7 @@
  },
  "tiktok": {
   "cle_app": "sbawbs6p7b9obejlm7",
-  "prefixe": "https://raw.githubusercontent.com/r655rkz7bt-stack/carrousels/publication/"
+  "prefixe": "https://raw.githubusercontent.com/r655rkz7bt-stack/carrousels/publication/",
+  "nom": "Jais"
  }
 }

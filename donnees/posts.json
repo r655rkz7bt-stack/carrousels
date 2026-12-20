@@ -2377,5 +2377,425 @@
   "heure": 23,
   "jour_semaine": "dimanche",
   "stats": {}
+ },
+ {
+  "id": "261222-01-ef53",
+  "jour": "2026-12-22",
+  "n": 0,
+  "creneau": "2026-12-22T10:04:00+01:00",
+  "etat": "attente",
+  "phrase": "average is a trap",
+  "groupe": "TikTok",
+  "mots": 4,
+  "phrase_deja_vue": 0,
+  "tigre": "images/tigres/45489aeac95e.jpg",
+  "photos": [
+   "images/photos/ca5df5a77d33.jpg",
+   "images/photos/a3b6acd40faf.jpg",
+   "images/photos/58c12a4c8fd1.jpg",
+   "images/photos/a355224273df.jpg",
+   "images/photos/f6fc79ad9d50.jpg"
+  ],
+  "themes": [
+   "mélange",
+   "mélange",
+   "mélange",
+   "mélange",
+   "mélange"
+  ],
+  "styles": [
+   "cool_editorial",
+   "moody_desaturated",
+   "bw_soft_film",
+   "warm_vintage_dark",
+   "moody_desaturated"
+  ],
+  "mise_en_page": "encadre",
+  "mesures": {
+   "lumiere": 72,
+   "saturation": 0,
+   "chaleur": 0
+  },
+  "modele_legende": ".",
+  "legende": ".\n\n#jais #manifestaton #quotes #aesthetic #tiger",
+  "images": 6
+ },
+ {
+  "id": "261222-02-3751",
+  "jour": "2026-12-22",
+  "n": 1,
+  "creneau": "2026-12-22T11:37:00+01:00",
+  "etat": "attente",
+  "phrase": "you're exactly where you're supposed to be.",
+  "groupe": "TikTok",
+  "mots": 7,
+  "phrase_deja_vue": 0,
+  "tigre": "images/tigres/IMG_2246.JPG",
+  "photos": [
+   "images/photos/6d427c2a77e5.jpg",
+   "images/photos/02fbc75f20b4.jpg",
+   "images/photos/d3236b06cc21.jpg",
+   "images/photos/02a4243a3702.jpg",
+   "images/photos/2f728629593b.jpg"
+  ],
+  "themes": [
+   "mélange",
+   "mélange",
+   "mélange",
+   "mélange",
+   "mélange"
+  ],
+  "styles": [
+   "moody_desaturated",
+   "bw_soft_film",
+   "bw_soft_film",
+   "bw_high_contrast",
+   "bw_soft_film"
+  ],
+  "mise_en_page": "encadre",
+  "mesures": {
+   "lumiere": 41,
+   "saturation": 4,
+   "chaleur": 4
+  },
+  "modele_legende": ".",
+  "legende": ".\n\n#jais #manifestaton #quotes #aesthetic #tiger",
+  "images": 6
+ },
+ {
+  "id": "261222-03-f2e6",
+  "jour": "2026-12-22",
+  "n": 2,
+  "creneau": "2026-12-22T13:07:00+01:00",
+  "etat": "attente",
+  "phrase": "everything happens for a reason.",
+  "groupe": "TikTok",
+  "mots": 5,
+  "phrase_deja_vue": 0,
+  "tigre": "images/tigres/IMG_2401.jpeg",
+  "photos": [
+   "images/photos/c2aeb1881d1d.jpg",
+   "images/photos/f435e8f1920d.jpg",
+   "images/photos/868f09124dbd.jpg",
+   "images/photos/353f93b36ca0.jpg",
+   "images/photos/eb6e69399337.jpg"
+  ],
+  "themes": [
+   "mélange",
+   "mélange",
+   "mélange",
+   "mélange",
+   "mélange"
+  ],
+  "styles": [
+   "warm_vintage_dark",
+   "cool_editorial",
+   "warm_vintage_dark",
+   "warm_vintage_dark",
+   "warm_vintage_dark"
+  ],
+  "mise_en_page": "encadre",
+  "mesures": {
+   "lumiere": 115,
+   "saturation": 48,
+   "chaleur": 44
+  },
+  "modele_legende": ".",
+  "legende": ".\n\n#jais #manifestaton #quotes #aesthetic #tiger",
+  "images": 6
+ },
+ {
+  "id": "261222-04-7062",
+  "jour": "2026-12-22",
+  "n": 3,
+  "creneau": "2026-12-22T14:17:00+01:00",
+  "etat": "attente",
+  "phrase": "don't waste your potential.",
+  "groupe": "TikTok",
+  "mots": 4,
+  "phrase_deja_vue": 0,
+  "tigre": "images/tigres/931bf858e5e7.jpg",
+  "photos": [
+   "images/photos/ce73238e4dc5.jpg",
+   "images/photos/58ac5a79f340.jpg",
+   "images/photos/140e023d6f5c.jpg",
+   "images/photos/d99d3b468c83.jpg",
+   "images/photos/6a4f452eaefd.jpg"
+  ],
+  "themes": [
+   "mélange",
+   "mélange",
+   "mélange",
+   "mélange",
+   "mélange"
+  ],
+  "styles": [
+   "warm_vintage_dark",
+   "bw_soft_film",
+   "warm_vintage_dark",
+   "moody_desaturated",
+   "warm_vintage_dark"
+  ],
+  "mise_en_page": "encadre",
+  "mesures": {
+   "lumiere": 93,
+   "saturation": 55,
+   "chaleur": 55
+  },
+  "modele_legende": ".",
+  "legende": ".\n\n#jais #manifestaton #quotes #aesthetic #tiger",
+  "images": 6
+ },
+ {
+  "id": "261222-05-6d3b",
+  "jour": "2026-12-22",
+  "n": 4,
+  "creneau": "2026-12-22T15:38:00+01:00",
+  "etat": "attente",
+  "phrase": "never forget what you promised yourself.",
+  "groupe": "TikTok",
+  "mots": 6,
+  "phrase_deja_vue": 0,
+  "tigre": "images/tigres/0ddf8d2e7c79.jpg",
+  "photos": [
+   "images/photos/d468fff7cb34.jpg",
+   "images/photos/IMG_2232.jpeg",
+   "images/photos/040b7604feb7.jpg",
+   "images/photos/ee479324d425.jpg",
+   "images/photos/dfc42c7c7006.jpg"
+  ],
+  "themes": [
+   "mélange",
+   "mélange",
+   "mélange",
+   "mélange",
+   "mélange"
+  ],
+  "styles": [
+   "cool_editorial",
+   "bw_soft_film",
+   "warm_vintage_dark",
+   "moody_desaturated",
+   "bw_soft_film"
+  ],
+  "mise_en_page": "encadre",
+  "mesures": {
+   "lumiere": 54,
+   "saturation": 26,
+   "chaleur": 26
+  },
+  "modele_legende": ".",
+  "legende": ".\n\n#jais #manifestaton #quotes #aesthetic #tiger",
+  "images": 6
+ },
+ {
+  "id": "261222-06-205b",
+  "jour": "2026-12-22",
+  "n": 5,
+  "creneau": "2026-12-22T17:23:00+01:00",
+  "etat": "attente",
+  "phrase": "the only ex i miss is ex-tra money.",
+  "groupe": "TikTok",
+  "mots": 8,
+  "phrase_deja_vue": 0,
+  "tigre": "images/tigres/1bdb53d329d9.jpg",
+  "photos": [
+   "images/photos/026b0ce20d65.jpg",
+   "images/photos/bec64833efae.jpg",
+   "images/photos/f0b837aebab5.jpg",
+   "images/photos/05e3ea02310c.jpg",
+   "images/photos/ea1eea257ce5.jpg"
+  ],
+  "themes": [
+   "mélange",
+   "mélange",
+   "mélange",
+   "mélange",
+   "mélange"
+  ],
+  "styles": [
+   "bw_soft_film",
+   "bw_soft_film",
+   "warm_vintage_dark",
+   "moody_desaturated",
+   "warm_vintage_dark"
+  ],
+  "mise_en_page": "encadre",
+  "mesures": {
+   "lumiere": 95,
+   "saturation": 54,
+   "chaleur": 53
+  },
+  "modele_legende": ".",
+  "legende": ".\n\n#jais #manifestaton #quotes #aesthetic #tiger",
+  "images": 6
+ },
+ {
+  "id": "261222-07-d6f7",
+  "jour": "2026-12-22",
+  "n": 6,
+  "creneau": "2026-12-22T19:02:00+01:00",
+  "etat": "attente",
+  "phrase": "i am not perfect, but i get up every day to improve.",
+  "groupe": "TikTok",
+  "mots": 12,
+  "phrase_deja_vue": 0,
+  "tigre": "images/tigres/614709c87739.jpg",
+  "photos": [
+   "images/photos/f5a552bc5e8a.jpg",
+   "images/photos/c898a49f9277.jpg",
+   "images/photos/4522a006f12e.jpg",
+   "images/photos/8378a24fb3be.jpg",
+   "images/photos/d6821b3b84e8.jpg"
+  ],
+  "themes": [
+   "mélange",
+   "mélange",
+   "mélange",
+   "mélange",
+   "mélange"
+  ],
+  "styles": [
+   "moody_desaturated",
+   "cool_editorial",
+   "cool_editorial",
+   "bw_high_contrast",
+   "bw_soft_film"
+  ],
+  "mise_en_page": "encadre",
+  "mesures": {
+   "lumiere": 101,
+   "saturation": 146,
+   "chaleur": -55
+  },
+  "modele_legende": ".",
+  "legende": ".\n\n#jais #manifestaton #quotes #aesthetic #tiger",
+  "images": 6
+ },
+ {
+  "id": "261222-08-d0ac",
+  "jour": "2026-12-22",
+  "n": 7,
+  "creneau": "2026-12-22T20:10:00+01:00",
+  "etat": "attente",
+  "phrase": "good things take time.",
+  "groupe": "TikTok",
+  "mots": 4,
+  "phrase_deja_vue": 0,
+  "tigre": "images/tigres/aa7cf4b3dfff.jpg",
+  "photos": [
+   "images/photos/2744375599e8.jpg",
+   "images/photos/8e92a4bec7d1.jpg",
+   "images/photos/456944e9d847.jpg",
+   "images/photos/IMG_2164.jpeg",
+   "images/photos/IMG_2158.jpeg"
+  ],
+  "themes": [
+   "mélange",
+   "mélange",
+   "mélange",
+   "mélange",
+   "mélange"
+  ],
+  "styles": [
+   "bw_soft_film",
+   "bw_high_contrast",
+   "cool_editorial",
+   "cool_editorial",
+   "bw_soft_film"
+  ],
+  "mise_en_page": "encadre",
+  "mesures": {
+   "lumiere": 111,
+   "saturation": 10,
+   "chaleur": -1
+  },
+  "modele_legende": ".",
+  "legende": ".\n\n#jais #manifestaton #quotes #aesthetic #tiger",
+  "images": 6
+ },
+ {
+  "id": "261222-09-c20d",
+  "jour": "2026-12-22",
+  "n": 8,
+  "creneau": "2026-12-22T21:52:00+01:00",
+  "etat": "attente",
+  "phrase": "the only limit is your mind.",
+  "groupe": "TikTok",
+  "mots": 6,
+  "phrase_deja_vue": 0,
+  "tigre": "images/tigres/25fe5b63c164.jpg",
+  "photos": [
+   "images/photos/9263aa56632e.jpg",
+   "images/photos/41518773475f.jpg",
+   "images/photos/db1bfcbc9676.jpg",
+   "images/photos/915f876fd654.jpg",
+   "images/photos/139e0e95eecd.jpg"
+  ],
+  "themes": [
+   "mélange",
+   "mélange",
+   "mélange",
+   "mélange",
+   "mélange"
+  ],
+  "styles": [
+   "bw_soft_film",
+   "cool_editorial",
+   "warm_vintage_dark",
+   "cool_editorial",
+   "moody_desaturated"
+  ],
+  "mise_en_page": "encadre",
+  "mesures": {
+   "lumiere": 17,
+   "saturation": 10,
+   "chaleur": 7
+  },
+  "modele_legende": ".",
+  "legende": ".\n\n#jais #manifestaton #quotes #aesthetic #tiger",
+  "images": 6
+ },
+ {
+  "id": "261222-10-4866",
+  "jour": "2026-12-22",
+  "n": 9,
+  "creneau": "2026-12-22T23:28:00+01:00",
+  "etat": "attente",
+  "phrase": "look good, feel good, do good.",
+  "groupe": "TikTok",
+  "mots": 6,
+  "phrase_deja_vue": 0,
+  "tigre": "images/tigres/IMG_2215.JPG",
+  "photos": [
+   "images/photos/3b088bebc038.jpg",
+   "images/photos/9e5f865fa11c.jpg",
+   "images/photos/6b9b6dc3fc90.jpg",
+   "images/photos/6583bb832cfb.jpg",
+   "images/photos/165035ce7702.jpg"
+  ],
+  "themes": [
+   "mélange",
+   "mélange",
+   "mélange",
+   "mélange",
+   "mélange"
+  ],
+  "styles": [
+   "bw_high_contrast",
+   "bw_high_contrast",
+   "warm_vintage_dark",
+   "bw_high_contrast",
+   "cool_editorial"
+  ],
+  "mise_en_page": "encadre",
+  "mesures": {
+   "lumiere": 64,
+   "saturation": 13,
+   "chaleur": 9
+  },
+  "modele_legende": ".",
+  "legende": ".\n\n#jais #manifestaton #quotes #aesthetic #tiger",
+  "images": 6
  }
 ]

@@ -5,11 +5,27 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+  actions: write
 concurrency:
   group: meditation
   cancel-in-progress: false
 jobs:
+  # Un passage resté longtemps en file d'attente garde les secrets de sa création : la clé TikTok qu'il porte
+  # a pu être renouvelée entre-temps (20/12, 4 h 23 : « Refresh token is invalid »). Dans ce cas, on en relance un neuf.
+  frais:
+    runs-on: ubuntu-latest
+    outputs:
+      ok: ${{ steps.age.outputs.ok }}
+    steps:
+      - id: age
+        run: |
+          cree=$(gh api repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID --jq .created_at)
+          if [ $(( $(date +%s) - $(date -d "$cree" +%s) )) -gt 900 ]; then gh workflow run meditation.yml -R $GITHUB_REPOSITORY; echo ok=0 >> $GITHUB_OUTPUT; else echo ok=1 >> $GITHUB_OUTPUT; fi
+        env:
+          GH_TOKEN: ${{ github.token }}
   tourner:
+    needs: frais
+    if: needs.frais.outputs.ok == '1'
     runs-on: ubuntu-latest
     timeout-minutes: 355
     steps:

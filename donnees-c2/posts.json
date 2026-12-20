@@ -113,7 +113,15 @@
   "publie_le": "2026-12-20T18:42:43.759570+01:00",
   "heure": 18,
   "jour_semaine": "dimanche",
-  "stats": {}
+  "stats": {
+   "dernier": {
+    "vues": 129,
+    "likes": 9,
+    "commentaires": 0,
+    "partages": 0
+   },
+   "maj": "2026-12-20T19:43:42.952961+01:00"
+  }
  },
  {
   "id": "c2-261221-01-20ea",

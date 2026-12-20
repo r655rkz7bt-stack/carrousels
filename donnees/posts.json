@@ -1076,7 +1076,15 @@
   "publie_le": "2026-12-20T15:24:26.707148+01:00",
   "heure": 15,
   "jour_semaine": "dimanche",
-  "stats": {}
+  "stats": {
+   "dernier": {
+    "vues": 256,
+    "likes": 5,
+    "commentaires": 0,
+    "partages": 0
+   },
+   "maj": "2026-12-20T16:47:50.065655+01:00"
+  }
  },
  {
   "id": "261220-06-7ce8",
@@ -1415,7 +1423,13 @@
     "commentaires": 0,
     "partages": 0
    },
-   "maj": "2026-12-20T16:17:24.476745+01:00"
+   "maj": "2026-12-20T16:47:50.065655+01:00",
+   "24": {
+    "vues": 747,
+    "likes": 42,
+    "commentaires": 0,
+    "partages": 0
+   }
   }
  },
  {

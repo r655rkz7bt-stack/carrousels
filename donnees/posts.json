@@ -2226,7 +2226,15 @@
   "publie_le": "2026-12-20T19:02:58.806561+01:00",
   "heure": 19,
   "jour_semaine": "dimanche",
-  "stats": {}
+  "stats": {
+   "dernier": {
+    "vues": 275,
+    "likes": 9,
+    "commentaires": 0,
+    "partages": 0
+   },
+   "maj": "2026-12-20T20:03:54.363114+01:00"
+  }
  },
  {
   "id": "261220-09-74ae",

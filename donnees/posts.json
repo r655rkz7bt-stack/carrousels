@@ -1016,7 +1016,7 @@
   "images": 6,
   "tiktok": {
    "id": "p_inbox_url~v2.7721378321162176534",
-   "statut": "envoi",
+   "statut": "brouillon",
    "le": "2026-12-20T14:31:34.368074+01:00"
   },
   "publie_le": "2026-12-20T14:31:34.368074+01:00",
@@ -1330,12 +1330,18 @@
   "jour_semaine": "samedi",
   "stats": {
    "dernier": {
-    "vues": 793,
+    "vues": 794,
     "likes": 61,
     "commentaires": 0,
     "partages": 2
    },
-   "maj": "2026-12-20T10:05:40.589766+01:00"
+   "maj": "2026-12-20T14:31:34.368074+01:00",
+   "24": {
+    "vues": 794,
+    "likes": 61,
+    "commentaires": 0,
+    "partages": 2
+   }
   }
  },
  {

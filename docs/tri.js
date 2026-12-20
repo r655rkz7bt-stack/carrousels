@@ -56,3 +56,7 @@ export function noter(v, refs, base) {
 export async function base() { const { base } = await charger(); return [...base, ...lireMem(PERSO, []).map(sortir)]; }
 // Les photos laissées à part par Etienne rejoignent les exemples « à part » de cet appareil.
 export function retenirAPart(vecteurs) { ecrireMem(PERSO, [...lireMem(PERSO, []), ...vecteurs.map(v => ranger([...v]))].slice(-500)); }
+// Même image (recadrée, réenregistrée, HEIC ou JPEG) : cosinus ≥ 0,968 sur les 6 doublons connus du dépôt,
+// alors que deux images différentes de la réserve ne dépassent pas 0,917 (mesuré le 20/12 sur 200 images).
+const DOUBLON = 0.95;
+export const doublon = (v, liste) => liste.some(w => dot(v, w.v || w) >= DOUBLON);

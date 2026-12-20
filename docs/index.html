@@ -228,20 +228,24 @@ async function trier(files, btn) {
     const refs = await T.references(images, p => `${RAW}/main/${enc(p)}`, n => say(`Première fois : la page apprend ta réserve, image ${n} sur ${total}.`, 0));
     if (!refs.length) throw Error('Ajoute d’abord quelques tigres et photos : le tri compare à ta réserve.');
     const base = await T.base(), out = [];
-    for (const [i, f] of files.entries()) { say(`Tri : photo ${i + 1} sur ${files.length}.`, 0); try { const v = await T.vecteur(f); out.push({ f, v, ...T.noter(v, refs, base) }); } catch { out.push({ f, note: -1 }); } }
+    for (const [i, f] of files.entries()) {
+      say(`Tri : photo ${i + 1} sur ${files.length}.`, 0);
+      // doublon : déjà en réserve, ou déjà plus haut dans ce lot ; écarté d'office
+      try { const v = await T.vecteur(f); out.push({ f, v, double: T.doublon(v, refs) || T.doublon(v, out.filter(x => x.v && !x.double).map(x => x.v)), ...T.noter(v, refs, base) }); } catch { out.push({ f, note: -1 }); }
+    }
     $('say').hidden = true; montrerTri(out, T);
   });
 }
-const GROUPES = { tigres: 'Tigres', photos: 'Photos pour les carrousels', apart: 'À part' }, SUIVANT = { tigres: 'photos', photos: 'apart', apart: 'photos' }; // toucher une photo l'envoie d'abord dans les photos ordinaires, jamais dans les tigres
+const GROUPES = { tigres: 'Tigres', photos: 'Photos pour les carrousels', apart: 'À part', doublons: 'Doublons, supprimés' }, SUIVANT = { tigres: 'photos', photos: 'apart', apart: 'photos', doublons: 'photos' }; // toucher une photo l'envoie d'abord dans les photos ordinaires, jamais dans les tigres
 function montrerTri(out, T) {
   const d = $('dlg'); let seuil = 0;
-  const groupe = x => x.force || (x.note <= seuil ? 'apart' : x.tigre ? 'tigres' : 'photos');
+  const groupe = x => x.force || (x.double ? 'doublons' : x.note <= seuil ? 'apart' : x.tigre ? 'tigres' : 'photos');
   out.forEach(x => x.src = URL.createObjectURL(x.f)); out.sort((a, b) => b.note - a.note);
   const fermer = () => { d.close(); out.forEach(x => URL.revokeObjectURL(x.src)); };
   const curseur = h('input', { type: 'range', min: -0.06, max: 0.06, step: 0.005, value: 0, id: 'seuil', oninput: e => { seuil = -e.target.value; rendre(); } });
   const zone = h('div');
   function rendre() {
-    const g = { tigres: [], photos: [], apart: [] }; out.forEach(x => g[groupe(x)].push(x));
+    const g = { tigres: [], photos: [], apart: [], doublons: [] }; out.forEach(x => g[groupe(x)].push(x));
     const envoyer = h('button', { disabled: !g.tigres.length && !g.photos.length, onclick: async e => {
       fermer(); T.retenirAPart(g.apart.filter(x => x.v).map(x => x.v));
       if (g.tigres.length) await ajouter(g.tigres.map(x => x.f), 'images/tigres', e.currentTarget);
@@ -252,7 +256,7 @@ function montrerTri(out, T) {
       if (navigator.canShare?.({ files: f })) { try { await navigator.share({ files: f }); } catch (e) { if (e.name !== 'AbortError') say('Le partage a échoué.'); } }
       else f.forEach((x, i) => setTimeout(() => h('a', { href: URL.createObjectURL(x), download: x.name }).click(), i * 250));
     } }, `Enregistrer les ${g.apart.length} à part`);
-    zone.replaceChildren(...Object.entries(GROUPES).flatMap(([k, n]) => [h('h2', {}, `${n} (${g[k].length})`),
+    zone.replaceChildren(...Object.entries(GROUPES).filter(([k]) => k !== 'doublons' || g.doublons.length).flatMap(([k, n]) => [h('h2', {}, `${n} (${g[k].length})`),
       h('div', { class: 'grid' }, g[k].map(x => h('button', { 'aria-label': `${x.f.name}, ${n}. Toucher pour changer de groupe.`, onclick: () => { x.force = SUIVANT[groupe(x)]; rendre(); } }, h('img', { src: x.src, alt: '' }))))]),
       h('div', { class: 'row', style: 'position:sticky;bottom:0;background:var(--bg);padding:12px 0;margin-top:16px' }, garder, envoyer));
   }
@@ -276,7 +280,7 @@ function vueImages() {
   return [h('h2', {}, 'Ajouter'), h('p', { class: 'soft' }, 'Choisis autant d’images que tu veux d’un coup. Elles sont allégées ici avant l’envoi, et les doublons sont écartés. Le dépôt est public : tes images le seront aussi.'),
     h('div', { class: 'note' }, h('h3', { style: 'margin-bottom:10px' }, 'Tigres, pour la première image'), ...choix('ft', 'Ajouter des tigres', () => 'images/tigres')),
     h('div', { class: 'note' }, h('h3', { style: 'margin-bottom:10px' }, 'Photos, pour la suite'), h('label', { for: 'theme', class: 'soft' }, 'Thème, pour savoir plus tard lequel marche'), t, nom, h('p', { style: 'margin:10px 0 0' }, ...choix('fp', 'Ajouter des photos', dossierTheme))),
-    h('div', { class: 'note' }, h('h3', { style: 'margin-bottom:6px' }, 'Trier un gros lot'), h('p', { class: 'soft' }, 'Choisis beaucoup de photos d’un coup. La page les range en tigres, photos dans le style des carrousels, et photos à part, en les comparant à ta réserve. Tu vérifies avant l’envoi. Les photos gardées vont dans les photos sans thème.'), ...triBouton()),
+    h('div', { class: 'note' }, h('h3', { style: 'margin-bottom:6px' }, 'Trier un gros lot'), h('p', { class: 'soft' }, 'Choisis beaucoup de photos d’un coup (200, 500…). La page supprime les doublons (déjà en réserve ou en double dans le lot) et range le reste en tigres, photos dans le style des carrousels, et photos à part, en les comparant à ta réserve. Tu vérifies avant l’envoi. Les photos gardées vont dans les photos sans thème.'), ...triBouton()),
     h('h2', {}, 'En réserve'), h('select', { id: 'dossier', 'aria-label': 'Dossier affiché', onchange: e => { dossierVu = e.target.value; sel.clear(); combien = 48; dessiner(); } }, dossiers.map(([d, n]) => h('option', { value: d, selected: d === dossierVu }, `${n} (${compte(d)})`))),
     h('p', { class: 'soft', style: 'margin:10px 0' }, vues.length ? 'Touche des images pour les sélectionner et les supprimer.' : 'Ce dossier est vide.'),
     h('div', { class: 'grid' }, vues.slice(0, combien).map(i => h('button', { class: sel.has(i) ? 'on' : '', 'aria-pressed': sel.has(i), 'aria-label': 'Image ' + i.split('/').pop(), onclick: e => { const b = e.currentTarget; sel.has(i) ? sel.delete(i) : sel.add(i); b.classList.toggle('on'); b.setAttribute('aria-pressed', sel.has(i)); suppr.hidden = !sel.size; suppr.sur = 0; suppr.textContent = `Supprimer ${sel.size}`; } }, h('img', { src: `${RAW}/main/${enc(i)}`, loading: 'lazy', alt: '' })))), suppr,

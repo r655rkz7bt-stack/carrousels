@@ -4,7 +4,7 @@
   "jour": "2026-12-20",
   "n": 0,
   "creneau": "2026-12-20T12:46:00+01:00",
-  "etat": "attente",
+  "etat": "publie",
   "phrase": "get rich and disappear.",
   "groupe": "TikTok",
   "mots": 4,
@@ -39,7 +39,16 @@
   },
   "modele_legende": ".",
   "legende": ".\n\n#jais #manifestaton #quotes #aesthetic #tiger",
-  "images": 6
+  "images": 6,
+  "tiktok": {
+   "id": "p_inbox_url~v2.7721351071779801110",
+   "statut": "envoi",
+   "le": "2026-12-20T12:46:18.362545+01:00"
+  },
+  "publie_le": "2026-12-20T12:46:18.362545+01:00",
+  "heure": 12,
+  "jour_semaine": "dimanche",
+  "stats": {}
  },
  {
   "id": "c2-261220-02-6ce8",

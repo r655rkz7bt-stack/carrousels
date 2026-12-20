@@ -1195,7 +1195,7 @@
   "jour": "2026-12-20",
   "n": 7,
   "creneau": "2026-12-20T20:05:00+01:00",
-  "etat": "attente",
+  "etat": "publie",
   "phrase": "your comfort zone will kill you.",
   "groupe": "TikTok",
   "mots": 6,
@@ -1230,7 +1230,16 @@
   },
   "modele_legende": ".",
   "legende": ".\n\n#jais #manifestaton #quotes #aesthetic #tiger",
-  "images": 6
+  "images": 6,
+  "tiktok": {
+   "id": "p_inbox_url~v2.7721464560112191510",
+   "statut": "envoi",
+   "le": "2026-12-20T20:06:11.032363+01:00"
+  },
+  "publie_le": "2026-12-20T20:06:11.032363+01:00",
+  "heure": 20,
+  "jour_semaine": "dimanche",
+  "stats": {}
  },
  {
   "id": "261220-09-7405",

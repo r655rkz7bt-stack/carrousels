@@ -1145,7 +1145,7 @@
   "jour": "2026-12-20",
   "n": 6,
   "creneau": "2026-12-20T19:01:00+01:00",
-  "etat": "attente",
+  "etat": "refuse",
   "phrase": "winning isn't for everyone.",
   "groupe": "TikTok",
   "mots": 4,
@@ -1229,7 +1229,7 @@
   "jour": "2026-12-20",
   "n": 8,
   "creneau": "2026-12-20T22:01:00+01:00",
-  "etat": "attente",
+  "etat": "refuse",
   "phrase": "you will never be ready. just start.",
   "groupe": "TikTok",
   "mots": 7,
@@ -1271,7 +1271,7 @@
   "jour": "2026-12-20",
   "n": 9,
   "creneau": "2026-12-20T23:35:00+01:00",
-  "etat": "attente",
+  "etat": "refuse",
   "phrase": "your next move matters more than your last mistake.",
   "groupe": "TikTok",
   "mots": 9,
@@ -2155,6 +2155,132 @@
    "lumiere": 76,
    "saturation": 56,
    "chaleur": 56
+  },
+  "modele_legende": ".",
+  "legende": ".\n\n#jais #manifestaton #quotes #aesthetic #tiger",
+  "images": 6
+ },
+ {
+  "id": "261220-07-cceb",
+  "jour": "2026-12-20",
+  "n": 6,
+  "creneau": "2026-12-20T19:01:00+01:00",
+  "etat": "attente",
+  "phrase": "f$ck em i got dreams to chase.",
+  "groupe": "TikTok",
+  "mots": 7,
+  "phrase_deja_vue": 0,
+  "tigre": "images/tigres/2390de2dc78f.jpg",
+  "photos": [
+   "images/photos/d808685bc350.jpg",
+   "images/photos/a1c4ec39e5e8.jpg",
+   "images/photos/cad2110bcc12.jpg",
+   "images/photos/747a1480b406.jpg",
+   "images/photos/b3043dbb0d94.jpg"
+  ],
+  "themes": [
+   "mélange",
+   "mélange",
+   "mélange",
+   "mélange",
+   "mélange"
+  ],
+  "styles": [
+   "moody_desaturated",
+   "bw_high_contrast",
+   "cool_editorial",
+   "bw_high_contrast",
+   "warm_vintage_dark"
+  ],
+  "mise_en_page": "encadre",
+  "mesures": {
+   "lumiere": 121,
+   "saturation": 26,
+   "chaleur": 25
+  },
+  "modele_legende": ".",
+  "legende": ".\n\n#jais #manifestaton #quotes #aesthetic #tiger",
+  "images": 6
+ },
+ {
+  "id": "261220-09-74ae",
+  "jour": "2026-12-20",
+  "n": 8,
+  "creneau": "2026-12-20T22:01:00+01:00",
+  "etat": "attente",
+  "phrase": "don't tell people your plans. show them your results.",
+  "groupe": "TikTok",
+  "mots": 9,
+  "phrase_deja_vue": 0,
+  "tigre": "images/tigres/b109976a1e61.jpg",
+  "photos": [
+   "images/photos/570222d5f01a.jpg",
+   "images/photos/a634e5b19dcb.jpg",
+   "images/photos/48392cdc1dff.jpg",
+   "images/photos/a62d2179eabf.jpg",
+   "images/photos/febdcb150207.jpg"
+  ],
+  "themes": [
+   "mélange",
+   "mélange",
+   "mélange",
+   "mélange",
+   "mélange"
+  ],
+  "styles": [
+   "moody_desaturated",
+   "cool_editorial",
+   "bw_high_contrast",
+   "moody_desaturated",
+   "warm_vintage_dark"
+  ],
+  "mise_en_page": "encadre",
+  "mesures": {
+   "lumiere": 48,
+   "saturation": 43,
+   "chaleur": 42
+  },
+  "modele_legende": ".",
+  "legende": ".\n\n#jais #manifestaton #quotes #aesthetic #tiger",
+  "images": 6
+ },
+ {
+  "id": "261220-10-cf9a",
+  "jour": "2026-12-20",
+  "n": 9,
+  "creneau": "2026-12-20T23:35:00+01:00",
+  "etat": "attente",
+  "phrase": "winning is everything.",
+  "groupe": "TikTok",
+  "mots": 3,
+  "phrase_deja_vue": 0,
+  "tigre": "images/tigres/21926f3f360a.jpg",
+  "photos": [
+   "images/photos/720b0e8bf025.jpg",
+   "images/photos/aa6e3e429df9.jpg",
+   "images/photos/8f20600bcd1c.jpg",
+   "images/photos/e87ee3ec10e4.jpg",
+   "images/photos/c69281a82ac6.jpg"
+  ],
+  "themes": [
+   "mélange",
+   "mélange",
+   "mélange",
+   "mélange",
+   "mélange"
+  ],
+  "styles": [
+   "bw_high_contrast",
+   "warm_vintage_dark",
+   "bw_high_contrast",
+   "bw_soft_film",
+   "moody_desaturated"
+  ],
+  "mise_en_page": "encadre",
+  "mesures": {
+   "lumiere": 152,
+   "saturation": 8,
+   "chaleur": 3
   },
   "modele_legende": ".",
   "legende": ".\n\n#jais #manifestaton #quotes #aesthetic #tiger",

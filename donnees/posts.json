@@ -978,7 +978,7 @@
   "jour": "2026-12-20",
   "n": 3,
   "creneau": "2026-12-20T14:30:00+01:00",
-  "etat": "attente",
+  "etat": "publie",
   "phrase": "what you think you become.",
   "groupe": "TikTok",
   "mots": 5,
@@ -1013,7 +1013,16 @@
   },
   "modele_legende": ".",
   "legende": ".\n\n#jais #manifestaton #quotes #aesthetic #tiger",
-  "images": 6
+  "images": 6,
+  "tiktok": {
+   "id": "p_inbox_url~v2.7721378321162176534",
+   "statut": "envoi",
+   "le": "2026-12-20T14:31:34.368074+01:00"
+  },
+  "publie_le": "2026-12-20T14:31:34.368074+01:00",
+  "heure": 14,
+  "jour_semaine": "dimanche",
+  "stats": {}
  },
  {
   "id": "261220-05-d42d",

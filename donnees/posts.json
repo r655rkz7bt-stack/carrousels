@@ -1078,12 +1078,12 @@
   "jour_semaine": "dimanche",
   "stats": {
    "dernier": {
-    "vues": 784,
+    "vues": 785,
     "likes": 29,
     "commentaires": 0,
     "partages": 0
    },
-   "maj": "2026-12-21T15:39:22.992329+01:00",
+   "maj": "2026-12-21T21:40:10.241835+01:00",
    "24": {
     "vues": 784,
     "likes": 29,
@@ -2030,12 +2030,12 @@
   "jour_semaine": "lundi",
   "stats": {
    "dernier": {
-    "vues": 339,
-    "likes": 25,
+    "vues": 796,
+    "likes": 110,
     "commentaires": 0,
     "partages": 0
    },
-   "maj": "2026-12-21T15:39:22.992329+01:00"
+   "maj": "2026-12-21T21:40:10.241835+01:00"
   }
  },
  {
@@ -2318,7 +2318,7 @@
   "images": 6,
   "tiktok": {
    "id": "p_inbox_url~v2.7721859843057567766",
-   "statut": "envoi",
+   "statut": "brouillon",
    "le": "2026-12-21T21:40:10.241835+01:00"
   },
   "publie_le": "2026-12-21T21:40:10.241835+01:00",

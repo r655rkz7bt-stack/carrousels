@@ -128,11 +128,21 @@ async function decider(ids, choix, btn) {
   });
 }
 const url = (p, f) => `${RAW}/publication/${p.id}/${f}.jpg`;
-function ouvrir(p) {
+function ouvrir(p, enLigne = true) {     // plus en ligne : seule la vignette reste, mais on peut encore retraiter
   const d = $('dlg'), im = Array.from({ length: p.images }, (_, i) => i + 1);
-  d.replaceChildren(h('div', { class: 'row', style: 'position:sticky;top:0;margin-bottom:12px' }, h('button', { class: 'alt', style: 'background:var(--bg)', onclick: () => d.close() }, 'Fermer'), h('button', { onclick: e => enregistrer(p, e.currentTarget) }, 'Enregistrer les images')),
-    h('h3', { style: 'margin-bottom:6px' }, p.phrase), h('p', { class: 'soft', style: 'white-space:pre-wrap' }, p.legende), h('div', { class: 'full' }, im.map(i => h('img', { src: url(p, i), loading: 'lazy', alt: `Image ${i}` }))));
+  d.replaceChildren(h('div', { class: 'row', style: 'position:sticky;top:0;margin-bottom:12px' }, h('button', { class: 'alt', style: 'background:var(--bg)', onclick: () => d.close() }, 'Fermer'), enLigne ? h('button', { onclick: e => enregistrer(p, e.currentTarget) }, 'Enregistrer les images') : '',
+      h('button', { class: 'alt', style: 'background:var(--bg)', onclick: e => retraiter(p, e.currentTarget) }, 'Retraiter')),
+    h('h3', { style: 'margin-bottom:6px' }, p.phrase), h('p', { class: 'soft', style: 'white-space:pre-wrap' }, p.legende), h('div', { class: 'full' }, enLigne ? im.map(i => h('img', { src: url(p, i), loading: 'lazy', alt: `Image ${i}` })) : h('img', { src: `${RAW}/publication/vignettes/${p.id}.jpg`, alt: 'Première image' })));
   d.showModal();
+}
+// Mêmes tigre, phrase et photos, autre traitement d'image : le robot en fait une nouvelle version et l'envoie sur TikTok.
+async function retraiter(p, btn) {
+  if (!jeton) return connexion();
+  await agir(btn, async () => {
+    const ids = await lire('retraiter.json').then(r => r.ids || []).catch(() => []);
+    await ecrire(`Retraiter : ${p.phrase}`, [fichier('retraiter.json', { ids: [...ids.filter(i => i !== p.id), p.id].slice(-20) })]);
+    $('dlg').close(); say('Nouvelle version en préparation, avec un autre traitement des images. Elle arrive dans la File et part sur TikTok dans quelques minutes.', 8000);
+  });
 }
 // Menu de partage de l'iPad : toutes les images partent dans Photos d'un coup.
 async function enregistrer(p, btn) {
@@ -149,7 +159,7 @@ function carte(p) {
   const mot = p.etat !== 'attente' ? ETATS[p.etat] : choix === 'maintenant' ? 'Maintenant' : choix === 'ok' || !reg.validation ? 'Prêt' : 'À valider';
   const s = p.stats?.dernier;
   return h('article', { class: 'post', style: p.etat === 'publie' ? 'opacity:.5' : '' }, h('header', {}, h('h3', {}, p.phrase), h('span', { class: 'tag' + (mot === 'À valider' || p.etat === 'erreur' ? ' hot' : '') }, `${heure(p.publie_le || p.creneau)}, ${mot.toLowerCase()}`)),
-    enLigne ? h('div', { class: 'band' }, h('img', { src: url(p, 'bande'), loading: 'lazy', alt: 'Aperçu des images du carrousel', onclick: () => ouvrir(p) })) : h('div', { class: 'band' }, h('img', { src: `${RAW}/publication/vignettes/${p.id}.jpg`, loading: 'lazy', style: 'height:110px', alt: 'Première image' })),
+    enLigne ? h('div', { class: 'band' }, h('img', { src: url(p, 'bande'), loading: 'lazy', alt: 'Aperçu des images du carrousel', onclick: () => ouvrir(p) })) : h('div', { class: 'band' }, h('img', { src: `${RAW}/publication/vignettes/${p.id}.jpg`, loading: 'lazy', style: 'height:110px', alt: 'Première image', onclick: () => ouvrir(p, false) })),
     p.compte ? h('p', { class: 'soft', style: 'margin-top:10px' }, 'Compte TikTok : ' + nomCompte(p.compte)) : '',
     p.erreur ? h('p', { class: 'soft', style: 'margin-top:10px' }, p.erreur) : '', s ? h('p', { class: 'soft', style: 'margin:10px 0 0' }, `${fmt(s.vues)} vues, ${fmt(s.likes)} likes, ${fmt(s.partages)} partages, ${fmt(s.enregistrements)} enregistrements`) : '',
     p.lien ? h('p', { style: 'margin:8px 0 0' }, h('a', { href: p.lien, target: '_blank', rel: 'noopener' }, 'Voir sur Instagram')) : '',

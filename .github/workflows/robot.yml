@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['reglages.json', 'reglages-c2.json', 'reglages-c3.json', 'phrases.txt', 'decisions.json', 'relance.json', 'images/**', 'tiktok/**']
+    paths: ['reglages.json', 'reglages-c2.json', 'reglages-c3.json', 'phrases.txt', 'decisions.json', 'relance.json', 'retraiter.json', 'images/**', 'tiktok/**']
 permissions:
   contents: write
   actions: write
@@ -53,7 +53,7 @@ jobs:
           fin=$((SECONDS + 340 * 60)); avant=
           while [ $SECONDS -lt $fin ]; do
             git pull -q --rebase origin main || true
-            change=; [ -n "$avant" ] && change=$(git diff --name-only "$avant" HEAD -- reglages.json reglages-c2.json reglages-c3.json phrases.txt decisions.json relance.json images tiktok)
+            change=; [ -n "$avant" ] && change=$(git diff --name-only "$avant" HEAD -- reglages.json reglages-c2.json reglages-c3.json phrases.txt decisions.json relance.json retraiter.json images tiktok)
             # une reconnexion change les secrets : on s'arrête pour que le passage suivant (déjà demandé) les lise
             [ -n "$avant" ] && [ -n "$(git diff --name-only "$avant" HEAD -- connexion.json)" ] && break
             # le compte principal, puis les comptes TikTok en plus (c2, c3), l'un après l'autre : jamais deux envois en même temps

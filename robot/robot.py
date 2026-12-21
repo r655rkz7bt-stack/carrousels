@@ -153,9 +153,10 @@ def choisir(tigres, photos, phrases):
     random.shuffle(retenues)
     return tigre, phrase, retenues, compte.get(phrase, 0)
 
-def creer(jour, n, quand, tigres, photos, phrases):
+def creer(jour, n, quand, tigres, photos, phrases, avant=None):
+    """avant : un carrousel déjà fait à retraiter. Mêmes tigre, phrase et photos ; autres couleurs, cadrage et grain."""
     import rendu
-    tigre, phrase, retenues, deja = choisir(tigres, photos, phrases)
+    tigre, phrase, retenues, deja = (avant['tigre'], avant['phrase'], list(zip(avant['photos'], avant['themes'])), 0) if avant else choisir(tigres, photos, phrases)
     ident = f"{COMPTE + '-' if COMPTE else ''}{jour:%y%m%d}-{n + 1:02d}-{random.randrange(16**4):04x}"
     tmp = RACINE / 'rendus' / '_tmp'; tmp.mkdir(exist_ok=True)
     try:
@@ -164,8 +165,9 @@ def creer(jour, n, quand, tigres, photos, phrases):
             chemins.append(str(extraire(nom, tmp / f'{i}{Path(nom).suffix}')))
             try: rendu.Image.open(chemins[-1]).convert('RGB')
             except Exception: ignorees.add(nom); raise RuntimeError(f'Image illisible, à supprimer : {nom}')
-        encadre = {'encadre': True, 'plein': False}.get(reg['mise_en_page'], random.random() < .5)
+        encadre = avant['mise_en_page'] == 'encadre' if avant else {'encadre': True, 'plein': False}.get(reg['mise_en_page'], random.random() < .5)
         styles = [s for s in reg['styles'] if s in rendu.STYLES] or rendu.STYLES
+        if avant: styles = [s for s in rendu.STYLES if s not in avant['styles']] or [s for s in rendu.STYLES if s not in avant['styles'][:1]]
         tires, vignette = rendu.creer_carrousel(chemins[0], phrase, chemins[1:], str(RENDUS / ident), encadre, styles)
         (RENDUS / 'vignettes').mkdir(exist_ok=True); vignette.save(RENDUS / 'vignettes' / f'{ident}.jpg', quality=78)
         mesures = rendu.mesurer(chemins[0])
@@ -173,7 +175,7 @@ def creer(jour, n, quand, tigres, photos, phrases):
     modele = random.choice(reg['legendes'] or ['{phrase}'])
     legende = (modele.replace('{phrase}', phrase) + '\n\n' + ' '.join(reg['hashtags'][:5])).strip()
     posts.append({'id': ident, 'jour': f'{jour:%F}', 'n': n, 'creneau': quand.isoformat(), 'etat': 'attente',
-                  'phrase': phrase, 'groupe': dict(phrases)[phrase], 'mots': len(phrase.split()), 'phrase_deja_vue': deja,
+                  'phrase': phrase, 'groupe': avant['groupe'] if avant else dict(phrases)[phrase], **({'refait_de': avant['id']} if avant else {}), 'mots': len(phrase.split()), 'phrase_deja_vue': deja,
                   'tigre': tigre, 'photos': [p for p, _ in retenues], 'themes': [t for _, t in retenues],
                   'styles': tires, 'mise_en_page': 'encadre' if encadre else 'plein', 'mesures': mesures,
                   'modele_legende': modele, 'legende': legende, 'images': len(retenues) + 1})
@@ -194,12 +196,20 @@ def preparer(t):
     if sum(map(len, photos.values())) < n: messages.append(f'Il faut au moins {n} photos dans l’onglet Images.')
     if not phrases: messages.append('La réserve de phrases est vide.')
     elif etat['phrases_neuves'] < 15: messages.append(f"Plus que {etat['phrases_neuves']} phrases jamais utilisées. Pense à en ajouter.")
+    # « Retraiter » demandé depuis la page : une nouvelle version, à poster tout de suite
+    faits = etat.setdefault('retraites', [])
+    for i in lire('retraiter.json', {}).get('ids', []):
+        avant = next((p for p in posts if p['id'] == i), None)
+        if i in faits or not avant: continue
+        faits.append(i); del faits[:-50]          # noté avant d'essayer : une image illisible ne bloque pas le robot en boucle
+        try: creer(t, -1, t, [], {}, phrases, avant); change = True
+        except RuntimeError as e: messages.append(f"« {avant['phrase']} » n’a pas pu être retraité : {e}")
     crees = 0
     for decalage in (0, 1):
         jour = (t + timedelta(days=decalage)).replace(hour=12, minute=0, second=0, microsecond=0)
         heures = creneaux(jour)
         for p in posts:
-            if p['jour'] != f'{jour:%F}' or p['etat'] != 'attente': continue
+            if p['jour'] != f'{jour:%F}' or p['etat'] != 'attente' or p.get('refait_de'): continue
             if p['n'] >= len(heures): p['etat'] = 'annule'
             elif date(p['creneau']) > t and heures[p['n']] > t: p['creneau'] = heures[p['n']].isoformat()
         pris = {p['n'] for p in posts if p['jour'] == f'{jour:%F}' and p['etat'] in ('attente', 'envoi', 'publie', 'erreur', 'perime')}

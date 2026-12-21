@@ -2280,7 +2280,7 @@
   "jour": "2026-12-21",
   "n": 8,
   "creneau": "2026-12-21T21:40:00+01:00",
-  "etat": "attente",
+  "etat": "publie",
   "phrase": "i don't want normal life sorry.",
   "groupe": "TikTok",
   "mots": 6,
@@ -2315,7 +2315,16 @@
   },
   "modele_legende": ".",
   "legende": ".\n\n#jais #manifestaton #quotes #aesthetic #tiger",
-  "images": 6
+  "images": 6,
+  "tiktok": {
+   "id": "p_inbox_url~v2.7721859843057567766",
+   "statut": "envoi",
+   "le": "2026-12-21T21:40:10.241835+01:00"
+  },
+  "publie_le": "2026-12-21T21:40:10.241835+01:00",
+  "heure": 21,
+  "jour_semaine": "lundi",
+  "stats": {}
  },
  {
   "id": "261221-10-7fee",

@@ -2852,7 +2852,7 @@
   "jour": "2026-12-21",
   "n": -1,
   "creneau": "2026-12-21T12:59:20.989210+01:00",
-  "etat": "attente",
+  "etat": "publie",
   "phrase": "brick by brick.",
   "groupe": "TikTok",
   "refait_de": "261221-02-c396",
@@ -2888,6 +2888,15 @@
   },
   "modele_legende": ".",
   "legende": ".\n\n#jais #manifestaton #quotes #aesthetic #tiger",
-  "images": 6
+  "images": 6,
+  "tiktok": {
+   "id": "p_inbox_url~v2.7721725388031969302",
+   "statut": "envoi",
+   "le": "2026-12-21T12:59:20.989210+01:00"
+  },
+  "publie_le": "2026-12-21T12:59:20.989210+01:00",
+  "heure": 12,
+  "jour_semaine": "lundi",
+  "stats": {}
  }
 ]

@@ -2078,7 +2078,15 @@
   "publie_le": "2026-12-21T15:56:00.300649+01:00",
   "heure": 15,
   "jour_semaine": "lundi",
-  "stats": {}
+  "stats": {
+   "dernier": {
+    "vues": 1,
+    "likes": 0,
+    "commentaires": 0,
+    "partages": 0
+   },
+   "maj": "2026-12-21T16:57:07.308695+01:00"
+  }
  },
  {
   "id": "261221-06-95db",

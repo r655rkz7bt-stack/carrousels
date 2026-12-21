@@ -51,7 +51,15 @@
   "publie_le": "2026-12-21T11:09:27.592464+01:00",
   "heure": 11,
   "jour_semaine": "lundi",
-  "stats": {}
+  "stats": {
+   "dernier": {
+    "vues": 0,
+    "likes": 0,
+    "commentaires": 0,
+    "partages": 0
+   },
+   "maj": "2026-12-21T12:26:21.714266+01:00"
+  }
  },
  {
   "id": "c3-261221-02-7579",

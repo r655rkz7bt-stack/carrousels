@@ -6,7 +6,7 @@ l'envoie en brouillon sur le compte TikTok des méditations (secret TIKTOK_MEDIT
 
 python robot/meditation.py --verifier : dit seulement s'il y a un créneau à faire (pour sauter l'installation sinon).
 """
-import base64, json, os, random, subprocess, sys, threading, time, urllib.request
+import base64, json, os, random, re, subprocess, sys, threading, time, urllib.request
 from datetime import datetime, timedelta
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -68,7 +68,7 @@ def fabriquer(video, sortie):
         attendre('http://127.0.0.1:1919/v2/capabilities', 900)
         with sync_playwright() as p:
             nav = p.chromium.launch(executable_path=os.environ.get('CHROME') or None); page = nav.new_page()
-            page.goto('http://127.0.0.1:8000/?zonos=http://127.0.0.1:1919'); page.wait_for_timeout(3000)
+            page.goto('http://127.0.0.1:8000/?robot=1&zonos=http://127.0.0.1:1919')   # robot : vidéo fabriquée hors temps réel (son Opus, repassé en AAC ci-dessous); page.wait_for_timeout(3000)
             page.set_input_files('#fVoix', VOIX); page.wait_for_timeout(2000)
             page.fill('#rep', json.dumps({'videos': [video]}, ensure_ascii=False)); page.dispatch_event('#rep', 'input'); page.wait_for_timeout(1500)
             page.click('#exp')
@@ -86,6 +86,9 @@ def fabriquer(video, sortie):
     brut = Path('/tmp/studio.mp4'); brut.write_bytes(base64.b64decode(octets))
     # le studio sort du son Opus ; TikTok veut de l'AAC
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(brut), '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', str(sortie)], check=True)
+    # la musique ne s'arrête jamais : un long silence veut dire une vidéo cassée (le 21/12 : 30 s figées et muettes à la fin)
+    trous = re.findall(r'silence_duration: ([\d.]+)', subprocess.run(['ffmpeg', '-i', str(sortie), '-af', 'silencedetect=n=-50dB:d=6', '-f', 'null', '-'], capture_output=True, text=True).stderr)
+    if trous: raise RuntimeError(f'vidéo cassée : {float(max(trous, key=float)):.0f} s de silence')
     return sortie
 
 

@@ -1,5 +1,5 @@
 {
- "suivant": 4,
+ "suivant": 5,
  "faites": [
   {
    "creneau": "2026-12-19T18:30:00+01:00",
@@ -31,6 +31,14 @@
    "titre": "Le dîner avec tes amies",
    "musique": "solar-eclipse_Cvh9fqJR.mp3",
    "id": "v_inbox_file~v2.7721483286836693014",
+   "statut": "brouillon"
+  },
+  {
+   "creneau": "2026-12-21T18:30:00+01:00",
+   "n": 5,
+   "titre": "La clé de ton appartement",
+   "musique": "jaded_GEZS8DnI.mp3",
+   "id": "v_inbox_file~v2.7721808343237478422",
    "statut": "brouillon"
   }
  ],

@@ -66,7 +66,7 @@
   "jour": "2026-12-21",
   "n": 1,
   "creneau": "2026-12-21T22:01:00+01:00",
-  "etat": "attente",
+  "etat": "publie",
   "phrase": "i can't lose im chosen.",
   "groupe": "TikTok",
   "mots": 5,
@@ -101,7 +101,16 @@
   },
   "modele_legende": ".",
   "legende": ".\n\n#jais #manifestaton #quotes #aesthetic #tiger",
-  "images": 6
+  "images": 6,
+  "tiktok": {
+   "id": "p_inbox_url~v2.7721865653577484310",
+   "statut": "envoi",
+   "le": "2026-12-21T22:02:37.131640+01:00"
+  },
+  "publie_le": "2026-12-21T22:02:37.131640+01:00",
+  "heure": 22,
+  "jour_semaine": "lundi",
+  "stats": {}
  },
  {
   "id": "c3-261222-01-443a",

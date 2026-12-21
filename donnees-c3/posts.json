@@ -4,7 +4,7 @@
   "jour": "2026-12-21",
   "n": 0,
   "creneau": "2026-12-21T11:08:00+01:00",
-  "etat": "attente",
+  "etat": "publie",
   "phrase": "i can and i will.",
   "groupe": "TikTok",
   "mots": 5,
@@ -39,7 +39,16 @@
   },
   "modele_legende": ".",
   "legende": ".\n\n#jais #manifestaton #quotes #aesthetic #tiger",
-  "images": 6
+  "images": 6,
+  "tiktok": {
+   "id": "p_inbox_url~v2.7721697251273246742",
+   "statut": "envoi",
+   "le": "2026-12-21T11:09:27.592464+01:00"
+  },
+  "publie_le": "2026-12-21T11:09:27.592464+01:00",
+  "heure": 11,
+  "jour_semaine": "lundi",
+  "stats": {}
  },
  {
   "id": "c3-261221-02-7579",

@@ -206,5 +206,89 @@
   "modele_legende": ".",
   "legende": ".\n\n#jais #manifestaton #quotes #aesthetic #tiger",
   "images": 6
+ },
+ {
+  "id": "c3-261223-01-fa77",
+  "jour": "2026-12-23",
+  "n": 0,
+  "creneau": "2026-12-23T12:11:00+01:00",
+  "etat": "attente",
+  "phrase": "offline is the new luxury.",
+  "groupe": "TikTok",
+  "mots": 5,
+  "phrase_deja_vue": 0,
+  "tigre": "images/tigres/d4a124b29ccb.jpg",
+  "photos": [
+   "images/photos/65b50031171d.jpg",
+   "images/photos/f123dc4c984f.jpg",
+   "images/photos/23c790828491.jpg",
+   "images/photos/288bd1b24b4d.jpg",
+   "images/photos/b05f6eaee8c1.jpg"
+  ],
+  "themes": [
+   "mélange",
+   "mélange",
+   "mélange",
+   "mélange",
+   "mélange"
+  ],
+  "styles": [
+   "warm_vintage_dark",
+   "cool_editorial",
+   "moody_desaturated",
+   "bw_soft_film",
+   "warm_vintage_dark"
+  ],
+  "mise_en_page": "encadre",
+  "mesures": {
+   "lumiere": 183,
+   "saturation": 55,
+   "chaleur": 55
+  },
+  "modele_legende": ".",
+  "legende": ".\n\n#jais #manifestaton #quotes #aesthetic #tiger",
+  "images": 6
+ },
+ {
+  "id": "c3-261223-02-49f5",
+  "jour": "2026-12-23",
+  "n": 1,
+  "creneau": "2026-12-23T18:40:00+01:00",
+  "etat": "attente",
+  "phrase": "always do your best. don't let the pressure make you panic.",
+  "groupe": "TikTok",
+  "mots": 11,
+  "phrase_deja_vue": 0,
+  "tigre": "images/tigres/ffd83493775f.jpg",
+  "photos": [
+   "images/photos/IMG_2225.jpeg",
+   "images/photos/36457edb4590.jpg",
+   "images/photos/425c7f3968a2.jpg",
+   "images/photos/58c12a4c8fd1.jpg",
+   "images/photos/7e69d61c4ae4.jpg"
+  ],
+  "themes": [
+   "mélange",
+   "mélange",
+   "mélange",
+   "mélange",
+   "mélange"
+  ],
+  "styles": [
+   "bw_soft_film",
+   "cool_editorial",
+   "bw_high_contrast",
+   "bw_soft_film",
+   "warm_vintage_dark"
+  ],
+  "mise_en_page": "encadre",
+  "mesures": {
+   "lumiere": 174,
+   "saturation": 11,
+   "chaleur": 8
+  },
+  "modele_legende": ".",
+  "legende": ".\n\n#jais #manifestaton #quotes #aesthetic #tiger",
+  "images": 6
  }
 ]

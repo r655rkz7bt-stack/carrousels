@@ -12,7 +12,7 @@
  },
  "phrases_neuves": 75,
  "messages": [],
- "tour": "2026-12-21T12:56:39.857956+01:00",
+ "tour": "2026-12-21T12:59:20.989210+01:00",
  "jeton": {
   "empreinte": "aefe7a07b6",
   "maj": "2026-12-17T23:45:32.255962+01:00",
@@ -30,5 +30,7 @@
   "prefixe": "https://raw.githubusercontent.com/r655rkz7bt-stack/carrousels/publication/",
   "nom": "Jais"
  },
- "retraites": []
+ "retraites": [
+  "261221-02-c396"
+ ]
 }

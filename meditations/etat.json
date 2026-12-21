@@ -1,5 +1,5 @@
 {
- "suivant": 5,
+ "suivant": 6,
  "faites": [
   {
    "creneau": "2026-12-19T18:30:00+01:00",
@@ -39,6 +39,14 @@
    "titre": "La clé de ton appartement",
    "musique": "jaded_GEZS8DnI.mp3",
    "id": "v_inbox_file~v2.7721808343237478422",
+   "statut": "brouillon"
+  },
+  {
+   "creneau": "2026-12-21T21:30:00+01:00",
+   "n": 6,
+   "titre": "Le billet sans comparer",
+   "musique": "solar-eclipse_Cvh9fqJR.mp3",
+   "id": "v_inbox_file~v2.7721854895091042326",
    "statut": "brouillon"
   }
  ],

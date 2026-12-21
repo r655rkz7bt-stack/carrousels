@@ -2150,7 +2150,7 @@
   "jour": "2026-12-21",
   "n": 6,
   "creneau": "2026-12-21T18:25:00+01:00",
-  "etat": "attente",
+  "etat": "publie",
   "phrase": "don't fck with my aura.",
   "groupe": "TikTok",
   "mots": 5,
@@ -2185,7 +2185,16 @@
   },
   "modele_legende": ".",
   "legende": ".\n\n#jais #manifestaton #quotes #aesthetic #tiger",
-  "images": 6
+  "images": 6,
+  "tiktok": {
+   "id": "p_inbox_url~v2.7721809565348022294",
+   "statut": "envoi",
+   "le": "2026-12-21T18:25:14.435809+01:00"
+  },
+  "publie_le": "2026-12-21T18:25:14.435809+01:00",
+  "heure": 18,
+  "jour_semaine": "lundi",
+  "stats": {}
  },
  {
   "id": "261221-08-da38",

@@ -128,7 +128,7 @@
   "jour": "2026-12-22",
   "n": 0,
   "creneau": "2026-12-22T14:24:00+01:00",
-  "etat": "attente",
+  "etat": "refuse",
   "phrase": "you will never be ready. just start.",
   "groupe": "TikTok",
   "mots": 7,
@@ -170,7 +170,7 @@
   "jour": "2026-12-22",
   "n": 1,
   "creneau": "2026-12-22T22:05:00+01:00",
-  "etat": "attente",
+  "etat": "refuse",
   "phrase": "don't spend your life watching other people live theirs.",
   "groupe": "TikTok",
   "mots": 9,
@@ -212,7 +212,7 @@
   "jour": "2026-12-23",
   "n": 0,
   "creneau": "2026-12-23T12:11:00+01:00",
-  "etat": "attente",
+  "etat": "refuse",
   "phrase": "offline is the new luxury.",
   "groupe": "TikTok",
   "mots": 5,
@@ -254,7 +254,7 @@
   "jour": "2026-12-23",
   "n": 1,
   "creneau": "2026-12-23T18:40:00+01:00",
-  "etat": "attente",
+  "etat": "refuse",
   "phrase": "always do your best. don't let the pressure make you panic.",
   "groupe": "TikTok",
   "mots": 11,
@@ -289,6 +289,174 @@
   },
   "modele_legende": ".",
   "legende": ".\n\n#jais #manifestaton #quotes #aesthetic #tiger",
+  "images": 6
+ },
+ {
+  "id": "c3-261222-01-2385",
+  "jour": "2026-12-22",
+  "n": 0,
+  "creneau": "2026-12-22T14:24:00+01:00",
+  "etat": "attente",
+  "phrase": "they said impossible. i said watch me.",
+  "groupe": "TikTok",
+  "mots": 7,
+  "phrase_deja_vue": 0,
+  "tigre": "images/tigres/1ea2cf59cc90.jpg",
+  "photos": [
+   "images/photos/3fd61a53377b.jpg",
+   "images/photos/86a619086ac9.jpg",
+   "images/photos/6a3f094fb9b8.jpg",
+   "images/photos/4a98ad93cc03.jpg",
+   "images/photos/c3e2c03778b4.jpg"
+  ],
+  "themes": [
+   "mélange",
+   "mélange",
+   "mélange",
+   "mélange",
+   "mélange"
+  ],
+  "styles": [
+   "moody_desaturated",
+   "moody_desaturated",
+   "bw_high_contrast",
+   "warm_vintage_dark",
+   "moody_desaturated"
+  ],
+  "mise_en_page": "encadre",
+  "mesures": {
+   "lumiere": 109,
+   "saturation": 34,
+   "chaleur": -18
+  },
+  "modele_legende": ".",
+  "legende": ".\n\n#jais #manifestation #quotes #aesthetic #tiger",
+  "images": 6
+ },
+ {
+  "id": "c3-261222-02-7926",
+  "jour": "2026-12-22",
+  "n": 1,
+  "creneau": "2026-12-22T22:05:00+01:00",
+  "etat": "attente",
+  "phrase": "to be ballin, you gotta b-all-in",
+  "groupe": "TikTok",
+  "mots": 6,
+  "phrase_deja_vue": 0,
+  "tigre": "images/tigres/IMG_2401.jpeg",
+  "photos": [
+   "images/photos/9a2e01be5748.jpg",
+   "images/photos/15963b7b50ca.jpg",
+   "images/photos/dd1cda74deb5.jpg",
+   "images/photos/f9e5d90cb2d5.jpg",
+   "images/photos/3c070d3e145d.jpg"
+  ],
+  "themes": [
+   "mélange",
+   "mélange",
+   "mélange",
+   "mélange",
+   "mélange"
+  ],
+  "styles": [
+   "bw_soft_film",
+   "warm_vintage_dark",
+   "moody_desaturated",
+   "cool_editorial",
+   "cool_editorial"
+  ],
+  "mise_en_page": "encadre",
+  "mesures": {
+   "lumiere": 115,
+   "saturation": 48,
+   "chaleur": 44
+  },
+  "modele_legende": ".",
+  "legende": ".\n\n#jais #manifestation #quotes #aesthetic #tiger",
+  "images": 6
+ },
+ {
+  "id": "c3-261223-01-e5eb",
+  "jour": "2026-12-23",
+  "n": 0,
+  "creneau": "2026-12-23T12:11:00+01:00",
+  "etat": "attente",
+  "phrase": "it always seems impossible until it's done.",
+  "groupe": "TikTok",
+  "mots": 7,
+  "phrase_deja_vue": 0,
+  "tigre": "images/tigres/45489aeac95e.jpg",
+  "photos": [
+   "images/photos/c76218ccd722.jpg",
+   "images/photos/7c116665a933.jpg",
+   "images/photos/203c25558bc2.jpg",
+   "images/photos/9ccf6b0fc023.jpg",
+   "images/photos/165035ce7702.jpg"
+  ],
+  "themes": [
+   "mélange",
+   "mélange",
+   "mélange",
+   "mélange",
+   "mélange"
+  ],
+  "styles": [
+   "warm_vintage_dark",
+   "moody_desaturated",
+   "bw_soft_film",
+   "bw_soft_film",
+   "moody_desaturated"
+  ],
+  "mise_en_page": "encadre",
+  "mesures": {
+   "lumiere": 72,
+   "saturation": 0,
+   "chaleur": 0
+  },
+  "modele_legende": ".",
+  "legende": ".\n\n#jais #manifestation #quotes #aesthetic #tiger",
+  "images": 6
+ },
+ {
+  "id": "c3-261223-02-e9c4",
+  "jour": "2026-12-23",
+  "n": 1,
+  "creneau": "2026-12-23T18:40:00+01:00",
+  "etat": "attente",
+  "phrase": "no risk, no lambo.",
+  "groupe": "TikTok",
+  "mots": 4,
+  "phrase_deja_vue": 0,
+  "tigre": "images/tigres/5c513a8900d3.jpg",
+  "photos": [
+   "images/photos/7626ee683a17.jpg",
+   "images/photos/b3c290c462dd.jpg",
+   "images/photos/85ea3e627e41.jpg",
+   "images/photos/d316659eca69.jpg",
+   "images/photos/7b4333caf493.jpg"
+  ],
+  "themes": [
+   "mélange",
+   "mélange",
+   "mélange",
+   "mélange",
+   "mélange"
+  ],
+  "styles": [
+   "bw_soft_film",
+   "bw_soft_film",
+   "bw_soft_film",
+   "moody_desaturated",
+   "bw_high_contrast"
+  ],
+  "mise_en_page": "encadre",
+  "mesures": {
+   "lumiere": 36,
+   "saturation": 24,
+   "chaleur": 23
+  },
+  "modele_legende": ".",
+  "legende": ".\n\n#jais #manifestation #quotes #aesthetic #tiger",
   "images": 6
  }
 ]

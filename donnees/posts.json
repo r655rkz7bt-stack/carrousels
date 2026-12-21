@@ -1963,7 +1963,7 @@
   "jour": "2026-12-21",
   "n": 3,
   "creneau": "2026-12-21T14:31:00+01:00",
-  "etat": "attente",
+  "etat": "publie",
   "phrase": "god always has a plan.",
   "groupe": "TikTok",
   "mots": 5,
@@ -1998,7 +1998,16 @@
   },
   "modele_legende": ".",
   "legende": ".\n\n#jais #manifestaton #quotes #aesthetic #tiger",
-  "images": 6
+  "images": 6,
+  "tiktok": {
+   "id": "p_inbox_url~v2.7721749300254115862",
+   "statut": "envoi",
+   "le": "2026-12-21T14:31:08.269891+01:00"
+  },
+  "publie_le": "2026-12-21T14:31:08.269891+01:00",
+  "heure": 14,
+  "jour_semaine": "lundi",
+  "stats": {}
  },
  {
   "id": "261221-05-5485",

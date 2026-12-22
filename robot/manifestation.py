@@ -109,6 +109,8 @@ def choisir_photos(v, hasard=random):
     tok, ts, vs = clip()
     fs, E, LAB = empreintes(vs)
     ecrit = set(np.argsort(-(E @ textes(tok, ts, ['a photo with words and captions written on it', 'a screenshot with text']).T).max(1))[:len(fs) // 8].tolist())
+    Z = E @ textes(tok, ts, ['a photo with big text, words or a caption written on it', 'a photo of a person or a place']).T * 100
+    ecrit |= set(np.nonzero(np.exp(Z[:, 0]) / np.exp(Z).sum(1) > .9)[0].tolist())       # « woke up sexy… » passait au travers (22/12)
     recentes = {fs.index(f) for f in etat['photos_recentes'] if f in fs}
     interdit = ecrit | recentes
     rel = (E @ textes(tok, ts, v['images']['souhait']).T).max(1)
@@ -131,8 +133,8 @@ def choisir_photos(v, hasard=random):
     T = textes(tok, ts, v['images']['lignes'])
     for k in range(len(v['lignes'])):
         s = E @ T[k]
-        c = [int(i) for i in np.argsort(-s)[:80] if int(i) not in interdit and int(i) not in pris and int(i) not in cartes and libre(int(i), cartes + pile)][:4]
-        cartes.append(hasard.choice(c[:2]) if len(c) > 1 else c[0])
+        # toujours la photo la plus proche de la phrase, même si la pile ou le mur l'ont montrée (choix B du 22/12)
+        cartes.append(next(int(i) for i in np.argsort(-s) if int(i) not in interdit and int(i) not in cartes and libre(int(i), cartes)))
     return [fs[i] for i in pile], [fs[i] for i in mur], [fs[i] for i in cartes]
 
 def recadrer(noms, dossier):
@@ -154,10 +156,25 @@ def voix(phrases):
     p = m.create_voice_clone_prompt(ref_audio=(x, sr), x_vector_only_mode=True)
     out = []
     for k, t in enumerate(phrases):
-        torch.manual_seed(7)
-        w, s = m.generate_voice_clone(text=t, language='French', voice_clone_prompt=p)
-        f = TMP / f'voix{k:02d}.wav'; sf.write(f, w[0], s); out.append((f, len(w[0]) / s))
+        prises = []
+        for graine in GRAINES:
+            torch.manual_seed(graine)
+            w, s = m.generate_voice_clone(text=t, language='French', voice_clone_prompt=p)
+            prises.append((w[0], s, chute(w[0], s)))
+        md = np.median([len(y) / s for y, s, _ in prises])
+        y, s, _ = min([x for x in prises if .8 * md <= len(x[0]) / x[1] <= 1.25 * md] or prises, key=lambda x: x[2])
+        f = TMP / f'voix{k:02d}.wav'; sf.write(f, y, s); out.append((f, len(y) / s))
     return out
+
+GRAINES = (7, 1, 2, 3, 4, 5)     # 6 prises par phrase, on garde celle qui finit le plus bas (choix B du 22/12)
+
+def chute(y, sr):
+    """Note des 0,35 dernières secondes parlées / note moyenne de la phrase : plus c'est bas, plus la phrase descend à la fin."""
+    import librosa
+    f0, voise, _ = librosa.pyin(y, fmin=60, fmax=300, sr=sr, frame_length=1024, hop_length=256)
+    i = np.nonzero(voise)[0]
+    if len(i) < 4: return 9
+    return float(np.median(f0[i[-max(1, int(.35 * sr / 256)):]]) / np.median(f0[i]))
 
 
 def choisir_musique(dossier, derniere, hasard=random):
@@ -250,7 +267,7 @@ def creneau(maintenant):
     for hm in sorted(reg.get('heures', [])):
         h, m = map(int, hm.split(':'))
         t = maintenant.replace(hour=h, minute=m, second=0, microsecond=0)
-        if t - timedelta(minutes=25) <= maintenant < t + FENETRE and t.isoformat() not in faits: return t   # commencée 25 min avant : la vidéo met ~15 min
+        if t - timedelta(minutes=60) <= maintenant < t + FENETRE and t.isoformat() not in faits: return t   # commencée 1 h avant : la vidéo met ~35 min (6 prises de voix)
     return None
 
 def cles_tiktok():

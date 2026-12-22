@@ -403,7 +403,7 @@ function vueStudio() {
   // le robot voit ce fichier en moins de 2 min s'il tourne, sinon ce fichier le lance (meditation.yml)
   const generer = (i, btn) => agir(btn, async () => {
     await ecrire('Manifestation : générer maintenant', [fichier('meditations/maintenant.json', { texte: i, le: new Date().toISOString() })]);
-    say('C’est lancé. La vidéo arrive dans la boîte TikTok du compte des méditations dans 15 à 25 minutes.', 8000);
+    say('C’est lancé. La vidéo arrive dans la boîte TikTok du compte des méditations dans 40 à 60 minutes.', 8000);
   });
   return [h('h2', {}, 'Banque de textes'),
     h('p', { class: 'soft' }, `Colle ici la réponse JSON du prompt « banque de textes ». Le robot prend les textes dans l’ordre, un par créneau des méditations (Réglages). ${Math.max(0, med.banque.length - deb)} textes à venir.`),

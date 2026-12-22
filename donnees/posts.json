@@ -2284,12 +2284,12 @@
   "jour_semaine": "lundi",
   "stats": {
    "dernier": {
-    "vues": 783,
-    "likes": 81,
+    "vues": 787,
+    "likes": 82,
     "commentaires": 0,
     "partages": 3
    },
-   "maj": "2026-12-22T05:05:03.795034+01:00"
+   "maj": "2026-12-22T11:09:26.241590+01:00"
   }
  },
  {
@@ -3591,7 +3591,7 @@
   "images": 6,
   "tiktok": {
    "id": "p_inbox_url~v2.7722068312485726230",
-   "statut": "envoi",
+   "statut": "brouillon",
    "le": "2026-12-22T11:09:26.241590+01:00"
   },
   "publie_le": "2026-12-22T11:09:26.241590+01:00",

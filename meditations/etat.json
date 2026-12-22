@@ -73,10 +73,16 @@
    "musique": "jaded_GEZS8DnI.mp3",
    "id": "v_inbox_file~v2.7722114465088686102",
    "statut": "brouillon"
+  },
+  {
+   "creneau": "2026-12-22T14:00:00+01:00|c2",
+   "compte": "c2",
+   "statut": "erreur",
+   "erreur": "le compte Carrousels 2 n’est pas connecté à TikTok (Comptes)"
   }
  ],
  "essais": {
-  "2026-12-22T14:00:00+01:00|c2": 2
+  "2026-12-22T14:00:00+01:00|c2": 3
  },
  "banque_suivant": 1,
  "photos_recentes": [

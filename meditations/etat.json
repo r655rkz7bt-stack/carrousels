@@ -75,7 +75,9 @@
    "statut": "brouillon"
   }
  ],
- "essais": {},
+ "essais": {
+  "2026-12-22T14:00:00+01:00|c2": 1
+ },
  "banque_suivant": 1,
  "photos_recentes": [
   "1869f51911a0.jpg",

@@ -60,6 +60,8 @@ jobs:
             for c in "" c2 c3; do
               if [ -z "$avant" ] || [ -n "$change" ] || COMPTE=$c python robot/a_faire.py; then COMPTE=$c python robot/robot.py || true; fi
             done
+            # chaque robot veille sur l'autre : si aucun passage n'est en cours ni en attente, il en lance un (22/12)
+            for e in in_progress queued pending waiting; do gh api "repos/$GITHUB_REPOSITORY/actions/workflows/meditation.yml/runs?status=$e&per_page=1" --jq .total_count; done 2>/dev/null | grep -qv '^0$' || gh workflow run meditation.yml -R $GITHUB_REPOSITORY || true
             avant=$(git rev-parse HEAD); sleep 120
           done
           # le passage suivant ne dépend pas du cron, qui peut sauter des heures

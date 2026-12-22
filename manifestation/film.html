@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=390, initial-scale=1">
 <title>Film manifestation</title>
 <!-- Le film des vidéos manifestation, choisi par Etienne le 22/12/2026 (essais « chaque moment en 3 versions » puis « retouches ») :
-     pile de photos posées (1A, lent) → mur plein de 24 photos (B, calme) → rebond (3A, calme, court) → photos-cartes en profondeur (F, calme).
+     pile de photos posées (1A, lent) → mur plein de 24 photos (B, calme) → rebond (3A, calme, court) → une photo par phrase qui se pose en pile (bord blanc, coins arrondis).
      Le robot (robot/manifestation.py) écrit window.CFG puis appelle frame(t) image par image. -->
 <style>
 @font-face{font-family:"Main levee";src:url(../robot/police.ttf)}
@@ -64,18 +64,18 @@ function rebondT(t){murT(99);sc.style.zIndex='';const st=TOUS.map(d=>[+d.style.o
  const s2=E((t-T-1.5*K)/(.6*K));txt(t1,INT,1-s2,"",col);t1.style.transform=`translateY(-50%) scale(${reb})`;
  const f=1-E((t-.55)/(.7*Math.min(1,K+.2)));TOUS.forEach((d,i)=>d.style.opacity=st[i][0]*f)}
 
-// 4. les photos-cartes en profondeur : une carte par phrase, la nouvelle arrive devant, les anciennes reculent
+// 4. la pile du cœur : une photo par phrase, bordée de blanc, coins arrondis ; elle monte et se pose sur les précédentes (choix du 22/12 à 13 h 45, même forme que le site)
 const DEB=[];{let s=0;for(const d of CFG.durees){DEB.push(s);s+=d/1.4}}
+cartes.forEach(d=>Object.assign(d.style,{width:"284px",height:"340px",border:"7px solid #fffdf8",borderRadius:"18px",backgroundOrigin:"padding-box",backgroundClip:"padding-box",backgroundColor:"#fffdf8"}));
 function cartesT(t){cacheTout();nuit.style.opacity=.55;sc.style.zIndex=41;   // les photos devant le voile du soir, non assombries (version 3 du 22/12)
  let n=0;while(n+1<DEB.length&&t>=DEB[n+1])n++;const v=t-DEB[n],col="#f6efe4";
- const ligne=(el,s,o)=>{txt(el,s,o,"med",col);el.style.textShadow="0 0 18px rgb(20 15 11/.55)";el.style.top="68%"};
- ligne(t2,SOUS[n],n===0?cl((v-.4)/.7):cl((v-.25)/.5));if(n>0&&v<.35)ligne(t1,SOUS[n-1],1-v/.35);
- const X=CX,Y=H*.37,CW=210,CH=252,R6=[-3,4,-2,5,-4,2];
- for(let k=Math.max(0,n-2);k<=n;k++){const d=cartes[k];if(!d)continue;const dep=n-k,g=n===0?O(v/1):O(v/.6);
-  const z=dep===0?1.18-.18*g:1-.07*(dep-1+g),o=dep===0?(n===0?cl(v/.5):cl(v/.25)):1-.35*(dep-1+g);
-  d.style.width=CW+"px";d.style.height=CH+"px";d.style.borderRadius="12px";ombre(d,24,.38);d.style.opacity=Math.max(0,o);d.style.zIndex=50-dep;
-  d.style.filter=`blur(${dep===0?(1-g)*4:0}px)`;
-  d.style.transform=`translate(${X-CW/2}px,${Y-16*(dep===0?0:(dep-1+g))-CH/2}px) rotate(${R6[k%6]*.4}deg) scale(${z})`}}
+ const ligne=(el,s,o)=>{txt(el,s,o,"med",col);el.style.textShadow="0 0 18px rgb(20 15 11/.55)";el.style.top="74%"};
+ ligne(t2,SOUS[n],cl((v-.4)/.6));if(n>0&&v<.35)ligne(t1,SOUS[n-1],1-v/.35);
+ const g=O(v/1.3),R=[-2.5,2,-1.2,3];
+ for(let k=Math.max(0,n-4);k<=n;k++){const d=cartes[k];if(!d)continue;const p=k===n?0:n-k-1+g;   // p = profondeur dans la pile, 0 devant
+  d.style.opacity=k===n?1:1-cl(p-3);d.style.zIndex=50-(n-k);ombre(d,30,.3);
+  const y=k===n?(1-g)*(H*.64+190):-p*14,r=k===n?R[k%4]+(1-g)*6:R[k%4];
+  d.style.transform=`translate(${CX-142}px,${H*.36-170+y}px) rotate(${r}deg) scale(${1-.055*p})`}}
 
 // le film entier, en secondes du film (découpes du film A : 1A ×1,8 ; mur ×1,4 ; rebond ×1,4 ; cartes ×1,4)
 const A1=99/30,A2=A1+92/30,A3=A2+51/30,A4=Math.max(A3,CFG.debut4||A3);

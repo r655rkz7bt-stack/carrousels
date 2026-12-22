@@ -1,7 +1,7 @@
 """Robot des vidéos « manifestation » (@manifestyourjais), qui remplace les méditations du studio micro (choix d'Etienne, 22/12/2026).
 
 À chaque créneau de meditations/reglages.json, il prend le texte suivant de manifestation/banque.json et fabrique le film validé :
-pile de photos → mur de 24 photos et champ « souhait » → rebond → une photo-carte par phrase. Silence au début, claquement de doigts
+pile de photos → mur de 24 photos et champ « souhait » → rebond → une photo par phrase, qui se pose en pile. Silence au début, claquement de doigts
 quand le mur s'ouvre, la voix clonée (Qwen3-TTS, extrait chiffré meditations/voix.enc), puis la musique en fondu au cœur de la méditation.
 Les photos sont choisies par leur sens (CLIP), rangées par couleur, et celles des dernières vidéos sont écartées pour alterner.
 
@@ -142,7 +142,7 @@ def recadrer(noms, dossier):
     for k, n in enumerate(noms):
         im = ouvrir(PHOTOS / n); w, h = im.size; r = 5 / 6
         im = im.crop(((w - int(h * r)) // 2, 0, (w - int(h * r)) // 2 + int(h * r), h)) if w / h > r else im.crop((0, (h - int(w / r)) // 2, w, (h - int(w / r)) // 2 + int(w / r)))
-        p = dossier / f'{k:02d}.jpg'; im.resize((500, 600), Image.LANCZOS).save(p, quality=88); out.append(p)
+        p = dossier / f'{k:02d}.jpg'; im.resize((800, 960), Image.LANCZOS).save(p, quality=88); out.append(p)
     return out
 
 

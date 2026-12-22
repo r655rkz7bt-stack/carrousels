@@ -108,14 +108,14 @@ function connexion() {
 }
 
 // ---------- Vues ----------
-const TABS = { file: 'File', images: 'Images', reglages: 'Réglages', chiffres: 'Chiffres', comptes: 'Comptes', studio: 'Banque' };
+const TABS = { file: 'File', images: 'Images', reglages: 'Réglages', chiffres: 'Chiffres', comptes: 'Comptes', studio: 'Banque', hypnose: 'Hypnose' };
 function dessiner() {
   $('nav').replaceChildren(...Object.entries(TABS).map(([k, v]) => h('button', { onclick: () => { tab = k; sel.clear(); dessiner(); scrollTo(0, 0); }, ...(tab === k ? { 'aria-current': 'page' } : {}) }, v)));
   const d = etat.tour && new Date(etat.tour);
   $('etat').replaceChildren(etat.compte?.nom ? `@${etat.compte.nom}. ` : '', etat.tiktok?.nom ? `TikTok : ${etat.tiktok.nom}. ` : '', d ? `Dernier passage ${jourNom(etat.tour.slice(0, 10)).toLowerCase()} à ${d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}.` : 'Le robot n’est pas encore passé.', reg.pause ? ' En pause.' : '', jeton ? h('button', { class: 'alt', style: 'display:flex;margin-top:10px', onclick: e => agir(e.currentTarget, async () => { await ecrire('Lancement du robot', [fichier('relance.json', { le: new Date().toISOString() })]); say('C’est lancé. Résultat dans deux ou trois minutes.', 6000); }) }, 'Lancer le robot maintenant') : '');
   const n = [...(etat.messages || [])]; const tkc = connexionIG.plateforme === 'tiktok'; if (connexionIG.message && (!connexionIG.ok || !(tkc ? etat.tiktok?.nom : etat.compte))) n.unshift((connexionIG.ok ? '' : tkc ? 'Connexion TikTok : ' : 'Connexion Instagram : ') + connexionIG.message); if (!jeton) n.unshift('');
   $('notes').replaceChildren(...n.map(m => m ? h('div', { class: 'note' }, m) : h('div', { class: 'note' }, h('p', {}, 'Cette page est en lecture seule sur cet appareil.'), h('button', { onclick: connexion }, 'Ajouter ma clé GitHub'))));
-  $('vue').replaceChildren(...({ file: vueFile, images: vueImages, reglages: vueReglages, chiffres: vueChiffres, comptes: vueComptes, studio: vueStudio })[tab]());
+  $('vue').replaceChildren(...({ file: vueFile, images: vueImages, reglages: vueReglages, chiffres: vueChiffres, comptes: vueComptes, studio: vueStudio, hypnose: vueHypnose })[tab]());
 }
 
 const TIKTOK = { envoi: 'envoi en cours', brouillon: 'dans ta boîte TikTok, à finir avec un son', publie: 'publié', erreur: 'problème' };
@@ -329,6 +329,69 @@ function vueReglages() {
     h('p', { style: 'margin:14px 0 6px' }, h('label', { for: 'm-h' }, 'Heures des méditations'), h('br'), h('span', { class: 'soft' }, 'Par exemple 07:30, 18:30. TikTok garde 5 brouillons en attente au plus.')),
     h('input', { id: 'm-h', value: (mr.heures || []).join(', '), onchange: e => { mr.heures = [...new Set((e.target.value.match(/\d{1,2}[:h]\d{2}/g) || []).map(x => x.replace('h', ':').padStart(5, '0')).filter(x => x < '24:00' && x.slice(3) < '60'))].sort().slice(0, 5); e.target.value = mr.heures.join(', '); } }),
     h('button', { style: 'width:100%;margin-top:16px', onclick: e => { document.activeElement?.blur?.(); agir(e.currentTarget, async () => { await ecrire('Réglages des méditations', [fichier('meditations/reglages.json', mr)]); med.reg = mr; dessiner(); say('Réglages des méditations enregistrés.'); }); } }, 'Enregistrer les méditations')];
+}
+
+// ---------- Hypnose : photos qui défilent en bande sur le papier du site (essai choisi par Etienne le 22/12) ----------
+// Une photo toutes les 4 images à 30 i/s (0,133 s, mesuré sur sa vidéo modèle), une boucle de photos qui se répète, 2 lignes de texte TikTok.
+const HY = { duree: 9.4, boucle: 3.2, l1: 'ambitious, magnetic, already chosen', l2: "she's manifesting her 2027", tags: '#manifestation #manifest #manifesting #2027 #luckygirl #thatgirl #visionboard #lawofattraction #womeninbusiness', ...JSON.parse(mem.get('hypnose') || '{}') };
+const HPAS = 4 / 30, HW = 1080, HH = 1920;
+let hyListe = null, hyPhotos = [], hyFond;
+const hyCover = (g, im, x, y, w, h) => { const k = Math.max(w / im.width, h / im.height), sw = w / k, sh = h / k; g.drawImage(im, (im.width - sw) / 2, (im.height - sh) / 2, sw, sh, x, y, w, h); };
+const hyCharge = src => new Promise((ok, ko) => { const im = new Image(); im.crossOrigin = 'anonymous'; im.onload = () => im.decode().then(() => ok(im), () => ok(im)); im.onerror = ko; im.src = src; });
+const hyLum = im => { const c = document.createElement('canvas'); c.width = 8; c.height = 6; const g = c.getContext('2d'); g.drawImage(im, 0, 0, 8, 6); const d = g.getImageData(0, 0, 8, 6).data; let s = 0; for (let i = 0; i < d.length; i += 4) s += .2126 * d[i] + .7152 * d[i + 1] + .0722 * d[i + 2]; return s; };
+async function hyTirer() {
+  hyListe ||= (await (await fetch('hypnose.json')).json()).photos;   // photos sans texte, triées par le robot (CLIP)
+  hyFond ||= await hyCharge('fond.jpg').catch(() => null);
+  const n = Math.max(1, Math.round(HY.boucle / HPAS)), pris = [...hyListe].sort(() => Math.random() - .5).slice(0, n);
+  const ims = (await Promise.all(pris.map(f => hyCharge(`${RAW}/main/images/photos/${enc(f)}`).catch(() => null)))).filter(Boolean);
+  // aller sombre→clair puis retour : pas de saut de lumière d'une photo à l'autre (épilepsie, WCAG 2.3.1)
+  const o = ims.map(im => [hyLum(im), im]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+  hyPhotos = [...o.filter((_, i) => i % 2 === 0), ...o.filter((_, i) => i % 2).reverse()];
+}
+function hyDessine(g, t) {
+  g.fillStyle = '#f6f1e8'; g.fillRect(0, 0, HW, HH); if (hyFond) hyCover(g, hyFond, 0, 0, HW, HH);
+  const im = hyPhotos[Math.floor(t / HPAS + 1e-6) % hyPhotos.length]; if (im) hyCover(g, im, 0, (HH - HW * .75) / 2, HW, HW * .75);
+  g.save(); g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '500 42px -apple-system, Helvetica, Arial, sans-serif'; g.fillStyle = '#fdf7b8'; g.shadowColor = '#0009'; g.shadowBlur = 8;
+  g.fillText(HY.l1, HW / 2, HH / 2 - 26); g.fillText(HY.l2, HW / 2, HH / 2 + 26); g.restore();
+}
+const hyLegende = () => `${HY.l1}\n${HY.l2}\n\n${HY.tags}`.trim();
+async function hyExporter(btn) {
+  await agir(btn, async () => {
+    if (!hyPhotos.length) throw Error('Les photos chargent encore.');
+    const M = await import('./mediabunny.min.mjs'), c = document.createElement('canvas'); c.width = HW; c.height = HH; const g = c.getContext('2d');
+    const out = new M.Output({ format: new M.Mp4OutputFormat({ fastStart: 'in-memory' }), target: new M.BufferTarget() });
+    // H.264 1080×1920, 30 i/s, haut débit : ce que TikTok recompresse le mieux
+    const src = new M.CanvasSource(c, { codec: 'avc', bitrate: 16e6, keyFrameInterval: 1 });
+    out.addVideoTrack(src, { frameRate: 30 });
+    out.setMetadataTags({ title: HY.l2, description: hyLegende(), comment: hyLegende(), artist: 'Noir de jais', date: new Date() });
+    await out.start();
+    const n = Math.round(HY.duree * 30);
+    for (let i = 0; i < n; i++) { hyDessine(g, i / 30); await src.add(i / 30, 1 / 30); if (i % 15 === 0) say(`Export : ${Math.round(100 * i / n)} %`, 0); }
+    src.close(); await out.finalize();
+    const nom = 'manifestation-' + HY.l2.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) + '.mp4';
+    const f = new File([out.target.buffer], nom, { type: 'video/mp4' });
+    // iPhone : la feuille de partage permet « Enregistrer la vidéo » ; ailleurs, téléchargement
+    if (navigator.canShare?.({ files: [f] })) { $('say').hidden = true; await navigator.share({ files: [f] }).catch(() => {}); }
+    else { const a = h('a', { href: URL.createObjectURL(f), download: nom }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 6e4); say('Vidéo enregistrée.'); }
+  });
+}
+function vueHypnose() {
+  const c = h('canvas', { width: HW, height: HH, style: 'display:block;width:100%;max-width:300px;aspect-ratio:9/16;margin:16px auto 0;border-radius:18px;box-shadow:0 6px 24px #0002' }), g = c.getContext('2d'), info = h('p', { class: 'soft' }), temps = h('p', { class: 'soft', style: 'text-align:center' });
+  const garder = () => mem.set('hypnose', JSON.stringify(HY));
+  const champ = (k, lab, attrs = {}) => [h('p', { style: 'margin:14px 0 6px' }, h('label', { for: 'hy-' + k }, lab)), h('input', { id: 'hy-' + k, value: HY[k], ...attrs, oninput: e => { HY[k] = attrs.type === 'number' ? Math.max(+attrs.min, +e.target.value || +attrs.min) : e.target.value; garder(); maj(); }, onchange: () => k === 'boucle' && nouvelle() })];
+  const maj = () => { info.textContent = `${Math.max(1, Math.round(HY.boucle / HPAS))} photos différentes par boucle, une nouvelle photo toutes les 0,133 s.`; };
+  const nouvelle = () => { say('Nouveau tirage de photos…', 0); hyTirer().then(() => $('say').hidden = true, e => say(e.message, 6000)); };
+  const t0 = performance.now();
+  let vu = false;   // la boucle s'arrête quand on quitte l'onglet
+  const anime = () => { if (c.isConnected) { vu = true; const t = ((performance.now() - t0) / 1000) % HY.duree; hyDessine(g, t); temps.textContent = t.toFixed(1).replace('.', ',') + ' s sur ' + String(HY.duree).replace('.', ',') + ' s'; } else if (vu) return; requestAnimationFrame(anime); };
+  anime();
+  if (!hyPhotos.length) nouvelle(); maj();
+  return [h('h2', {}, 'Écran hypnotique'), h('p', { class: 'soft' }, 'Photos en bande sur le papier du site. Pas de son : ajoute le son tendance dans TikTok au moment de poster.'),
+    ...champ('duree', 'Durée de la vidéo (secondes)', { type: 'number', min: 1, max: 180, step: 0.1, inputmode: 'decimal' }), ...champ('boucle', 'Durée d’une boucle de photos (secondes)', { type: 'number', min: 0.2, max: 60, step: 0.1, inputmode: 'decimal' }), info,
+    ...champ('l1', 'Ligne 1'), ...champ('l2', 'Ligne 2'), ...champ('tags', 'Hashtags de la légende'),
+    c, temps,
+    h('div', { class: 'row', style: 'margin-top:14px' }, h('button', { class: 'alt', onclick: nouvelle }, 'Nouvelles photos'), h('button', { onclick: e => hyExporter(e.currentTarget) }, 'Exporter la vidéo')),
+    h('p', {}, h('button', { class: 'alt', style: 'width:100%', onclick: () => navigator.clipboard.writeText(hyLegende()).then(() => say('Légende copiée.'), () => montrer(hyLegende())) }, 'Copier la légende'))];
 }
 
 // ---------- Comptes : une fenêtre par compte, jamais mélangés ----------
@@ -554,7 +617,7 @@ async function finirTikTok() {
 }
 if (code) { history.replaceState(null, '', RETOUR + (test ? '?api=' + encodeURIComponent(test) : '')); (retour.get('state') || '').startsWith('tiktok') ? finirTikTok() : finirInstagram(); }
 else if (retour.get('error')) say(((retour.get('state') || '').startsWith('tiktok') ? 'TikTok' : 'Meta') + ' a annulé la connexion : ' + (retour.get('error_description') || retour.get('error')), 9000);
-document.addEventListener('visibilitychange', () => { if (!document.hidden && !occupe && !$('dlg').open && !['reglages', 'studio'].includes(tab) && !sel.size) charger(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && !occupe && !$('dlg').open && !['reglages', 'studio', 'hypnose'].includes(tab) && !sel.size) charger(); });
 charger();
 }
 </script></body></html>

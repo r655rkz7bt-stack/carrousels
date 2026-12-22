@@ -88,12 +88,21 @@
    "musique": "solar-eclipse_Cvh9fqJR.mp3",
    "id": "v_inbox_file~v2.7722125715029805078",
    "statut": "brouillon"
+  },
+  {
+   "creneau": "2026-12-22T18:30:00+01:00",
+   "compte": "meditation",
+   "banque": 4,
+   "titre": "Ton automne à Kyoto",
+   "musique": "jaded_GEZS8DnI.mp3",
+   "id": "v_inbox_file~v2.7722200152273963030",
+   "statut": "brouillon"
   }
  ],
  "essais": {
   "2026-12-22T14:00:00+01:00|c2": 3
  },
- "banque_suivant": 2,
+ "banque_suivant": 4,
  "photos_recentes": [
   "1869f51911a0.jpg",
   "ae31d96b1829.jpg",
@@ -236,6 +245,40 @@
   "IMG_2135.jpeg",
   "46463c1196fa.jpg",
   "a5cd676f4ca0.jpg",
-  "624991876237.jpg"
+  "624991876237.jpg",
+  "53ea60731735.jpg",
+  "96709aacc45d.jpg",
+  "538af0946369.jpg",
+  "83fc865478ba.jpg",
+  "8cbd11e014bd.jpg",
+  "ed4bde60b903.jpg",
+  "8a20a5f61d27.jpg",
+  "a3df312ca572.jpg",
+  "IMG_2148.jpeg",
+  "bf79129195c8.jpg",
+  "3d47c3b99815.jpg",
+  "590a1ba73b54.jpg",
+  "IMG_2214.jpeg",
+  "db4b3d726363.jpg",
+  "456944e9d847.jpg",
+  "5454d16118c6.jpg",
+  "4e21a40fa90b.jpg",
+  "eb6e69399337.jpg",
+  "47fe17863469.jpg",
+  "faa4bc78f72c.jpg",
+  "IMG_2217.jpeg",
+  "8576ea86acf7.jpg",
+  "IMG_2164.jpeg",
+  "IMG_2146.jpeg",
+  "76b27f455251.jpg",
+  "640acd32a886.jpg",
+  "915f876fd654.jpg",
+  "d3bfdefdf67e.jpg",
+  "599a220ffe59.jpg",
+  "IMG_2154.jpeg",
+  "IMG_2390.jpeg",
+  "309e86e0748b.jpg",
+  "IMG_2136.jpeg",
+  "9b64e2075e4a.jpg"
  ]
 }

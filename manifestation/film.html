@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=390, initial-scale=1">
+<title>Film manifestation</title>
+<!-- Le film des vidéos manifestation, choisi par Etienne le 22/12/2026 (essais « chaque moment en 3 versions » puis « retouches ») :
+     pile de photos posées (1A, lent) → mur plein de 24 photos (B, calme) → rebond (3A, calme, court) → photos-cartes en profondeur (F, calme).
+     Le robot (robot/manifestation.py) écrit window.CFG puis appelle frame(t) image par image. -->
+<style>
+@font-face{font-family:"Main levee";src:url(../robot/police.ttf)}
+*{box-sizing:border-box}
+html,body{margin:0;width:390px;height:693px;overflow:hidden;background:#ede7df url(../robot/fond.jpg) center/cover;color:#1d1a16}
+#scene{position:fixed;inset:0;overflow:hidden}
+.ph{position:absolute;left:0;top:0;width:200px;height:240px;border-radius:10px;background:center/cover;opacity:0}
+#nuit{position:fixed;inset:0;background:#140f0b;opacity:0;z-index:40}
+#bulle{position:fixed;left:50%;top:50%;width:326px;height:86px;margin:-43px 0 0 -163px;border-radius:26px;z-index:60;opacity:0;
+ background:rgb(246 238 225/.88);backdrop-filter:blur(26px) saturate(1.1);-webkit-backdrop-filter:blur(26px) saturate(1.1);border:1px solid rgb(40 30 20/.12)}
+.txt{position:fixed;left:50%;top:50%;width:300px;margin-left:-150px;transform:translateY(-50%);text-align:center;z-index:61;font:22px/1.25 "Main levee",Georgia,serif;-webkit-text-stroke:.6px currentColor;opacity:0}
+.med{font-size:26px;line-height:1.3;width:310px;margin-left:-155px}
+/* en-tête comme sur le site : le tigre collé à « Tu manifestes : », centrés, avec le halo léger (choix du 22/12) */
+#tete{position:fixed;left:0;right:0;margin:auto;width:max-content;top:calc(50% - 43px - 50px);display:flex;align-items:center;gap:8px;z-index:62;opacity:0}
+#logo{display:block;height:40px;filter:drop-shadow(0 0 1px rgb(20 15 11/.9)) drop-shadow(0 2px 8px rgb(20 15 11/.6))}
+#lab{font:22px/1 "Main levee",Georgia,serif;color:#fff;-webkit-text-stroke:.5px #fff;filter:drop-shadow(0 0 1px rgb(20 15 11/.9)) drop-shadow(0 2px 8px rgb(20 15 11/.6))}
+</style>
+</head>
+<body>
+<div id="scene"></div><div id="nuit"></div><div id="bulle"></div><div class="txt" id="t1"></div><div class="txt" id="t2"></div>
+<div id="tete"><img src="tigre-blanc.svg" id="logo" alt=""><span id="lab">Tu manifestes :</span></div>
+<script>
+// CFG = {souhait, lignes:[…], debut4 (s), durees:[s par ligne], photos:{pile:[7], mur:[17], cartes:[une par ligne]}}
+const CFG=window.CFG||{souhait:"Mon plus gros contrat signé",lignes:["Tu es là. Ce moment est à toi.","Inspire lentement par le nez."],durees:[5.4,4.2],debut4:8.067,photos:{pile:[],mur:[],cartes:[]}};
+const W=390,H=693,cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),O=x=>1-Math.pow(1-cl(x),4),E=x=>(x=cl(x))<.5?4*x*x*x:1-(-2*x+2)**3/2;
+const $=i=>document.getElementById(i),sc=$("scene"),nuit=$("nuit"),bulle=$("bulle"),t1=$("t1"),t2=$("t2"),tete=$("tete");
+const mk=u=>{const d=document.createElement("div");d.className="ph";d.style.backgroundImage=`url("${u}")`;sc.append(d);return d};
+const ROT=[-4,3,-2,5,-3,2,0],CX=W/2,CY=H*.46,INT=CFG.souhait,SOUS=CFG.lignes;
+const pile=CFG.photos.pile.map(mk),mur=CFG.photos.mur.map(mk),cartes=CFG.photos.cartes.map(mk);
+const pose=(d,x,y,r,z,o,f="")=>{d.style.opacity=o;d.style.transform=`translate(${x-100}px,${y-120}px) rotate(${r}deg) scale(${z})`;d.style.filter=f};
+const ombre=(d,b,a)=>d.style.boxShadow=`0 ${b/3}px ${b}px rgb(60 40 20/${a})`;
+const cacheTout=()=>{[...pile,...mur,...cartes].forEach(d=>d.style.opacity=0);for(const e of[bulle,t1,t2,nuit,tete])e.style.opacity=0};
+function txt(el,s,o,cls,col){el.textContent=s;el.className="txt"+(cls?" "+cls:"");el.style.opacity=o;el.style.filter=o<1?`blur(${(1-o)*5}px)`:"";el.style.color=col||"#1d1a16"}
+
+// 1. la pile : les photos tombent d'un peu plus haut, l'ombre se resserre quand elles touchent
+function pileT(t){cacheTout();pile.forEach((d,i)=>{const u=t-i*.26,k=O(u/.3);d.style.zIndex=10+i;pose(d,CX,CY-40*(1-k),ROT[i],1.05-.05*k,cl(u/.12));ombre(d,12+26*(1-k),.14+.1*k)})}
+const pileFinie=()=>pile.forEach((d,i)=>{pose(d,CX,CY,ROT[i],1,1);ombre(d,16,.22);d.style.zIndex=10+i});
+
+// 2. le mur plein : la pile s'ouvre en mosaïque de 24 photos, rangées par couleur autour du champ
+let r=11;const RR=()=>{r|=0;r=r+0x6D2B79F5|0;let q=Math.imul(r^r>>>15,1|r);q=q+Math.imul(q^q>>>7,61|q)^q;return((q^q>>>14)>>>0)/4294967296};
+const SP=[];for(let l=0;l<6;l++)for(let c=0;c<4;c++){const x=(c+.5)/4*(W+40)-20+(RR()-.5)*28+(l%2?18:-18),y=(l+.5)/6*(H+50)-25+(RR()-.5)*28;SP.push([x,y,(RR()-.5)*14,Math.hypot(x-CX,(y-CY)*.8)])}
+SP.sort((a,b)=>a[3]-b[3]);                     // les plus proches du centre partent d'abord
+const TOUS=[...pile,...mur].slice(0,SP.length),PLACE=TOUS.map((_,i)=>SP.length-1-i);
+{const os=PLACE.slice(7).sort((a,b)=>Math.atan2(SP[a][1]-CY,SP[a][0]-CX)-Math.atan2(SP[b][1]-CY,SP[b][0]-CX));os.forEach((o,k)=>PLACE[7+k]=o)}   // le mur fait le tour du champ, couleur après couleur
+function murT(t){cacheTout();pileFinie();const T=.35;
+ TOUS.forEach((d,i)=>{const o=PLACE[i],[x,y,a]=SP[o],k=O((t-T-.025*o)/.8),p=i<7;
+  pose(d,CX+(x-CX)*k,CY+(y-CY)*k,(p?ROT[i]:a)+(a-(p?ROT[i]:a))*k,1-.34*k,p?1:cl(k*2.5));ombre(d,16-4*k,.24);d.style.zIndex=p?40+i:10+i});
+ const ca=O((t-T-.6)/.5);bulle.style.opacity=ca;bulle.style.transform=`scale(${.94+.06*ca})`;bulle.style.boxShadow=`0 ${2+6*ca}px ${10+26*ca}px rgb(40 30 20/${.08+.1*ca})`;
+ tete.style.opacity=ca;tete.style.transform=`scale(${.94+.06*ca})`;txt(t1,INT,ca);t1.style.transform=`translateY(-50%) scale(${.94+.06*ca})`}
+
+// 3. le rebond : on serre, on rebondit, la fenêtre et le mur fondent, le soir tombe (version courte K = .6)
+function rebondT(t){murT(99);const st=TOUS.map(d=>[+d.style.opacity]);const K=.6,T=.5,u=t-T;
+ const reb=u<=0?1:u<.14?1-.06*E(u/.14):1+.07*Math.exp(-5.5*(u-.14))*Math.sin(11*(u-.14));
+ const v=E((t-T)/(1.4*K));nuit.style.opacity=.55*v;const col=`rgb(${Math.round(29+(246-29)*v)},${Math.round(26+(239-26)*v)},${Math.round(22+(228-22)*v)})`;
+ const fb=1-E((u-.25)/.5);bulle.style.opacity=fb;bulle.style.transform=`scale(${reb})`;tete.style.opacity=fb;tete.style.transform=`scale(${reb})`;
+ const s2=E((t-T-1.5*K)/(.6*K));txt(t1,INT,1-s2,"",col);t1.style.transform=`translateY(-50%) scale(${reb})`;
+ const f=1-E((t-.55)/(.7*Math.min(1,K+.2)));TOUS.forEach((d,i)=>d.style.opacity=st[i][0]*f)}
+
+// 4. les photos-cartes en profondeur : une carte par phrase, la nouvelle arrive devant, les anciennes reculent
+const DEB=[];{let s=0;for(const d of CFG.durees){DEB.push(s);s+=d/1.4}}
+function cartesT(t){cacheTout();nuit.style.opacity=.55;let n=0;while(n+1<DEB.length&&t>=DEB[n+1])n++;const v=t-DEB[n],col="#f6efe4";
+ const ligne=(el,s,o)=>{txt(el,s,o,"med",col);el.style.textShadow="0 0 18px rgb(20 15 11/.55)";el.style.top="68%"};
+ ligne(t2,SOUS[n],n===0?cl((v-.4)/.7):cl((v-.25)/.5));if(n>0&&v<.35)ligne(t1,SOUS[n-1],1-v/.35);
+ const X=CX,Y=H*.37,CW=210,CH=252,R6=[-3,4,-2,5,-4,2];
+ for(let k=Math.max(0,n-2);k<=n;k++){const d=cartes[k];if(!d)continue;const dep=n-k,g=n===0?O(v/1):O(v/.6);
+  const z=dep===0?1.18-.18*g:1-.07*(dep-1+g),o=dep===0?(n===0?cl(v/.5):cl(v/.25)):1-.35*(dep-1+g);
+  d.style.width=CW+"px";d.style.height=CH+"px";d.style.borderRadius="12px";ombre(d,24,.38);d.style.opacity=Math.max(0,o);d.style.zIndex=50-dep;
+  d.style.filter=`brightness(${dep===0?1+.3*(1-g):1-.18*(dep-1+g)}) blur(${dep===0?(1-g)*4:0}px)`;
+  d.style.transform=`translate(${X-CW/2}px,${Y-16*(dep===0?0:(dep-1+g))-CH/2}px) rotate(${R6[k%6]*.4}deg) scale(${z})`}}
+
+// le film entier, en secondes du film (découpes du film A : 1A ×1,8 ; mur ×1,4 ; rebond ×1,4 ; cartes ×1,4)
+const A1=99/30,A2=A1+92/30,A3=A2+51/30,A4=Math.max(A3,CFG.debut4||A3);
+window.frame=t=>{
+ if(t<A1)return pileT((t*30+2)/30/1.8);
+ if(t<A2)return murT((15+(t-A1)*30)/30/1.4);
+ if(t<A4)return rebondT((1+(Math.min(t,A3-1/30)-A2)*30)/30/1.4);   // après la fin du rebond, le soir reste tel quel jusqu'aux cartes
+ cartesT((8/30+(t-A4))/1.4)};
+window.REPERES={mur:A1,rebond:A2,cartes:A4};
+</script>
+</body>
+</html>

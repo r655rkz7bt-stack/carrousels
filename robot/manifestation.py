@@ -292,7 +292,8 @@ def cles_tiktok(compte='meditation'):
 def prochain():
     """Le prochain texte bon de la banque (les textes qui ne respectent pas les règles sont sautés)."""
     vs = banque()
-    while etat['banque_suivant'] < len(vs) and defauts(vs[etat['banque_suivant']]): etat['banque_suivant'] += 1
+    faits = {f['banque'] - 1 for f in etat['faites'] if f.get('banque') and f.get('statut') != 'erreur'}   # un texte déjà fait avec « Générer maintenant » ne repasse pas
+    while etat['banque_suivant'] < len(vs) and (defauts(vs[etat['banque_suivant']]) or etat['banque_suivant'] in faits): etat['banque_suivant'] += 1
     return (etat['banque_suivant'], vs[etat['banque_suivant']]) if etat['banque_suivant'] < len(vs) else (None, None)
 
 def tour():

@@ -177,13 +177,14 @@ const MEDCOMPTE = { meditation: 'compte TikTok des méditations', carrousels: 'c
 function medAVenir() {
   // créneaux d'aujourd'hui et de demain ; un créneau passé de plus de 3 h sans méditation est laissé par le robot
   const faits = Object.fromEntries((med.etat.faites || []).map(f => [f.creneau.slice(0, 16), f])), out = []; let k = med.etat.banque_suivant || 0;
+  const dejaFaits = new Set((med.etat.faites || []).filter(f => f.banque && f.statut !== 'erreur').map(f => f.banque - 1));
   for (const d of [0, 1]) {
     const x = new Date(); x.setDate(x.getDate() + d); const j = jourDe(x);
     // les créneaux du compte des méditations, puis la vidéo du jour de chaque compte des carrousels (22/12)
     for (const [hm, compte] of [...(med.reg.heures || []).map(x => [x, 'meditation']), ...Object.entries(med.reg.carrousels || {}).map(([c, x]) => [x, c])].sort()) {
       const cle = j + 'T' + hm, f = faits[cle];
       if (f) out.push({ jour: j, t: cle, compte, fait: f, v: f.banque ? med.banque[f.banque - 1] : med.reserve[f.n - 1] });
-      else if (!med.reg.pause && new Date(cle) > Date.now() - 3 * 36e5) { while (k < med.banque.length && defautsTexte(med.banque[k]).length) k++; out.push({ jour: j, t: cle, compte, v: med.banque[k++] }); }
+      else if (!med.reg.pause && new Date(cle) > Date.now() - 3 * 36e5) { while (k < med.banque.length && (defautsTexte(med.banque[k]).length || dejaFaits.has(k))) k++; out.push({ jour: j, t: cle, compte, v: med.banque[k++] }); }
     }
   }
   return out;

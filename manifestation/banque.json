@@ -247,6 +247,426 @@
       },
       "titre": "Ta marque en boutique",
       "legende": "Ta manifestation du soir : tes flacons brillent dans les plus belles boutiques. #manifestation #entrepreneuse #marque #manifestationfemme #loidelattraction"
+    },
+    {
+      "souhait": "Mon salaire mensuel doublé",
+      "manifester": "ton salaire mensuel doublé",
+      "theme": "argent",
+      "lignes": [
+        "Dépose le téléphone sur la table.",
+        "Respire lentement, la nuit est douce.",
+        "Le virement du mois arrive sur ton compte.",
+        "Les chiffres s'affichent clairement en pleine lumière.",
+        "Tu souris devant cette nouvelle aisance financière.",
+        "Un café chaud fume près de ton carnet.",
+        "La légèreté s'installe dans toute ta poitrine.",
+        "Tu offres un beau cadeau à ta mère.",
+        "Je reçois l'abondance avec calme et gratitude.",
+        "Je suis fière du chemin que j'accomplis.",
+        "Garde cette belle sécurité avec toi cette nuit."
+      ],
+      "images": {
+        "souhait": [
+          "woman smiling at smartphone in sunlit kitchen",
+          "luxury minimalist leather wallet on marble table",
+          "warm morning coffee next to open planner",
+          "confident woman walking in chic city street",
+          "bouquet of fresh white peonies in glass vase"
+        ],
+        "lignes": [
+          "smartphone resting on wooden nightstand at night",
+          "calm dark bedroom with soft glowing lamp",
+          "woman hand holding phone in bright morning",
+          "sunlight hitting wooden desk and laptop",
+          "happy woman smiling softly by apartment window",
+          "steaming ceramic coffee cup beside linen notebook",
+          "woman placing hand on heart smiling serenely",
+          "elegant wrapped gift box with silk ribbon",
+          "confident woman portrait in cream blazer outdoors",
+          "radiant smiling woman standing in golden hour",
+          "peaceful linen bedsheets in soft twilight"
+        ]
+      },
+      "titre": "Ton salaire doublé",
+      "legende": "Ta manifestation du soir : ton salaire mensuel est doublé avec douceur. #manifestation #abondance #entrepreneuse #manifestationfemme #loidelattraction"
+    },
+    {
+      "souhait": "Ma librairie café à Lyon",
+      "manifester": "ta librairie café à Lyon",
+      "theme": "travail",
+      "lignes": [
+        "Laisse tes paupières se fermer doucement.",
+        "Ce silence apaisant t'appartient tout entier.",
+        "Tu tournes la clé dans la porte vitrée.",
+        "L'odeur du papier neuf et du café flotte.",
+        "Les rayons en chêne brillent sous le soleil.",
+        "Des lectrices s'installent dans tes fauteuils en velours.",
+        "Leurs rires doux résonnent dans la salle lumineuse.",
+        "Chaque livre choisi porte ta signature personnelle.",
+        "Je bâtis un lieu vivant qui rassemble les cœurs.",
+        "Je me sens pleinement alignée dans mon métier.",
+        "Emporte cette chaleur dorée dans ton sommeil."
+      ],
+      "images": {
+        "souhait": [
+          "cozy independent bookstore cafe with wooden shelves",
+          "sunlit reading corner with velvet armchair",
+          "woman arranging books on wooden shelf smiling",
+          "espresso cup resting on stack of books",
+          "charming sunlit storefront in french city"
+        ],
+        "lignes": [
+          "woman eyes closed peacefully on white pillow",
+          "quiet minimalist bedroom with sheer curtains",
+          "hand turning brass key in vintage wooden door",
+          "freshly brewed coffee next to open hardcover book",
+          "morning sunlight streaming onto oak bookshelves",
+          "women reading comfortably in cozy cafe armchairs",
+          "two smiling friends chatting over coffee and books",
+          "aesthetic flatlay of curated books and dried flowers",
+          "proud smiling female shop owner behind wooden counter",
+          "warm glowing cafe interior seen from outside",
+          "soft evening light reflecting on quiet street"
+        ]
+      },
+      "titre": "Ta librairie café",
+      "legende": "Ta manifestation du soir : ta librairie café rayonne et accueille tes lectrices. #manifestation #entrepreneuse #manifestationfemme #reves #visualisation"
+    },
+    {
+      "souhait": "Un sommeil profond et léger",
+      "manifester": "un sommeil profond et léger",
+      "theme": "corps",
+      "lignes": [
+        "Relâche chaque muscle de ton visage.",
+        "Le matelas épouse parfaitement ton corps fatigué.",
+        "Ta respiration devient lente, ample et régulière.",
+        "Une vague tiède descend le long des épaules.",
+        "Ton cœur bat dans un rythme calme et sûr.",
+        "Tu te réveilles fraîche dès l'aube dorée.",
+        "Tes yeux pétillent devant le miroir de la salle.",
+        "Une énergie claire coule dans chacun de tes gestes.",
+        "Mon corps se régénère dans une paix totale.",
+        "Je prends soin de moi avec une infinie douceur.",
+        "Plonge maintenant dans cette nuit réparatrice."
+      ],
+      "images": {
+        "souhait": [
+          "woman sleeping peacefully in crisp white linen bed",
+          "serene sunlit bedroom with soft beige tones",
+          "woman stretching happily in morning sunlight",
+          "fresh glowing skin portrait natural morning light",
+          "minimalist ceramic mug of herbal tea on nightstand"
+        ],
+        "lignes": [
+          "calm woman resting face on soft silk pillow",
+          "cozy layered neutral bedding warm evening shadow",
+          "gentle ocean waves lapping quiet shore at dusk",
+          "warm golden light grazing shoulder in bed",
+          "peaceful candlelight flickering softly in dark room",
+          "sunrise rays shining through white linen curtains",
+          "smiling woman looking radiant in bright mirror",
+          "woman walking peacefully barefoot on wooden floor",
+          "serene woman resting peacefully with slight smile",
+          "hands holding warm ceramic cup in morning light",
+          "dark starry night sky above calm clouds"
+        ]
+      },
+      "titre": "Ton sommeil réparateur",
+      "legende": "Ta manifestation du soir : ton corps s'apaise pour un sommeil profond et doux. #manifestation #bienetre #manifestationfemme #calme #developpementpersonnel"
+    },
+    {
+      "souhait": "Un week-end avec ma famille",
+      "manifester": "un week-end avec ta famille",
+      "theme": "proches",
+      "lignes": [
+        "Pose tes mains à plat sur la couette.",
+        "Garde juste la douceur de cet instant.",
+        "Le feu de cheminée crépite dans le grand salon.",
+        "Les voix de ta famille emplissent toute la pièce.",
+        "Tu prépares le goûter autour de l'îlot central.",
+        "Tes proches rient ensemble en partageant les souvenirs.",
+        "Un bras affectueux se pose sur ton épaule.",
+        "Tu ressens une gratitude immense pour ces liens.",
+        "Je suis aimée, soutenue et profondément entourée.",
+        "Je savoure pleinement la joie d'être avec eux.",
+        "Garde leurs rires tout près de ton cœur."
+      ],
+      "images": {
+        "souhait": [
+          "warm family gathering laughing in sunlit living room",
+          "cozy fireplace glowing in rustic wooden house",
+          "homemade cake and tea on large wooden table",
+          "affectionate hug between mother and daughter smiling",
+          "autumn countryside house surrounded by golden trees"
+        ],
+        "lignes": [
+          "relaxed hands resting on soft white duvet",
+          "warm glowing bedside lamp dim evening room",
+          "crackling wood fire inside cozy stone fireplace",
+          "happy family talking together on comfortable sofa",
+          "fresh pastries and teapot on wooden kitchen island",
+          "group of loved ones laughing around dinner table",
+          "warm hand resting gently on woman shoulder",
+          "smiling woman watching her family with gratitude",
+          "golden hour group hug outdoors in garden",
+          "happy relaxed woman smiling holding warm mug",
+          "cozy twilight window glowing warmly from inside"
+        ]
+      },
+      "titre": "Ton week-end en famille",
+      "legende": "Ta manifestation du soir : tu savoures un week-end rempli d'amour avec les tiens. #manifestation #famille #gratitude #manifestationfemme #bonheur"
+    },
+    {
+      "souhait": "Mon atelier vitré sur le jardin",
+      "manifester": "ton atelier vitré sur le jardin",
+      "theme": "maison",
+      "lignes": [
+        "Inspire profondément par le nez.",
+        "Expire toute la hâte de la journée.",
+        "La grande verrière ouvre sur les herbes folles.",
+        "Le soleil du matin réchauffe la table en bois.",
+        "Tes outils d'artiste sont rangés avec soin.",
+        "Le parfum des roses du jardin entre doucement.",
+        "Tu peins un trait calme sur la toile claire.",
+        "Chaque rayon de lumière nourrit ton inspiration.",
+        "Je crée dans un espace beau, calme et lumineux.",
+        "Mon foyer reflète la paix qui vit en moi.",
+        "Endors-toi dans la beauté de cet atelier."
+      ],
+      "images": {
+        "souhait": [
+          "bright glass conservatory art studio overlooking garden",
+          "wooden artist desk with paintbrushes and sunlight",
+          "lush green garden seen through black steel windows",
+          "woman painting peacefully on canvas in sunlit studio",
+          "fresh garden roses in ceramic pitcher on table"
+        ],
+        "lignes": [
+          "calm open window with soft morning breeze",
+          "minimalist bedroom bathed in serene evening glow",
+          "tall glass doors opening to green sunlit garden",
+          "warm morning sunbeams hitting oak table surface",
+          "organized paintbrushes and linen apron on shelf",
+          "blooming pink garden roses near open window",
+          "woman hand holding paintbrush near white canvas",
+          "sunlight filtering through green leaves outside",
+          "smiling creative woman standing in bright studio",
+          "peaceful aesthetic home interior with natural light",
+          "soft evening light settling over quiet garden"
+        ]
+      },
+      "titre": "Ton atelier vitré",
+      "legende": "Ta manifestation du soir : ton atelier baigné de lumière s'ouvre sur le jardin. #manifestation #maison #manifestationfemme #visualisation #creativite"
+    },
+    {
+      "souhait": "Mon mois d'hiver en montagne",
+      "manifester": "ton mois d'hiver en montagne",
+      "theme": "voyage",
+      "lignes": [
+        "Glisse-toi bien au chaud sous tes draps.",
+        "Laisse le calme de l'altitude t'envelopper.",
+        "La neige fraîche scintille sous le ciel bleu vif.",
+        "Tu bois un chocolat chaud sur le balcon.",
+        "L'air pur pique doucement tes joues roses.",
+        "Les sommets blancs brillent en silence devant toi.",
+        "Tu travailles une heure face à cette grandeur.",
+        "La liberté guide chacun de tes projets choisis.",
+        "Je voyage où mon cœur désire aller.",
+        "J'allie réussite professionnelle et liberté totale.",
+        "Garde cet horizon blanc pour toute la nuit."
+      ],
+      "images": {
+        "souhait": [
+          "cozy wooden chalet balcony overlooking snowy alps",
+          "steaming mug of hot chocolate in snowy view",
+          "stylish woman in cream wool sweater outdoors snow",
+          "minimalist laptop on wooden desk facing mountain",
+          "bright sunny winter mountain peaks clear blue sky"
+        ],
+        "lignes": [
+          "cozy thick knit blanket on soft white bed",
+          "calm twilight over snow covered pine trees",
+          "sparkling fresh white snow under bright blue sky",
+          "hands holding warm ceramic mug on wooden balcony",
+          "smiling woman in beige coat glowing winter light",
+          "majestic sunlit snowy mountain range panorama",
+          "open laptop near window with alpine snow view",
+          "relaxed woman smiling looking out chalet window",
+          "footsteps leading softly through quiet winter forest",
+          "warm glowing wooden cabin nestled in snow",
+          "peaceful starry night sky above snowy peaks"
+        ]
+      },
+      "titre": "Ton hiver en montagne",
+      "legende": "Ta manifestation du soir : tu vis ton hiver au sommet en toute liberté. #manifestation #voyage #entrepreneuse #manifestationfemme #liberte"
+    },
+    {
+      "souhait": "Mon livre en vitrine à Paris",
+      "manifester": "ton livre en vitrine à Paris",
+      "theme": "reconnaissance",
+      "lignes": [
+        "Détends le creux de tes épaules.",
+        "Tu es exactement là où tout brille.",
+        "Tu marches sur le trottoir baigné de soleil.",
+        "Devant la librairie, ton regard s'arrête net.",
+        "Une pile entière de ton livre orne la vitrine.",
+        "Ton nom scintille en lettres dorées sur la couverture.",
+        "Une passante sourit en feuilletant le premier chapitre.",
+        "Une émotion pure et chaude serre ta gorge.",
+        "Mes mots éclairent le chemin de nombreuses femmes.",
+        "Je célèbre ce rêve devenu réalité aujourd'hui.",
+        "Emporte cette fierté immense dans tes rêves."
+      ],
+      "images": {
+        "souhait": [
+          "stack of minimalist books displayed in paris window",
+          "woman smiling proudly outside charming bookstore",
+          "close up of elegant hardcover book gold foil",
+          "woman reading book at parisian outdoor cafe",
+          "sunny parisian street lined with classic buildings"
+        ],
+        "lignes": [
+          "calm woman resting quietly in dim bedroom",
+          "soft golden hour glow through apartment window",
+          "stylish woman walking on sunlit parisian sidewalk",
+          "woman pausing happily outside vintage shop window",
+          "neat display of hardcover books in bookstore window",
+          "close up of book cover embossed gold letters",
+          "smiling woman opening book in bright sunlight",
+          "radiant woman hand on chest smiling warmly",
+          "group of smiling women at intimate book signing",
+          "happy author holding her printed book proudly",
+          "warm glowing city lights over paris at dusk"
+        ]
+      },
+      "titre": "Ton livre en vitrine",
+      "legende": "Ta manifestation du soir : ton livre trône en vitrine et touche ses lectrices. #manifestation #reconnaissance #auteure #manifestationfemme #entrepreneuse"
+    },
+    {
+      "souhait": "Une journée off sans écran",
+      "manifester": "une journée off sans écran",
+      "theme": "calme",
+      "lignes": [
+        "Éteins toute agitation autour de toi.",
+        "Bienvenue dans ta bulle de silence.",
+        "Ton téléphone reste posé loin dans l'entrée.",
+        "Tu flânes au marché avec un panier tressé.",
+        "Les fleurs de lavande parfument tes mains douces.",
+        "L'après-midi coule lentement sous un grand arbre.",
+        "Tu lis un roman captivant au bruit des feuilles.",
+        "Ton esprit retrouve une clarté limpide et neuve.",
+        "Je m'autorise le repos sans aucune culpabilité.",
+        "Ma paix intérieure est ma plus grande richesse.",
+        "Laisse cette quiétude accompagner ton sommeil."
+      ],
+      "images": {
+        "souhait": [
+          "woven straw basket filled with fresh lavender",
+          "woman reading paperback book under green tree",
+          "sunny outdoor french market with fresh flowers",
+          "peaceful picnic blanket on green grass sunlight",
+          "glass of iced lemon water on wooden table"
+        ],
+        "lignes": [
+          "calm minimalist room in soft evening dusk",
+          "gentle breeze moving soft white linen curtains",
+          "smartphone resting untouched on wooden console",
+          "woman carrying wicker basket through sunny market",
+          "close up of hands holding fresh purple lavender",
+          "sunbeams filtering through lush green tree canopy",
+          "open book resting on linen blanket in grass",
+          "serene smiling woman closing eyes facing sun",
+          "peaceful woman relaxing peacefully in hammock",
+          "calm golden sunset over quiet green meadow",
+          "soft moonlight shining on quiet bedroom wall"
+        ]
+      },
+      "titre": "Ta journée sans écran",
+      "legende": "Ta manifestation du soir : tu savoures une vraie journée off loin des écrans. #manifestation #calme #slowlife #manifestationfemme #bienetre"
+    },
+    {
+      "souhait": "Ma cliente de rêve engagée",
+      "manifester": "ta cliente de rêve engagée",
+      "theme": "argent",
+      "lignes": [
+        "Laisse ton souffle trouver son rythme doux.",
+        "Ce moment calme t'ouvre toutes les portes.",
+        "Une notification discrète éclaire ton ordinateur.",
+        "Le contrat signé s'affiche avec une évidence claire.",
+        "Cette femme admire ton talent depuis des mois.",
+        "Votre premier appel déborde d'idées inspirantes.",
+        "Tu raccroches le sourire aux lèvres, le cœur léger.",
+        "Ce projet te ressemble dans chaque détail précieux.",
+        "J'attire des clientes respectueuses, alignées et généreuses.",
+        "Mon expertise vaut pleinement le prix que j'affiche.",
+        "Garde cette belle victoire avec toi cette nuit."
+      ],
+      "images": {
+        "souhait": [
+          "smiling woman working on sleek laptop bright desk",
+          "two confident businesswomen shaking hands warmly",
+          "elegant fountain pen resting on minimalist contract",
+          "happy woman celebrating quietly with coffee cup",
+          "bright chic home office with fresh flowers"
+        ],
+        "lignes": [
+          "peaceful woman taking calm breath on bed",
+          "soft glowing ambient light in quiet room",
+          "close up of sleek laptop opening morning light",
+          "clean desk with notebook pen and warm coffee",
+          "two stylish women smiling during video call",
+          "engaged happy women talking over notebooks cafe",
+          "woman smiling joyfully leaning back in chair",
+          "creative moodboard with neutral fabrics and sketches",
+          "confident woman portrait in tailored beige suit",
+          "radiant smiling entrepreneur walking in sunlight",
+          "warm calm bedside lamp glowing at night"
+        ]
+      },
+      "titre": "Ta cliente de rêve",
+      "legende": "Ta manifestation du soir : ta cliente de rêve signe avec enthousiasme. #manifestation #entrepreneuse #abondance #manifestationfemme #loidelattraction"
+    },
+    {
+      "souhait": "Mon cabinet de coaching rempli",
+      "manifester": "ton cabinet de coaching rempli",
+      "theme": "travail",
+      "lignes": [
+        "Enfonce-toi doucement dans l'oreiller frais.",
+        "Rien ne presse, tout est déjà là.",
+        "Tu ouvres les rideaux de ton bureau apaisant.",
+        "Deux fauteuils crème se font face près des plantes.",
+        "Une bougie à la fleur d'oranger parfume l'air.",
+        "Ton agenda affiche une semaine harmonieuse et pleine.",
+        "Une cliente repart le dos droit et les yeux brillants.",
+        "Tu ressens l'impact réel de chaque séance offerte.",
+        "Je guide avec justesse, écoute et bienveillance.",
+        "Je réussis en aidant les autres à rayonner.",
+        "Emporte ce beau sentiment d'utilité cette nuit."
+      ],
+      "images": {
+        "souhait": [
+          "serene therapy coaching office with cream armchairs",
+          "warm minimalist consultation room with indoor plants",
+          "smiling female coach listening attentively to client",
+          "lit scented candle on travertine coffee table",
+          "clean weekly planner with gold pen on desk"
+        ],
+        "lignes": [
+          "soft white pillow in peaceful dark bedroom",
+          "calm quiet room with fading twilight glow",
+          "woman opening linen curtains to morning sunlight",
+          "two cozy beige armchairs beside lush green plant",
+          "flickering amber glass candle on wooden shelf",
+          "neat minimalist paper agenda bathed in sunlight",
+          "two women smiling warmly saying goodbye at door",
+          "serene female coach writing notes in journal",
+          "compassionate smiling woman portrait natural light",
+          "bright airy studio interior glowing golden hour",
+          "quiet starry night viewed through calm window"
+        ]
+      },
+      "titre": "Ton cabinet complet",
+      "legende": "Ta manifestation du soir : ton cabinet de coaching est complet et rayonnant. #manifestation #coaching #entrepreneuse #manifestationfemme #visualisation"
     }
   ]
 }

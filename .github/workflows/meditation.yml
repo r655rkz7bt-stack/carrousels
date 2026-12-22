@@ -84,7 +84,10 @@ jobs:
             fi
             sleep 120
           done
+          # 22/12 : arrêté à 15 h 31 par un nouveau code, le cron n'a relancé qu'à 19 h 11 (vidéo de 18 h 30 en retard) : on se relance soi-même
+          gh workflow run meditation.yml -R $GITHUB_REPOSITORY || true
         env:
+          GH_TOKEN: ${{ github.token }}
           VOIX_CLE: ${{ secrets.VOIX_CLE }}
           TIKTOK_MEDITATION: ${{ secrets.TIKTOK_MEDITATION }}
           TIKTOK: ${{ secrets.TIKTOK }}

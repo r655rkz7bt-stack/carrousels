@@ -62,6 +62,8 @@ jobs:
             done
             avant=$(git rev-parse HEAD); sleep 120
           done
+          # le passage suivant ne dépend pas du cron, qui peut sauter des heures
+          gh workflow run robot.yml -R $GITHUB_REPOSITORY || true
         env:
           INSTAGRAM_TOKEN: ${{ secrets.INSTAGRAM_TOKEN }}
           TIKTOK: ${{ secrets.TIKTOK }}

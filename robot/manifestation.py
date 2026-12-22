@@ -261,25 +261,32 @@ def demande(maintenant):
     return t, d.get('texte')
 
 def creneau(maintenant):
-    if demande(maintenant)[0]: return demande(maintenant)[0]
+    """(moment, compte, clé) de la vidéo à faire maintenant, ou None. Les comptes des carrousels ont aussi la leur chaque jour (22/12)."""
+    d = demande(maintenant)[0]
+    if d: return d, 'meditation', d.isoformat()
     if reg.get('pause'): return None
     faits = {f['creneau'] for f in etat['faites']}
-    for hm in sorted(reg.get('heures', [])):
+    for hm, compte in sorted([(h, 'meditation') for h in reg.get('heures', [])] + [(h, c) for c, h in reg.get('carrousels', {}).items()]):
         h, m = map(int, hm.split(':'))
         t = maintenant.replace(hour=h, minute=m, second=0, microsecond=0)
-        if t - timedelta(minutes=60) <= maintenant < t + FENETRE and t.isoformat() not in faits: return t   # commencée 1 h avant : la vidéo met ~35 min (6 prises de voix)
+        cle = t.isoformat() + ('' if compte == 'meditation' else '|' + compte)
+        if t - timedelta(minutes=60) <= maintenant < t + FENETRE and cle not in faits: return t, compte, cle   # commencée 1 h avant : la vidéo met ~35 min (6 prises de voix)
     return None
 
-def cles_tiktok():
+NOMS = {'meditation': 'compte des méditations', 'carrousels': 'compte @noirjais', 'c2': 'compte Carrousels 2', 'c3': 'compte Carrousels 3'}
+
+def cles_tiktok(compte='meditation'):
     import tiktok
-    cles = tiktok.charger('TIKTOK_MEDITATION')
-    if not cles.get('renouv'): raise tiktok.ErreurTikTok('le compte des méditations n’est pas connecté (Réglages, « Connecter le compte des méditations »)')
+    secret = tiktok.SECRETS[compte]
+    cles = tiktok.charger(secret)
+    if not cles.get('renouv'): raise tiktok.ErreurTikTok(f'le {NOMS[compte]} n’est pas connecté à TikTok (Comptes)')
     if cles.get('acces_fin', 0) < time.time() + 20 * 60:
         cles = tiktok.renouveler(cles)
-        if not tiktok.ranger(cles, os.environ['GITHUB_REPOSITORY'], os.environ.get('JETON_GITHUB'), 'TIKTOK_MEDITATION'):
-            tiktok.prevenir(SUJET, 'Méditations : clé TikTok non rangée', 'Donne le droit Secrets (Read and write) à JETON_GITHUB, puis reconnecte le compte des méditations.', compte='meditation')
-    if cles.get('open_id') and cles['open_id'] in {tiktok.compte_carrousels(s) for r, s in tiktok.SECRETS.items() if r != 'meditation'}:
-        raise tiktok.ErreurTikTok('le compte des méditations connecté est celui des carrousels : reconnecte-le (Comptes)')
+        if not tiktok.ranger(cles, os.environ['GITHUB_REPOSITORY'], os.environ.get('JETON_GITHUB'), secret):
+            tiktok.prevenir(SUJET, 'Manifestation : clé TikTok non rangée', f'Donne le droit Secrets (Read and write) à JETON_GITHUB, puis reconnecte le {NOMS[compte]}.', compte=compte)
+    # chaque secret doit garder son propre compte TikTok
+    if cles.get('open_id') and cles['open_id'] in {tiktok.compte_carrousels(s) for r, s in tiktok.SECRETS.items() if r != compte}:
+        raise tiktok.ErreurTikTok(f'le {NOMS[compte]} connecté est celui d’un autre secret : reconnecte-le (Comptes)')
     return cles
 
 def prochain():
@@ -290,29 +297,30 @@ def prochain():
 
 def tour():
     import tiktok
-    t = creneau(datetime.now(PARIS))
-    if not t: print('Pas de vidéo à faire maintenant.'); return
+    c = creneau(datetime.now(PARIS))
+    if not c: print('Pas de vidéo à faire maintenant.'); return
+    t, compte, k = c
     d, n = demande(datetime.now(PARIS))
     vs = banque()
     if d and isinstance(n, int) and 0 <= n < len(vs) and not defauts(vs[n]): v = vs[n]
     else: n, v = prochain()
     if v is None:
-        etat['faites'].append({'creneau': t.isoformat(), 'statut': 'reserve_vide'}); ecrire_etat()
-        tiktok.prevenir(SUJET, 'Manifestation : banque vide', 'Tous les textes de la banque sont faits. Colle de nouveaux textes dans l’onglet Banque.', compte='meditation'); return
+        etat['faites'].append({'creneau': k, 'compte': compte, 'statut': 'reserve_vide'}); ecrire_etat()
+        tiktok.prevenir(SUJET, 'Manifestation : banque vide', 'Tous les textes de la banque sont faits. Colle de nouveaux textes dans l’onglet Banque.', compte=compte); return
     try:
-        cles = cles_tiktok()
+        cles = cles_tiktok(compte)
         derniere = next((f['musique'] for f in reversed(etat['faites']) if f.get('musique')), None)
         musique = choisir_musique(STUDIO / 'musiques', derniere)
         mp4, photos, _ = fabriquer(v, Path('/tmp/manifestation.mp4'), STUDIO / 'musiques' / musique)
         pid = tiktok.envoyer_video(cles['acces'], mp4)
     except Exception as e:
-        k = t.isoformat(); etat['essais'][k] = etat['essais'].get(k, 0) + 1
+        etat['essais'][k] = etat['essais'].get(k, 0) + 1
         if etat['essais'][k] >= 3:
-            etat['faites'].append({'creneau': k, 'statut': 'erreur', 'erreur': str(e)[:300]})
-            tiktok.prevenir(SUJET, 'Manifestation ratée', f'« {v["titre"]} » : {e}'[:500], compte='meditation')
+            etat['faites'].append({'creneau': k, 'compte': compte, 'statut': 'erreur', 'erreur': str(e)[:300]})
+            tiktok.prevenir(SUJET, 'Manifestation ratée', f'« {v["titre"]} » : {e}'[:500], compte=compte)
         ecrire_etat(); raise
-    fait = {'creneau': t.isoformat(), 'banque': n + 1, 'titre': v['titre'], 'musique': musique, 'id': pid, 'statut': 'envoi'}
-    etat['faites'].append(fait); etat['banque_suivant'] = max(etat['banque_suivant'], n + 1) if n == etat['banque_suivant'] else etat['banque_suivant']; etat['essais'].pop(t.isoformat(), None)
+    fait = {'creneau': k, 'compte': compte, 'banque': n + 1, 'titre': v['titre'], 'musique': musique, 'id': pid, 'statut': 'envoi'}
+    etat['faites'].append(fait); etat['banque_suivant'] = max(etat['banque_suivant'], n + 1) if n == etat['banque_suivant'] else etat['banque_suivant']; etat['essais'].pop(k, None)
     etat['photos_recentes'] = (etat['photos_recentes'] + photos)[-RECENTES * 30:]
     ecrire_etat()
     for _ in range(60):
@@ -322,8 +330,8 @@ def tour():
     fait['statut'] = {'SEND_TO_USER_INBOX': 'brouillon', 'FAILED': 'erreur', 'PUBLISH_COMPLETE': 'publie'}.get(s, 'envoi')
     if s == 'FAILED': fait['erreur'] = raison or 'raison inconnue'
     ecrire_etat()
-    if s == 'FAILED': tiktok.prevenir(SUJET, 'Manifestation refusée par TikTok', f'« {v["titre"]} » : {fait["erreur"]}', compte='meditation')
-    else: tiktok.prevenir(SUJET, 'Manifestation à poster', f'« {v["titre"]} » t’attend dans la boîte TikTok du compte des méditations. Ajoute un son tendance si tu veux (baisse le son original pour garder la voix). Coche « contenu généré par IA ». Légende à coller :\n\n{v["legende"]}', 'https://www.tiktok.com/', compte='meditation')
+    if s == 'FAILED': tiktok.prevenir(SUJET, 'Manifestation refusée par TikTok', f'« {v["titre"]} » : {fait["erreur"]}', compte=compte)
+    else: tiktok.prevenir(SUJET, 'Manifestation à poster', f'« {v["titre"]} » t’attend dans la boîte TikTok du {NOMS[compte]}. Ajoute un son tendance si tu veux (baisse le son original pour garder la voix). Coche « contenu généré par IA ». Légende à coller :\n\n{v["legende"]}', 'https://www.tiktok.com/', compte=compte)
 
 
 if __name__ == '__main__':

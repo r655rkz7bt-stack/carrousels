@@ -392,9 +392,12 @@ async function hyExporter(btn) {
     src.close(); await out.finalize();
     const nom = 'manifestation-' + HY.l2.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) + '.mp4';
     const f = new File([out.target.buffer], nom, { type: 'video/mp4' });
-    // iPhone : la feuille de partage permet « Enregistrer la vidéo » ; ailleurs, téléchargement
-    if (navigator.canShare?.({ files: [f] })) { $('say').hidden = true; await navigator.share({ files: [f] }).catch(() => {}); }
-    else { const a = h('a', { href: URL.createObjectURL(f), download: nom }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 6e4); say('Vidéo enregistrée.'); }
+    // iPhone : le partage exige un toucher récent, que l'export (plusieurs secondes) a fait expirer : on redemande un toucher
+    $('say').hidden = true; const url = URL.createObjectURL(f), d = $('dlg'), fermer = () => { d.close(); URL.revokeObjectURL(url); };
+    d.replaceChildren(h('h2', {}, 'Ta vidéo est prête'), h('p', { class: 'soft' }, `${nom}, ${(f.size / 1e6).toFixed(1).replace('.', ',')} Mo. Sur iPhone : « Enregistrer la vidéo » la met dans Photos.`),
+      h('div', { class: 'row', style: 'margin-top:14px' }, h('button', { class: 'alt', onclick: fermer }, 'Fermer'),
+        navigator.canShare?.({ files: [f] }) ? h('button', { onclick: () => navigator.share({ files: [f] }).catch(e => e.name !== 'AbortError' && say(e.message, 6000)) }, 'Enregistrer la vidéo') : h('button', { onclick: () => { h('a', { href: url, download: nom }).click(); say('Vidéo téléchargée.'); } }, 'Télécharger la vidéo')));
+    if (!d.open) d.showModal();
   });
 }
 function vueHypnose() {

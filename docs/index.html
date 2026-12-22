@@ -173,15 +173,17 @@ function carte(p) {
 // ---------- Méditations ----------
 const MED = { envoi: 'envoi en cours', brouillon: 'en brouillon, colle la légende et publie', publie: 'publiée', erreur: 'problème', reserve_vide: 'réserve vide' };
 const jourDe = x => `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`;
+const MEDCOMPTE = { meditation: 'compte TikTok des méditations', carrousels: 'compte @noirjais', c2: 'compte Carrousels 2', c3: 'compte Carrousels 3' };
 function medAVenir() {
   // créneaux d'aujourd'hui et de demain ; un créneau passé de plus de 3 h sans méditation est laissé par le robot
   const faits = Object.fromEntries((med.etat.faites || []).map(f => [f.creneau.slice(0, 16), f])), out = []; let k = med.etat.banque_suivant || 0;
   for (const d of [0, 1]) {
     const x = new Date(); x.setDate(x.getDate() + d); const j = jourDe(x);
-    for (const hm of [...(med.reg.heures || [])].sort()) {
+    // les créneaux du compte des méditations, puis la vidéo du jour de chaque compte des carrousels (22/12)
+    for (const [hm, compte] of [...(med.reg.heures || []).map(x => [x, 'meditation']), ...Object.entries(med.reg.carrousels || {}).map(([c, x]) => [x, c])].sort()) {
       const cle = j + 'T' + hm, f = faits[cle];
-      if (f) out.push({ jour: j, t: cle, fait: f, v: f.banque ? med.banque[f.banque - 1] : med.reserve[f.n - 1] });
-      else if (!med.reg.pause && new Date(cle) > Date.now() - 3 * 36e5) { while (k < med.banque.length && defautsTexte(med.banque[k]).length) k++; out.push({ jour: j, t: cle, v: med.banque[k++] }); }
+      if (f) out.push({ jour: j, t: cle, compte, fait: f, v: f.banque ? med.banque[f.banque - 1] : med.reserve[f.n - 1] });
+      else if (!med.reg.pause && new Date(cle) > Date.now() - 3 * 36e5) { while (k < med.banque.length && defautsTexte(med.banque[k]).length) k++; out.push({ jour: j, t: cle, compte, v: med.banque[k++] }); }
     }
   }
   return out;
@@ -189,7 +191,7 @@ function medAVenir() {
 function carteMed(m) {
   const st = m.fait?.statut, mot = st ? MED[st] || st : m.v ? 'prévue' : 'réserve vide';
   return h('article', { class: 'post', style: st && st !== 'erreur' ? 'opacity:.5' : '' }, h('header', {}, h('h3', {}, m.v?.titre || 'Plus de texte en réserve'), h('span', { class: 'tag' + (st === 'erreur' || !m.v ? ' hot' : '') }, heure(m.t))),
-    h('p', { class: 'soft' }, `Manifestation, compte TikTok des méditations : ${mot}.`), m.v ? h('p', {}, m.v.accroche || 'Tu manifestes : ' + m.v.souhait) : '', m.fait?.erreur ? h('p', { class: 'soft' }, m.fait.erreur) : '',
+    h('p', { class: 'soft' }, `Manifestation, ${MEDCOMPTE[m.compte] || 'compte TikTok des méditations'} : ${mot}.`), m.v ? h('p', {}, m.v.accroche || 'Tu manifestes : ' + m.v.souhait) : '', m.fait?.erreur ? h('p', { class: 'soft' }, m.fait.erreur) : '',
     m.v && st === 'brouillon' ? h('div', { class: 'row' }, h('button', { class: 'alt', onclick: () => navigator.clipboard.writeText(m.v.legende).then(() => say('Légende copiée.'), () => montrer(m.v.legende)) }, 'Copier la légende')) : '');
 }
 function vueFile() {

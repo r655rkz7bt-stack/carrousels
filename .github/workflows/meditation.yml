@@ -34,8 +34,11 @@ jobs:
           sparse-checkout: |
             robot
             meditations
+            manifestation
+            images/photos
       # Les horaires de GitHub (cron) arrivent souvent en retard : on installe une fois, puis on reste en marche
-      # près de 6 h en regardant toutes les 2 min si une méditation est à faire. Le cron ne sert qu'à relancer.
+      # près de 6 h en regardant toutes les 2 min si une vidéo est à faire. Le cron ne sert qu'à relancer.
+      # Le studio micro ne sert plus que pour ses musiques (dossier musiques/) : les vidéos sont celles de manifestation/film.html.
       - uses: actions/checkout@v4
         with:
           repository: r655rkz7bt-stack/studio-micro
@@ -49,10 +52,11 @@ jobs:
             ~/.cache/pip
             ~/.cache/huggingface
             ~/.cache/ms-playwright
-          key: meditation-qwen3-0.6b-v1
+            ~/.cache/manifestation
+          key: manifestation-qwen3-0.6b-clip-v1
       - run: |
           pip install -q --index-url https://download.pytorch.org/whl/cpu torch torchaudio
-          pip install -q qwen-tts playwright
+          pip install -q qwen-tts playwright onnxruntime pillow numpy soundfile
           python -m playwright install --with-deps chromium
           sudo apt-get install -y -qq ffmpeg sox > /dev/null
       - run: |
@@ -63,10 +67,10 @@ jobs:
             # une reconnexion change les secrets : on s'arrête, le cron relance un passage qui les lit
             [ -n "$(git diff --name-only "$debut" HEAD -- connexion.json)" ] && break
             (cd studio && git pull -q || true)   # les musiques ajoutées entre-temps
-            if python robot/meditation.py --verifier; then
+            if python robot/manifestation.py --verifier; then
               # l'extrait de la voix est chiffré dans le dépôt public ; la clé est le secret VOIX_CLE
               openssl enc -d -aes-256-cbc -pbkdf2 -in meditations/voix.enc -out /tmp/voix.wav -pass env:VOIX_CLE \
-                && python robot/meditation.py || true
+                && python robot/manifestation.py || true
               rm -f /tmp/voix.wav
               git add meditations/etat.json
               if ! git diff --cached --quiet; then

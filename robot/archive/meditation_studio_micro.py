@@ -1,4 +1,6 @@
-"""Robot des méditations d'une minute (studio micro, panthère, en français).
+"""ARCHIVÉ le 22/12/2026 : remplacé par robot/manifestation.py (vidéos manifestation). Gardé pour mémoire.
+
+Robot des méditations d'une minute (studio micro, panthère, en français).
 
 À chaque créneau de meditations/reglages.json, il prend le texte suivant de meditations/reserve.json, fait la voix clonée
 (Qwen3-TTS sur CPU, serveur colab/serveur_qwen.py du studio) et la vidéo (le studio micro dans Chromium sans écran),

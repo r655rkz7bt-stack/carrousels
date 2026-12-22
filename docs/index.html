@@ -400,6 +400,11 @@ function vueStudio() {
     const neuve = { videos: med.banque.filter((_, k) => k !== i) };
     await ecrire('Banque : texte retiré', [fichier('manifestation/banque.json', neuve)]); med.banque = neuve.videos; dessiner();
   });
+  // le robot voit ce fichier en moins de 2 min s'il tourne, sinon ce fichier le lance (meditation.yml)
+  const generer = (i, btn) => agir(btn, async () => {
+    await ecrire('Manifestation : générer maintenant', [fichier('meditations/maintenant.json', { texte: i, le: new Date().toISOString() })]);
+    say('C’est lancé. La vidéo arrive dans la boîte TikTok du compte des méditations dans 15 à 25 minutes.', 8000);
+  });
   return [h('h2', {}, 'Banque de textes'),
     h('p', { class: 'soft' }, `Colle ici la réponse JSON du prompt « banque de textes ». Le robot prend les textes dans l’ordre, un par créneau des méditations (Réglages). ${Math.max(0, med.banque.length - deb)} textes à venir.`),
     h('textarea', { rows: 8, spellcheck: false, placeholder: '{"videos":[…]}', oninput: e => colle = e.target.value }),
@@ -407,7 +412,7 @@ function vueStudio() {
     h('h2', {}, 'À venir'),
     ...med.banque.map((v, i) => [v, i]).filter(([, i]) => i >= deb).map(([v, i]) => h('article', { class: 'post' }, h('header', {}, h('h3', {}, v.titre || v.souhait), h('span', { class: 'tag' + (defautsTexte(v).length ? ' hot' : '') }, `n° ${i + 1}`)),
       h('p', {}, 'Tu manifestes : ' + v.souhait), h('p', { class: 'soft' }, (v.lignes || []).join(' ')), defautsTexte(v).length ? h('p', { class: 'soft' }, 'Sauté par le robot : ' + defautsTexte(v).join(', ')) : '',
-      h('div', { class: 'row' }, h('button', { class: 'alt', onclick: e => retirer(i, e.currentTarget) }, 'Retirer')))),
+      h('div', { class: 'row' }, h('button', { class: 'alt', onclick: e => retirer(i, e.currentTarget) }, 'Retirer'), defautsTexte(v).length ? '' : h('button', { onclick: e => generer(i, e.currentTarget) }, 'Générer maintenant')))),
     deb ? h('p', { class: 'soft', style: 'margin-top:16px' }, `${deb} textes déjà faits.`) : ''];
 }
 

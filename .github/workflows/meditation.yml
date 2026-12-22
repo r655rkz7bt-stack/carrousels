@@ -3,6 +3,9 @@ on:
   schedule:
     - cron: '7,37 * * * *'
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['meditations/maintenant.json']   # « Générer maintenant » (onglet Banque)
 permissions:
   contents: write
   actions: write
@@ -65,7 +68,8 @@ jobs:
           while [ $SECONDS -lt $fin ]; do
             git pull -q --rebase origin main || true
             # une reconnexion change les secrets : on s'arrête, le cron relance un passage qui les lit
-            [ -n "$(git diff --name-only "$debut" HEAD -- connexion.json)" ] && break
+            # un nouveau code du robot aussi : sinon l'ancien tournerait jusqu'à 6 h de plus
+            [ -n "$(git diff --name-only "$debut" HEAD -- connexion.json robot .github/workflows/meditation.yml)" ] && break
             (cd studio && git pull -q || true)   # les musiques ajoutées entre-temps
             if python robot/manifestation.py --verifier; then
               # l'extrait de la voix est chiffré dans le dépôt public ; la clé est le secret VOIX_CLE

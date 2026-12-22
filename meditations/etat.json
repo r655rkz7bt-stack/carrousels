@@ -79,12 +79,21 @@
    "compte": "c2",
    "statut": "erreur",
    "erreur": "le compte Carrousels 2 n’est pas connecté à TikTok (Comptes)"
+  },
+  {
+   "creneau": "2026-12-22T15:30:00+01:00|c3",
+   "compte": "c3",
+   "banque": 2,
+   "titre": "Ton studio de design",
+   "musique": "solar-eclipse_Cvh9fqJR.mp3",
+   "id": "v_inbox_file~v2.7722125715029805078",
+   "statut": "brouillon"
   }
  ],
  "essais": {
   "2026-12-22T14:00:00+01:00|c2": 3
  },
- "banque_suivant": 1,
+ "banque_suivant": 2,
  "photos_recentes": [
   "1869f51911a0.jpg",
   "ae31d96b1829.jpg",
@@ -193,6 +202,40 @@
   "f407b44a9f94.jpg",
   "061226f1bd4c.jpg",
   "63b05fb7a921.jpg",
-  "8647c80aadea.jpg"
+  "8647c80aadea.jpg",
+  "IMG_2403.jpeg",
+  "624991876237.jpg",
+  "7c2140eeedcb.jpg",
+  "06139393ce37.jpg",
+  "810ec725e56a.jpg",
+  "IMG_2243.jpeg",
+  "72b5895ea14f.jpg",
+  "73d275f883b3.jpg",
+  "IMG_2391.jpeg",
+  "f9cd758b24ab.jpg",
+  "65b50031171d.jpg",
+  "165035ce7702.jpg",
+  "IMG_2210.jpeg",
+  "d7cf920e4ea6.jpg",
+  "b0d0a2b48548.jpg",
+  "2413cc8d7597.jpg",
+  "IMG_2235.jpeg",
+  "6d6375d8ab49.jpg",
+  "b4f732ba0af1.jpg",
+  "IMG_2187.jpeg",
+  "7a78ece4d2e8.jpg",
+  "IMG_2135.jpeg",
+  "9b29887e9ecc.jpg",
+  "2531fcccffd7.jpg",
+  "IMG_2162.jpeg",
+  "72b5895ea14f.jpg",
+  "07916b98ada9.jpg",
+  "165035ce7702.jpg",
+  "IMG_2226.jpeg",
+  "8f46bfab67f0.jpg",
+  "IMG_2135.jpeg",
+  "46463c1196fa.jpg",
+  "a5cd676f4ca0.jpg",
+  "624991876237.jpg"
  ]
 }

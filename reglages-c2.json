@@ -1,3 +1,8 @@
 {
- "par_jour": 2
+ "par_jour": 2,
+ "pause": true,
+ "hypnose": [
+  "12:00",
+  "19:00"
+ ]
 }

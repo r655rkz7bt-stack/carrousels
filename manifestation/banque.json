@@ -1,46 +1,466 @@
 {
- "videos": [
-  {
-   "souhait": "Mon plus gros contrat signé",
-   "manifester": "ton plus gros contrat signé",
-   "theme": "travail",
-   "lignes": [
-    "Tu es là. Ce moment est à toi.",
-    "Inspire lentement par le nez.",
-    "Et relâche.",
-    "Tu es assise à une grande table claire.",
-    "Le stylo est léger entre tes doigts.",
-    "Tu signes. Le contrat est à toi.",
-    "Ta cliente te serre la main en souriant.",
-    "Tu poses le stylo. Tu souris.",
-    "Je suis fière de moi.",
-    "Je mérite ce succès.",
-    "Garde cette image avec toi cette nuit."
-   ],
-   "images": {
-    "souhait": [
-     "a woman signing a contract",
-     "a confident businesswoman in a chic office",
-     "a woman in an elegant suit in the city",
-     "champagne celebration",
-     "a successful woman entrepreneur"
-    ],
-    "lignes": [
-     "a calm woman relaxing in soft evening light",
-     "a calm sea and an open sky",
-     "a woman resting by the water at sunset",
-     "a bright elegant table by a window",
-     "a pen and papers on an elegant desk",
-     "a woman reading documents at a desk",
-     "two women shaking hands and smiling",
-     "a happy smiling woman in warm golden light",
-     "a proud confident woman",
-     "a woman toasting with a glass of champagne",
-     "a peaceful bedroom at night with soft light"
-    ]
-   },
-   "titre": "Ton plus gros contrat",
-   "legende": "Ta manifestation du soir : ton plus gros contrat est signé. #manifestation #manifestationfemme #entrepreneuse #loidelattraction #visualisation"
-  }
- ]
+  "videos": [
+    {
+      "souhait": "Mon plus gros contrat signé",
+      "manifester": "ton plus gros contrat signé",
+      "theme": "travail",
+      "lignes": [
+        "Tu es là. Ce moment est à toi.",
+        "Inspire lentement par le nez.",
+        "Et relâche.",
+        "Tu es assise à une grande table claire.",
+        "Le stylo est léger entre tes doigts.",
+        "Tu signes. Le contrat est à toi.",
+        "Ta cliente te serre la main en souriant.",
+        "Tu poses le stylo. Tu souris.",
+        "Je suis fière de moi.",
+        "Je mérite ce succès.",
+        "Garde cette image avec toi cette nuit."
+      ],
+      "images": {
+        "souhait": [
+          "a woman signing a contract",
+          "a confident businesswoman in a chic office",
+          "a woman in an elegant suit in the city",
+          "champagne celebration",
+          "a successful woman entrepreneur"
+        ],
+        "lignes": [
+          "a calm woman relaxing in soft evening light",
+          "a calm sea and an open sky",
+          "a woman resting by the water at sunset",
+          "a bright elegant table by a window",
+          "a pen and papers on an elegant desk",
+          "a woman reading documents at a desk",
+          "two women shaking hands and smiling",
+          "a happy smiling woman in warm golden light",
+          "a proud confident woman",
+          "a woman toasting with a glass of champagne",
+          "a peaceful bedroom at night with soft light"
+        ]
+      },
+      "titre": "Ton plus gros contrat",
+      "legende": "Ta manifestation du soir : ton plus gros contrat est signé. #manifestation #manifestationfemme #entrepreneuse #loidelattraction #visualisation"
+    },
+    {
+      "souhait": "Mon premier mois à 10k euros",
+      "manifester": "ton premier mois à 10k euros",
+      "theme": "argent",
+      "lignes": [
+        "Ferme les yeux doucement.",
+        "Ce silence du soir t'appartient.",
+        "Tu ouvres ton application bancaire le matin.",
+        "La lumière dorée éclaire l'écran de ton téléphone.",
+        "Le chiffre exact s'affiche en grand devant toi.",
+        "Un calme profond envahit toute ta poitrine.",
+        "Tu savoures ce café chaud avec un vrai sourire.",
+        "Tout le travail investi porte enfin ses fruits.",
+        "Je crée de la valeur et l'abondance me répond.",
+        "Je mérite cette réussite financière pleine et entière.",
+        "Tu ressens une fierté immense et tranquille.",
+        "Emporte cette douceur avec toi cette nuit."
+      ],
+      "images": {
+        "souhait": [
+          "woman smiling at smartphone in bright modern apartment",
+          "warm morning coffee on wooden desk with laptop",
+          "luxury minimalist notebook and gold pen",
+          "confident female entrepreneur looking out window",
+          "champagne glass in soft golden light"
+        ],
+        "lignes": [
+          "woman eyes closed peacefully in soft bedroom light",
+          "cozy linen bedsheets in quiet evening light",
+          "woman hand holding smartphone in morning light",
+          "sunlight streaming through sheer curtains onto desk",
+          "close up of glowing smartphone screen minimalist",
+          "woman placing hand on heart smiling calmly",
+          "steaming ceramic mug of coffee on sunlit table",
+          "aesthetic flatlay with planner and fresh flowers",
+          "woman walking confidently down sunny city street",
+          "radiant smiling woman in beige blazer portrait",
+          "woman looking serene on balcony overlooking city",
+          "soft glowing bedside lamp in dark quiet room"
+        ]
+      },
+      "titre": "Ton premier mois à 10k",
+      "legende": "Ta manifestation du soir : ton premier mois à 10k euros est là. #manifestation #manifestationfemme #entrepreneuse #abondance #loidelattraction"
+    },
+    {
+      "souhait": "Mon studio de design à Paris",
+      "manifester": "ton studio de design à Paris",
+      "theme": "travail",
+      "lignes": [
+        "Pose ton téléphone sur le côté.",
+        "Prends une longue inspiration calme.",
+        "Tu pousses la grande porte en bois haussmannienne.",
+        "L'odeur du bois ciré et du thé flotte.",
+        "Le parquet clair reflète le soleil de dix heures.",
+        "Tes croquis s'étalent sur la grande table en chêne.",
+        "Tes clientes entrent avec des yeux qui brillent.",
+        "Leur confiance te réchauffe le cœur instantanément.",
+        "Je suis à ma juste place dans ce lieu.",
+        "Garde cette image lumineuse avec toi cette nuit."
+      ],
+      "images": {
+        "souhait": [
+          "paris haussmann apartment studio with tall windows",
+          "interior design moodboard on oak table",
+          "stylish woman architect sketching in bright studio",
+          "parisian balcony overlooking roofs in sunlight",
+          "minimalist ceramic vase with white flowers on desk"
+        ],
+        "lignes": [
+          "smartphone resting on linen nightstand",
+          "calm open window with blowing white curtain",
+          "tall classic wooden french double door opening",
+          "steaming teapot and porcelain cup on wooden table",
+          "herringbone wood floor bathed in morning sunlight",
+          "architectural sketches and color swatches on table",
+          "two smiling women discussing design plans at desk",
+          "warm joyful conversation between women in studio",
+          "confident woman standing in center of bright room",
+          "soft evening light over parisian rooftops"
+        ]
+      },
+      "titre": "Ton studio de design",
+      "legende": "Ta manifestation du soir : ton studio à Paris rayonne de créativité. #manifestation #entrepreneuse #manifestationfemme #reves #visualisation"
+    },
+    {
+      "souhait": "Un corps fort et rayonnant",
+      "manifester": "un corps fort et rayonnant",
+      "theme": "corps",
+      "lignes": [
+        "Relâche tes épaules maintenant.",
+        "Laisse le matelas porter tout ton poids.",
+        "Le soleil du matin caresse ton visage frais.",
+        "Tu enfiles ta tenue de sport en lin doux.",
+        "Chaque mouvement te semble fluide et puissant.",
+        "Tu ressens une énergie vive dans tes jambes.",
+        "Dans le miroir, ton regard pétille de santé.",
+        "Tu t'étires longuement face au ciel bleu clair.",
+        "Mon corps est mon allié fidèle et fort.",
+        "Je rayonne d'une vitalité naturelle et joyeuse.",
+        "Un bien-être total circule jusqu'au bout des doigts.",
+        "Endors-toi bercée par cette force tranquille."
+      ],
+      "images": {
+        "souhait": [
+          "fit smiling woman doing pilates in sunlit room",
+          "healthy green smoothie bowl on bright table",
+          "woman stretching arms toward morning sun",
+          "radiant glowing skin portrait in natural light",
+          "minimalist yoga mat on warm wooden floor"
+        ],
+        "lignes": [
+          "woman relaxing head on soft white pillow",
+          "cozy neutral bedding with warm morning shadow",
+          "sunlight hitting woman face eyes closed smiling",
+          "minimalist beige activewear folded neatly on bed",
+          "woman moving gracefully in pilates studio",
+          "woman walking briskly in sunny green park",
+          "smiling woman looking at herself in mirror",
+          "woman stretching arms up against clear blue sky",
+          "confident woman standing tall in sunlight",
+          "radiant woman laughing outdoors golden hour",
+          "hands resting softly in peaceful meditation",
+          "serene night sky with soft crescent moon"
+        ]
+      },
+      "titre": "Ton corps rayonnant",
+      "legende": "Ta manifestation du soir : tu habites un corps fort, libre et vibrant. #manifestation #manifestationfemme #bienetre #developpementpersonnel #loidelattraction"
+    },
+    {
+      "souhait": "Notre dîner d'amour et de rires",
+      "manifester": "ce dîner d'amour et de rires",
+      "theme": "proches",
+      "lignes": [
+        "Détends ta mâchoire tout doucement.",
+        "Ce moment calme est entièrement à toi.",
+        "La grande table du jardin brille de bougies.",
+        "Les voix de tes proches montent dans l'air doux.",
+        "Ton partenaire croise ton regard avec une tendresse infinie.",
+        "Ta meilleure amie lève son verre en riant.",
+        "Tu partages la nouvelle de ton dernier succès.",
+        "Leurs bras t'enveloppent dans une chaleur sincère.",
+        "Je suis entourée d'amour vrai et de soutien.",
+        "Laisse cette joie douce veiller sur ton sommeil."
+      ],
+      "images": {
+        "souhait": [
+          "outdoor dinner table with string lights and candles",
+          "friends toasting wine glasses at sunset",
+          "couple smiling affectionately at dinner table",
+          "warm hug between two best friends laughing",
+          "rustic mediterranean feast on linen tablecloth"
+        ],
+        "lignes": [
+          "calm woman smiling softly in dim light",
+          "warm flickering candle on wooden table",
+          "garden table set with candles at twilight",
+          "group of friends talking happily outdoors evening",
+          "loving couple gazing at each other warmly",
+          "woman laughing raising champagne glass toasting",
+          "happy woman sharing story with friends at table",
+          "warm affectionate embrace between women friends",
+          "golden hour dinner gathering filled with laughter",
+          "glowing fairy lights against dark summer night"
+        ]
+      },
+      "titre": "Ton dîner entourée d'amour",
+      "legende": "Ta manifestation du soir : tu célèbres ta vie entourée de ceux que tu aimes. #manifestation #gratitude #manifestationfemme #loidelattraction #bonheur"
+    },
+    {
+      "souhait": "Ma maison en pierre face à la mer",
+      "manifester": "ta maison en pierre face à la mer",
+      "theme": "maison",
+      "lignes": [
+        "Écoute simplement le rythme de ton souffle.",
+        "Tout est paisible autour de toi.",
+        "Tu marches pieds nus sur le carrelage frais.",
+        "Les volets s'ouvrent sur l'océan bleu profond.",
+        "L'air salé entre doucement dans le salon clair.",
+        "Un bouquet de mimosas parfume la cuisine en bois.",
+        "Tu t'installes sur la terrasse avec ton livre.",
+        "Le bruit régulier des vagues apaise ton esprit.",
+        "Je vis dans un sanctuaire de beauté et de paix.",
+        "Je construis un foyer qui me ressemble vraiment.",
+        "Tu te sens profondément en sécurité ici.",
+        "Garde le son de la mer pour la nuit."
+      ],
+      "images": {
+        "souhait": [
+          "stone house terrace overlooking turquoise sea",
+          "bright coastal living room with white linen sofa",
+          "open wooden shutters revealing ocean view",
+          "minimalist rustic kitchen with fresh flowers",
+          "woman reading book on sunny seaside patio"
+        ],
+        "lignes": [
+          "peaceful ocean horizon at dawn pastel sky",
+          "soft white curtains moving in gentle breeze",
+          "bare feet walking on cool terracotta tiles",
+          "wooden shutters open to bright blue sea",
+          "sunlit airy living room with coastal decor",
+          "fresh yellow mimosa bouquet in ceramic vase",
+          "open book and sunglasses on stone terrace table",
+          "gentle ocean waves rolling onto quiet shore",
+          "serene stone villa surrounded by olive trees",
+          "woman smiling holding coffee on sea view balcony",
+          "cozy sunlit armchair with knitted blanket",
+          "calm twilight ocean reflecting soft moonlight"
+        ]
+      },
+      "titre": "Ta maison face à la mer",
+      "legende": "Ta manifestation du soir : tu ouvres les volets de ta maison face à l'océan. #manifestation #manifestationfemme #maison #visualisation #entrepreneuse"
+    },
+    {
+      "souhait": "Mon automne créatif à Kyoto",
+      "manifester": "ton automne créatif à Kyoto",
+      "theme": "voyage",
+      "lignes": [
+        "Laisse tes mains s'ouvrir sur les draps.",
+        "Tu entres dans un instant de pur calme.",
+        "Les feuilles rouges dansent au-dessus du chemin de pierre.",
+        "Tu marches tranquillement en kimono de laine douce.",
+        "Un salon de thé t'accueille dans le silence.",
+        "Tu tiens un bol de matcha tiède entre tes mains.",
+        "Ton carnet de voyage se remplit d'idées neuves.",
+        "Une sensation de liberté absolue t'envahit.",
+        "Le monde entier s'ouvre à ma curiosité.",
+        "Garde ces couleurs dorées sous tes paupières."
+      ],
+      "images": {
+        "souhait": [
+          "traditional wooden street in kyoto during autumn",
+          "red maple leaves framing japanese temple",
+          "ceramic bowl of matcha tea on dark wood",
+          "woman writing in leather journal at cozy cafe",
+          "serene japanese zen garden in golden light"
+        ],
+        "lignes": [
+          "hands resting peacefully on soft white linen",
+          "misty morning forest pathway calm atmosphere",
+          "vibrant red maple leaves over stone path kyoto",
+          "woman walking peacefully down historic kyoto alley",
+          "minimalist japanese wooden tea house interior",
+          "hands holding warm ceramic bowl of green matcha",
+          "open travel notebook with fountain pen on table",
+          "woman smiling looking at mountain autumn view",
+          "traditional wooden bridge over calm garden pond",
+          "warm glowing paper lanterns at dusk in kyoto"
+        ]
+      },
+      "titre": "Ton automne à Kyoto",
+      "legende": "Ta manifestation du soir : tu travailles en liberté depuis les rues de Kyoto. #manifestation #voyage #manifestationfemme #liberte #entrepreneuse"
+    },
+    {
+      "souhait": "Ma conférence sur grande scène",
+      "manifester": "ta conférence sur grande scène",
+      "theme": "reconnaissance",
+      "lignes": [
+        "Ancre-toi dans la douceur de ton lit.",
+        "Respire calmement, tout est juste.",
+        "Les projecteurs chauds éclairent ton visage serein.",
+        "Tu tiens le micro avec une assurance naturelle.",
+        "Trois cents femmes boivent chacune de tes paroles.",
+        "Ta voix résonne, claire, posée et inspirante.",
+        "À la fin, la salle entière se lève pour applaudir.",
+        "Une vague de gratitude immense monte en toi.",
+        "Ma voix compte et inspire des milliers de femmes.",
+        "Je reçois cette reconnaissance avec fierté et humilité.",
+        "Tu rayonnes sous la lumière dorée du soir.",
+        "Emporte cet élan lumineux dans tes rêves."
+      ],
+      "images": {
+        "souhait": [
+          "confident woman speaking on stage with microphone",
+          "engaged female audience listening at conference",
+          "warm spotlight on modern auditorium stage",
+          "stylish woman in tailored suit smiling backstage",
+          "audience standing and applauding joyfully"
+        ],
+        "lignes": [
+          "cozy dark bedroom with soft warm lighting",
+          "calm woman closing eyes taking deep breath",
+          "warm golden stage lights glowing softly",
+          "close up of woman hand holding microphone",
+          "rows of inspired women smiling in auditorium",
+          "charismatic female speaker gesturing calmly on stage",
+          "crowd giving standing ovation at event",
+          "woman smiling deeply with hand on chest",
+          "confident portrait of woman entrepreneur speaking",
+          "woman greeting smiling attendees after talk",
+          "soft golden bokeh lights in evening hall",
+          "quiet starry sky above city skyline"
+        ]
+      },
+      "titre": "Ta conférence inspirante",
+      "legende": "Ta manifestation du soir : ta voix résonne sur scène et transforme des vies. #manifestation #reconnaissance #entrepreneuse #manifestationfemme #leadership"
+    },
+    {
+      "souhait": "Mes matins lents sans réveil",
+      "manifester": "tes matins lents sans réveil",
+      "theme": "calme",
+      "lignes": [
+        "Dépose le poids de la journée.",
+        "Ce moment de paix t'appartient entièrement.",
+        "La lumière naturelle te réveille avec une infinie douceur.",
+        "Tu t'étires longuement dans des draps en lin lavé.",
+        "L'heure reste libre sur l'horloge du salon.",
+        "Tu prépares une tisane au jasmin en silence.",
+        "Le jardin scintille encore de la rosée matinale.",
+        "Ton emploi du temps respecte ton rythme intérieur.",
+        "Je choisis la paix et la douceur chaque jour.",
+        "Laisse cette sérénité profonde bercer ta nuit."
+      ],
+      "images": {
+        "souhait": [
+          "woman waking up smiling in white linen bed",
+          "morning sunlight streaming onto calm bedroom floor",
+          "clear glass teapot with jasmine tea steaming",
+          "serene dewy garden seen from window",
+          "minimalist ceramic mug on cozy balcony"
+        ],
+        "lignes": [
+          "peaceful silk pillow in dim evening light",
+          "soft flickering beeswax candle serene vibe",
+          "gentle golden morning rays through sheer curtains",
+          "woman stretching happily under white linen sheets",
+          "minimalist analog clock on bright white wall",
+          "pouring hot herbal tea into ceramic cup",
+          "morning dew drops sparkling on green leaves",
+          "neat minimalist desk bathed in soft sunlight",
+          "woman smiling peacefully holding warm mug",
+          "soft pastel twilight sky over calm horizon"
+        ]
+      },
+      "titre": "Tes matins sans réveil",
+      "legende": "Ta manifestation du soir : tu te réveilles naturellement dans le calme absolu. #manifestation #slowlife #manifestationfemme #calme #developpementpersonnel"
+    },
+    {
+      "souhait": "Mon podcast dans le top 10",
+      "manifester": "ton podcast dans le top 10",
+      "theme": "reconnaissance",
+      "lignes": [
+        "Installe-toi confortablement sous ta couette.",
+        "Laisse ton esprit s'apaiser doucement.",
+        "Tu glisses ton casque sur tes oreilles.",
+        "Le micro brille sous la lampe chaude de ton bureau.",
+        "Tes mots touchent des femmes partout dans le monde.",
+        "Ton téléphone vibre d'un message d'une auditrice émue.",
+        "Elle t'écrit que ton épisode a illuminé sa semaine.",
+        "Le classement affiche ton émission tout en haut.",
+        "Mon message trouve toujours celles qui en ont besoin.",
+        "Je crée avec authenticité, joie et impact.",
+        "Un frisson de fierté traverse tout ton corps.",
+        "Garde cette belle énergie pour toute la nuit."
+      ],
+      "images": {
+        "souhait": [
+          "woman recording podcast with studio microphone",
+          "aesthetic home studio desk with warm lamp",
+          "stylish headphones resting on wooden table",
+          "smiling woman listening to audio on phone",
+          "cozy coffee cup next to podcast equipment"
+        ],
+        "lignes": [
+          "soft cozy duvet in dim calm bedroom",
+          "peaceful minimalist room at night time",
+          "woman putting on sleek studio headphones",
+          "podcast microphone glowing under warm desk lamp",
+          "happy woman speaking passionately into microphone",
+          "close up of woman smiling reading phone message",
+          "woman drinking coffee listening to podcast smiling",
+          "smartphone screen showing glowing audio app",
+          "radiant woman recording episode in bright studio",
+          "smiling creative woman writing notes on script",
+          "woman closing eyes with grateful peaceful smile",
+          "warm night lamp glowing softly next to bed"
+        ]
+      },
+      "titre": "Ton podcast numéro un",
+      "legende": "Ta manifestation du soir : ton podcast inspire des milliers d'auditrices. #manifestation #podcast #entrepreneuse #manifestationfemme #visualisation"
+    },
+    {
+      "souhait": "Ma marque de soins en boutique",
+      "manifester": "ta marque de soins en boutique",
+      "theme": "travail",
+      "lignes": [
+        "Respire lentement et relâche ton dos.",
+        "Ici et maintenant, tout est déjà là.",
+        "Tu entres dans la belle boutique lumineuse.",
+        "Tes flacons en verre ambré alignés captent la lumière.",
+        "Une cliente teste la texture soyeuse sur sa main.",
+        "Son visage s'éclaire au parfum subtil de néroli.",
+        "Elle repart avec ton coffret élégant sous le bras.",
+        "Tu contemples ton nom gravé en lettres fines.",
+        "Je bâtis une marque utile, belle et durable.",
+        "Emporte ce parfum de réussite avec toi cette nuit."
+      ],
+      "images": {
+        "souhait": [
+          "amber glass skincare bottles on travertine shelf",
+          "minimalist luxury beauty boutique interior",
+          "woman testing skincare cream on back of hand",
+          "elegant cosmetic gift box with silk ribbon",
+          "smiling female founder standing in her boutique"
+        ],
+        "lignes": [
+          "calm woman resting on neutral linen bed",
+          "soft sunlight moving slowly across cream wall",
+          "bright chic minimalist boutique store entrance",
+          "rows of glowing amber glass dropper bottles",
+          "woman hand applying silky cream gently",
+          "woman smiling closing eyes smelling natural perfume",
+          "stylish woman carrying minimalist paper shopping bag",
+          "close up of gold embossed minimal packaging",
+          "proud smiling female entrepreneur arranging display",
+          "warm soft evening light inside closed boutique"
+        ]
+      },
+      "titre": "Ta marque en boutique",
+      "legende": "Ta manifestation du soir : tes flacons brillent dans les plus belles boutiques. #manifestation #entrepreneuse #marque #manifestationfemme #loidelattraction"
+    }
+  ]
 }

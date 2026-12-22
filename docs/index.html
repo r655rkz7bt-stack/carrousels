@@ -87,9 +87,10 @@ async function charger() {
     // les méditations : leur propre robot (meditation.yml) et leur propre compte TikTok, jamais mêlés aux carrousels
     comptes = await lire('comptes.json').catch(() => ({}));
     // comptes TikTok en plus : leurs propres carrousels, montrés dans la même file
+    regHypnose = await lire('reglages-c2.json').catch(() => regHypnose);
     for (const c of EN_PLUS) {
       const [p, e] = await Promise.all([lire(`donnees-${c}/posts.json`).catch(() => []), lire(`donnees-${c}/etat.json`).catch(() => ({}))]);
-      extra[c] = { etat: e }; posts.push(...p.map(x => ({ ...x, compte: c })));
+      extra[c] = { etat: e }; if (c !== 'c2') posts.push(...p.map(x => ({ ...x, compte: c })));   // c2 ne publie plus de carrousels
     }
     const [mr, me, mv, mb] = await Promise.all([...['reglages', 'etat', 'reserve'].map(f => lire(`meditations/${f}.json`).catch(() => null)), lire('manifestation/banque.json').catch(() => null)]);
     // depuis le 22/12, les vidéos manifestation (manifestation/banque.json) remplacent les méditations du studio micro (meditations/reserve.json, archivé)
@@ -174,7 +175,7 @@ function carte(p) {
 // ---------- Méditations ----------
 const MED = { envoi: 'envoi en cours', brouillon: 'en brouillon, colle la légende et publie', publie: 'publiée', erreur: 'problème', reserve_vide: 'réserve vide' };
 const jourDe = x => `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`;
-const MEDCOMPTE = { meditation: 'compte TikTok des méditations', carrousels: 'compte @noirjais', c2: 'compte Carrousels 2', c3: 'compte Carrousels 3' };
+const MEDCOMPTE = { meditation: 'compte TikTok des méditations', carrousels: 'compte @noirjais' };
 function medAVenir() {
   // créneaux d'aujourd'hui et de demain ; un créneau passé de plus de 3 h sans méditation est laissé par le robot
   const faits = Object.fromEntries((med.etat.faites || []).map(f => [f.creneau.slice(0, 16), f])), out = []; let k = med.etat.banque_suivant || 0;
@@ -197,11 +198,12 @@ function carteMed(m) {
     m.v && st === 'brouillon' ? h('div', { class: 'row' }, h('button', { class: 'alt', onclick: () => navigator.clipboard.writeText(m.v.legende).then(() => say('Légende copiée.'), () => montrer(m.v.legende)) }, 'Copier la légende')) : '');
 }
 // Frise (choix d'Etienne 22/12, version A) : une ligne par compte, aujourd'hui et demain de 8 h à minuit
-const LIGNES = { carrousels: ['@noirjais', '#c0392b'], meditations: ['@manifestyourjais', '#7d3cba'], c2: ['Carrousels 2', '#2a6fb0'], c3: ['Carrousels 3', '#2e8b57'] };
+const LIGNES = { carrousels: ['@noirjais', '#c0392b'], meditations: ['@manifestyourjais', '#7d3cba'], c2: ['Hypnose', '#2a6fb0'] };
+let regHypnose = { hypnose: [] };   // reglages-c2.json : heures où Etienne poste à la main une vidéo Hypnose
 function frise(avenir, meds) {
   const W = 64, X = 130, jours = [0, 1].map(d => { const x = new Date(); x.setDate(x.getDate() + d); return jourDe(x); });
   const pos = t => { const j = jours.indexOf(t.slice(0, 10)), hh = +t.slice(11, 13), mm = +t.slice(14, 16); return j < 0 ? -1 : X + (j * 16 + Math.max(0, hh - 8) + (hh < 8 ? 0 : mm / 60)) * W; };
-  const items = [...avenir.map(p => ({ c: p.compte || 'carrousels', t: p.creneau.slice(0, 16), fait: p.etat === 'publie', img: `${RAW}/publication/vignettes/${p.id}.jpg`, titre: 'Carrousel : « ' + p.phrase + ' »', clic: () => ouvrir(p, false) })),
+  const items = [...jours.flatMap(j => (regHypnose.hypnose || []).map(hm => ({ c: 'c2', t: j + 'T' + hm, vid: 1, titre: 'Hypnose à exporter et poster à ' + hm.replace(':', ' h '), court: 'Hypnose à poster', clic: () => { tab = 'hypnose'; dessiner(); scrollTo(0, 0); } }))), ...avenir.map(p => ({ c: p.compte || 'carrousels', t: p.creneau.slice(0, 16), fait: p.etat === 'publie', img: `${RAW}/publication/vignettes/${p.id}.jpg`, titre: 'Carrousel : « ' + p.phrase + ' »', clic: () => ouvrir(p, false) })),
     ...meds.map(m => ({ c: m.compte === 'meditation' ? 'meditations' : m.compte, t: m.t, fait: m.fait && m.fait.statut !== 'erreur', vid: 1, titre: 'Vidéo : ' + (m.v?.titre || 'plus de texte'), court: m.fait?.statut === 'erreur' ? 'Problème' : m.v?.titre || 'Plus de texte' }))].filter(x => pos(x.t) >= 0 && LIGNES[x.c]);
   const g = h('div', { style: `width:${X + 32 * W + 20}px` }), n = new Date(), maintenant = pos(jourDe(n) + 'T' + n.toTimeString().slice(0, 5));
   for (let i = 0; i < 32; i += 2) g.append(h('div', { class: 'h', style: `left:${X + i * W}px` }, (i % 16 ? '' : i ? 'demain ' : 'auj. ') + (8 + i % 16) + ' h'));
@@ -219,7 +221,7 @@ function vueFile() {
   const av = avenir.filter(p => p.etat === 'attente' && !decisions[p.id]), out = [];
   if (reg.validation && av.length > 1) out.push(h('p', { style: 'margin-top:20px' }, h('button', { style: 'width:100%', onclick: e => decider(av.map(p => p.id), 'ok', e.currentTarget) }, `Valider les ${av.length} carrousels`)));
   const meds = medAVenir();
-  if (avenir.length || meds.length) out.unshift(frise(avenir, meds));
+  out.unshift(frise(avenir, meds));
   for (const j of [...new Set([...avenir.map(p => p.jour), ...meds.map(m => m.jour)])].sort())
     out.push(h('h2', {}, jourNom(j)), ...[...avenir.filter(p => p.jour === j).map(p => [p.creneau, carte(p)]), ...meds.filter(m => m.jour === j).map(m => [m.t, carteMed(m)])].sort((a, b) => a[0].slice(0, 16) < b[0].slice(0, 16) ? -1 : 1).map(x => x[1]));
   if (!avenir.length && !meds.length) out.push(h('h2', {}, 'Rien de prévu'), h('p', { class: 'soft' }, images.length ? 'Le robot passe deux fois par heure et prépare aujourd’hui et demain.' : 'Commence par ajouter tes images. Le robot prépare ensuite les carrousels tout seul.'));
@@ -406,8 +408,11 @@ function vueHypnose() {
   const anime = () => { if (c.isConnected) { vu = true; const t = ((performance.now() - t0) / 1000) % HY.duree; hyDessine(g, t); temps.textContent = t.toFixed(1).replace('.', ',') + ' s sur ' + String(HY.duree).replace('.', ',') + ' s'; } else if (vu) return; requestAnimationFrame(anime); };
   anime();
   if (!hyPhotos.length) nouvelle(); maj();
-  return [h('h2', {}, 'Écran hypnotique'), h('p', { class: 'soft' }, 'Photos en bande sur le papier du site. Pas de son : ajoute le son tendance dans TikTok au moment de poster.'),
+  return [h('h2', {}, 'Écran hypnotique'), h('p', { class: 'soft' }, 'Pour le compte Hypnose (ex-Carrousels 2). Photos en bande sur le papier du site. Pas de son : ajoute le son tendance dans TikTok au moment de poster.'),
     ...champ('duree', 'Durée de la vidéo (secondes)', { type: 'number', min: 1, max: 180, step: 0.1, inputmode: 'decimal' }), ...champ('boucle', 'Durée d’une boucle de photos (secondes)', { type: 'number', min: 0.2, max: 60, step: 0.1, inputmode: 'decimal' }), info,
+    h('p', { style: 'margin:14px 0 6px' }, h('label', { for: 'hy-heures' }, 'Heures de publication (dans la frise de la File)')),
+    h('input', { id: 'hy-heures', value: (regHypnose.hypnose || []).join(', '), onchange: e => { const v = [...new Set((e.target.value.match(/\d{1,2}[:h]\d{2}/g) || []).map(x => x.replace('h', ':').padStart(5, '0')).filter(x => x < '24:00' && x.slice(3) < '60'))].sort(); e.target.value = v.join(', ');
+      agir(null, async () => { const r = { ...regHypnose, hypnose: v }; await ecrire('Heures Hypnose', [fichier('reglages-c2.json', r)]); regHypnose = r; say('Heures enregistrées.'); }); } }),
     ...champ('l1', 'Ligne 1'), ...champ('l2', 'Ligne 2'), ...champ('tags', 'Hashtags de la légende'),
     c, temps,
     h('div', { class: 'row', style: 'margin-top:14px' }, h('button', { class: 'alt', onclick: nouvelle }, 'Nouvelles photos'), h('button', { onclick: e => hyExporter(e.currentTarget) }, 'Exporter la vidéo')),
@@ -416,8 +421,9 @@ function vueHypnose() {
 
 // ---------- Comptes : une fenêtre par compte, jamais mélangés ----------
 // noms TikTok donnés par Etienne (tous s'affichent « Jais ») ; c2 et c3 : comptes de carrousels en plus, TikTok seul
-const COMPTES = { carrousels: 'noirjais', meditations: 'manifestyourjais', c2: '', c3: '' }, EN_PLUS = ['c2', 'c3'];
-const TITRES = { carrousels: 'Carrousels', meditations: 'Méditations', c2: 'Carrousels 2', c3: 'Carrousels 3' };
+// 22/12 (Etienne) : c2 = compte Hypnose (vidéos exportées à la main, robot des carrousels en pause) ; c3 arrêté (0 vue, sans doute shadowban)
+const COMPTES = { carrousels: 'noirjais', meditations: 'manifestyourjais', c2: '' }, EN_PLUS = ['c2'];
+const TITRES = { carrousels: 'Carrousels', meditations: 'Méditations', c2: 'Hypnose' };
 const nomCompte = f => COMPTES[f] ? '@' + COMPTES[f] : 'le compte « ' + TITRES[f] + ' »';
 let fenetre = 'carrousels';
 const autoriser = (f, scope) => { const st = { carrousels: 'tiktok-', meditations: 'tiktok-med-' }[f] || `tiktok-${f}-`; mem.set('etat-tiktok', st + crypto.randomUUID());

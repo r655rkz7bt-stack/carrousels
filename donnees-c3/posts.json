@@ -343,7 +343,15 @@
   "publie_le": "2026-12-22T14:25:08.198263+01:00",
   "heure": 14,
   "jour_semaine": "mardi",
-  "stats": {}
+  "stats": {
+   "dernier": {
+    "vues": 0,
+    "likes": 0,
+    "commentaires": 0,
+    "partages": 0
+   },
+   "maj": "2026-12-22T15:26:25.546440+01:00"
+  }
  },
  {
   "id": "c3-261222-02-7926",

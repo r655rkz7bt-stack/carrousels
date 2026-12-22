@@ -235,7 +235,16 @@ def fabriquer(v, sortie, musique):
 
 
 # ---------- le créneau et l'envoi ----------
+def demande(maintenant):
+    """« Générer maintenant » (onglet Banque) : le moment de la demande et le n° du texte, si elle n'est pas encore faite."""
+    d = lire(M / 'maintenant.json', {})
+    if not d.get('le'): return None, None
+    t = datetime.fromisoformat(d['le'].replace('Z', '+00:00')).astimezone(PARIS)
+    if not (t - timedelta(minutes=5) <= maintenant < t + FENETRE) or t.isoformat() in {f['creneau'] for f in etat['faites']}: return None, None
+    return t, d.get('texte')
+
 def creneau(maintenant):
+    if demande(maintenant)[0]: return demande(maintenant)[0]
     if reg.get('pause'): return None
     faits = {f['creneau'] for f in etat['faites']}
     for hm in sorted(reg.get('heures', [])):
@@ -266,7 +275,10 @@ def tour():
     import tiktok
     t = creneau(datetime.now(PARIS))
     if not t: print('Pas de vidéo à faire maintenant.'); return
-    n, v = prochain()
+    d, n = demande(datetime.now(PARIS))
+    vs = banque()
+    if d and isinstance(n, int) and 0 <= n < len(vs) and not defauts(vs[n]): v = vs[n]
+    else: n, v = prochain()
     if v is None:
         etat['faites'].append({'creneau': t.isoformat(), 'statut': 'reserve_vide'}); ecrire_etat()
         tiktok.prevenir(SUJET, 'Manifestation : banque vide', 'Tous les textes de la banque sont faits. Colle de nouveaux textes dans l’onglet Banque.', compte='meditation'); return
@@ -283,7 +295,7 @@ def tour():
             tiktok.prevenir(SUJET, 'Manifestation ratée', f'« {v["titre"]} » : {e}'[:500], compte='meditation')
         ecrire_etat(); raise
     fait = {'creneau': t.isoformat(), 'banque': n + 1, 'titre': v['titre'], 'musique': musique, 'id': pid, 'statut': 'envoi'}
-    etat['faites'].append(fait); etat['banque_suivant'] = n + 1; etat['essais'].pop(t.isoformat(), None)
+    etat['faites'].append(fait); etat['banque_suivant'] = max(etat['banque_suivant'], n + 1) if n == etat['banque_suivant'] else etat['banque_suivant']; etat['essais'].pop(t.isoformat(), None)
     etat['photos_recentes'] = (etat['photos_recentes'] + photos)[-RECENTES * 30:]
     ecrire_etat()
     for _ in range(60):

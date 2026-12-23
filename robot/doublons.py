@@ -29,16 +29,50 @@ def doublons(images):
         if images[a][0] == images[b][0] or pareilles(images[a][1], images[b][1]): jetes.add(b)
     return sorted(jetes)
 
+# Recadrage ou filtre de couleur (23/12, demandé par Etienne) : même photo, pixels différents. On compare des points
+# caractéristiques (ORB) après égalisation de la lumière ; une similitude (déplacement, échelle, rotation) doit en relier
+# beaucoup. Mesuré sur le dépôt : mêmes photos ≥ 103 points reliés, photos différentes ≤ 20.
+SEUIL_ORB = 60
+def points(octets):
+    import cv2, numpy as np
+    im = Image.open(io.BytesIO(octets)); taille = im.size; im.draft('L', (1200, 1200))
+    a = np.asarray(ImageOps.exif_transpose(im).convert('L')); k = 600 / max(a.shape)
+    a = cv2.equalizeHist(cv2.resize(a, None, fx=k, fy=k))
+    kp, d = cv2.ORB_create(1500).detectAndCompute(a, None)
+    return taille[0] * taille[1], np.float32([x.pt for x in kp]) if kp else None, d
+
+def meme_photo(a, b):
+    import cv2, numpy as np
+    if a[2] is None or b[2] is None or len(a[2]) < 10 or len(b[2]) < 10: return False
+    m = [x[0] for x in cv2.BFMatcher(cv2.NORM_HAMMING).knnMatch(a[2], b[2], k=2) if len(x) == 2 and x[0].distance < .75 * x[1].distance]
+    if len(m) < SEUIL_ORB: return False
+    _, ok = cv2.estimateAffinePartial2D(a[1][[x.queryIdx for x in m]], b[1][[x.trainIdx for x in m]], method=cv2.RANSAC, ransacReprojThreshold=5)
+    return ok is not None and int(ok.sum()) >= SEUIL_ORB
+
+def recadrees(pts, neuves):
+    """pts : {nom: points()} ; neuves : images à comparer à toutes les autres → noms à supprimer (on garde la plus grande)."""
+    jetes = set()
+    for a in neuves:
+        for b in sorted(pts):
+            if a == b or a in jetes or b in jetes or not meme_photo(pts[a], pts[b]): continue
+            jetes.add(min((a, b), key=lambda n: (pts[n][0], not garder_en_premier(n)[0], n)))
+    return sorted(jetes)
+
 def main():
     lignes = subprocess.run(['git', '-c', 'core.quotepath=off', 'ls-tree', '-r', '-z', 'HEAD', 'images/'], capture_output=True, text=True, check=True).stdout.split('\0')
-    images = {}
+    images, octets_de = {}, {}
     for l in filter(None, lignes):
         info, nom = l.split('\t', 1); sha = info.split()[2]
         if not nom.lower().endswith(EXT): continue
         octets = subprocess.run(['git', 'cat-file', 'blob', sha], capture_output=True, check=True).stdout
-        try: images[nom] = (sha, empreinte(octets))
+        try: images[nom] = (sha, empreinte(octets)); octets_de[nom] = octets
         except Exception as e: print(f'Illisible, gardée : {nom} ({e})')
     jetes = doublons(images)
+    # les images arrivées depuis le passage précédent (ou toutes avec --tout) sont comparées à toutes les autres
+    neuves = set(subprocess.run(['git', '-c', 'core.quotepath=off', 'diff', '--name-only', '--diff-filter=AM', 'HEAD~1', 'HEAD', '--', 'images/'], capture_output=True, text=True).stdout.split('\n'))
+    restent = [n for n in images if n not in jetes]
+    pts = {n: points(octets_de[n]) for n in restent}
+    jetes += recadrees(pts, [n for n in restent if '--tout' in sys.argv or n in neuves])
     print('\n'.join(jetes) or 'Aucun doublon.')
     if not jetes or '--essai' in sys.argv: return
     subprocess.run(['git', 'rm', '-q', '--sparse', '--', *jetes], check=True)

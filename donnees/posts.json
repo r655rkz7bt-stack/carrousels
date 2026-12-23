@@ -3884,12 +3884,18 @@
   "jour_semaine": "mardi",
   "stats": {
    "dernier": {
-    "vues": 768,
+    "vues": 778,
     "likes": 74,
     "commentaires": 0,
     "partages": 2
    },
-   "maj": "2026-12-23T15:10:21.386989+01:00"
+   "maj": "2026-12-23T19:38:14.801029+01:00",
+   "24": {
+    "vues": 778,
+    "likes": 74,
+    "commentaires": 0,
+    "partages": 2
+   }
   }
  },
  {
@@ -4183,7 +4189,7 @@
   "images": 6,
   "tiktok": {
    "id": "p_inbox_url~v2.7722570520784324630",
-   "statut": "envoi",
+   "statut": "brouillon",
    "le": "2026-12-23T19:38:14.801029+01:00"
   },
   "publie_le": "2026-12-23T19:38:14.801029+01:00",

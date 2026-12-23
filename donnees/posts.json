@@ -4145,7 +4145,7 @@
   "jour": "2026-12-23",
   "n": 3,
   "creneau": "2026-12-23T19:37:00+01:00",
-  "etat": "attente",
+  "etat": "publie",
   "phrase": "do well, live well, dress well.",
   "groupe": "TikTok",
   "mots": 6,
@@ -4180,7 +4180,16 @@
   },
   "modele_legende": ".",
   "legende": ".\n\n#jais #manifestation #quotes #aesthetic #tiger",
-  "images": 6
+  "images": 6,
+  "tiktok": {
+   "id": "p_inbox_url~v2.7722570520784324630",
+   "statut": "envoi",
+   "le": "2026-12-23T19:38:14.801029+01:00"
+  },
+  "publie_le": "2026-12-23T19:38:14.801029+01:00",
+  "heure": 19,
+  "jour_semaine": "mercredi",
+  "stats": {}
  },
  {
   "id": "261223-05-2d83",

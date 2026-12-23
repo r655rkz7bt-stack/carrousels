@@ -63,6 +63,11 @@ def signer(v):
     return {**v, 'lignes': v['lignes'] + ["C'est décidé."], 'images': {**im, 'lignes': im['lignes'] + im['souhait'][:1]},
             'legende': v['legende'].replace(' #', " C'est décidé 🐅 #", 1)}
 
+def du_jour(t, compte):
+    """Le texte écrit pour ce créneau précis (manifestation/dates.json), s'il est bon. La banque reprend ensuite où elle en était."""
+    v = lire(MF / 'dates.json', {}).get(f'{t:%F %H:%M}') if compte == 'meditation' else None
+    return v if v and not defauts(v) else None
+
 def banque(): return lire(MF / 'banque.json', {'videos': []})['videos']
 
 
@@ -310,6 +315,7 @@ def tour():
     d, n = demande(datetime.now(PARIS))
     vs = banque()
     if d and isinstance(n, int) and 0 <= n < len(vs) and not defauts(vs[n]): v = vs[n]
+    elif not d and du_jour(t, compte): n, v = -1, du_jour(t, compte)          # n = -1 : pas un texte de la banque
     else: n, v = prochain()
     if v is None:
         etat['faites'].append({'creneau': k, 'compte': compte, 'statut': 'reserve_vide'}); ecrire_etat()

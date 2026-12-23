@@ -195,7 +195,7 @@ function carteMed(m) {
   const st = m.fait?.statut, mot = st ? MED[st] || st : m.v ? 'prévue' : 'réserve vide';
   return h('article', { class: 'post', style: st && st !== 'erreur' ? 'opacity:.5' : '' }, h('header', {}, h('h3', {}, m.v?.titre || 'Plus de texte en réserve'), h('span', { class: 'tag' + (st === 'erreur' || !m.v ? ' hot' : '') }, heure(m.t))),
     h('p', { class: 'soft' }, `Manifestation, ${MEDCOMPTE[m.compte] || 'compte TikTok des méditations'} : ${mot}.`), m.v ? h('p', {}, m.v.accroche || 'Tu manifestes : ' + m.v.souhait) : '', m.fait?.erreur ? h('p', { class: 'soft' }, m.fait.erreur) : '',
-    m.v && st === 'brouillon' ? h('div', { class: 'row' }, h('button', { class: 'alt', onclick: () => navigator.clipboard.writeText(m.v.legende).then(() => say('Légende copiée.'), () => montrer(m.v.legende)) }, 'Copier la légende')) : '');
+    m.v && st === 'brouillon' ? h('div', { class: 'row' }, h('button', { class: 'alt', onclick: () => navigator.clipboard.writeText(m.v.legende.replace(' #', " C'est décidé 🐅 #")).then(() => say('Légende copiée.'), () => montrer(m.v.legende)) }, 'Copier la légende')) : '');
 }
 // Frise (choix d'Etienne 22/12, version A) : une ligne par compte, aujourd'hui et demain de 8 h à minuit
 const LIGNES = { carrousels: ['@noirjais', '#c0392b'], meditations: ['@manifestyourjais', '#7d3cba'], c2: ['Hypnose', '#2a6fb0'] };

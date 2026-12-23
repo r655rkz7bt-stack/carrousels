@@ -57,6 +57,12 @@ def defauts(v):
     if not v.get('legende'): d.append('legende manquante')
     return d
 
+def signer(v):
+    """Chaque vidéo finit par « C'est décidé. » et sa légende porte le tigre (plan des Irréalistes, 23/12)."""
+    im = v['images']
+    return {**v, 'lignes': v['lignes'] + ["C'est décidé."], 'images': {**im, 'lignes': im['lignes'] + im['souhait'][:1]},
+            'legende': v['legende'].replace(' #', " C'est décidé 🐅 #", 1)}
+
 def banque(): return lire(MF / 'banque.json', {'videos': []})['videos']
 
 
@@ -308,6 +314,7 @@ def tour():
     if v is None:
         etat['faites'].append({'creneau': k, 'compte': compte, 'statut': 'reserve_vide'}); ecrire_etat()
         tiktok.prevenir(SUJET, 'Manifestation : banque vide', 'Tous les textes de la banque sont faits. Colle de nouveaux textes dans l’onglet Banque.', compte=compte); return
+    v = signer(v)
     try:
         cles = cles_tiktok(compte)
         derniere = next((f['musique'] for f in reversed(etat['faites']) if f.get('musique')), None)
@@ -342,6 +349,7 @@ if __name__ == '__main__':
     elif '--essai' in sys.argv:
         v = banque()[int(sys.argv[sys.argv.index('--essai') + 1])]
         print(defauts(v) or 'texte bon')
+        v = signer(v)
         mus = STUDIO / 'musiques' / choisir_musique(STUDIO / 'musiques', None)
         print(fabriquer(v, Path('/tmp/manifestation.mp4'), mus)[1:], mus.name)
     else: tour()

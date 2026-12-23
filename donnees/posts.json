@@ -2611,17 +2611,23 @@
   "jour_semaine": "dimanche",
   "stats": {
    "dernier": {
-    "vues": 876,
+    "vues": 878,
     "likes": 68,
     "commentaires": 0,
     "partages": 3
    },
-   "maj": "2026-12-23T18:08:18.138803+01:00",
+   "maj": "2026-12-23T22:13:51.634711+01:00",
    "24": {
     "vues": 856,
     "likes": 68,
     "commentaires": 0,
     "partages": 2
+   },
+   "72": {
+    "vues": 878,
+    "likes": 68,
+    "commentaires": 0,
+    "partages": 3
    }
   }
  },

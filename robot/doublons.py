@@ -31,8 +31,8 @@ def doublons(images):
 
 # Recadrage ou filtre de couleur (23/12, demandé par Etienne) : même photo, pixels différents. On compare des points
 # caractéristiques (ORB) après égalisation de la lumière ; une similitude (déplacement, échelle, rotation) doit en relier
-# beaucoup. Mesuré sur le dépôt : mêmes photos ≥ 103 points reliés, photos différentes ≤ 20.
-SEUIL_ORB = 60
+# beaucoup. Mesuré sur le dépôt : mêmes photos ≥ 41 points reliés (bateau tourné et recoloré), photos différentes ≤ 20.
+SEUIL_ORB = 32
 def points(octets):
     import cv2, numpy as np
     im = Image.open(io.BytesIO(octets)); taille = im.size; im.draft('L', (1200, 1200))

@@ -168,7 +168,7 @@ def creer(jour, n, quand, tigres, photos, phrases, avant=None):
         encadre = avant['mise_en_page'] == 'encadre' if avant else {'encadre': True, 'plein': False}.get(reg['mise_en_page'], random.random() < .5)
         styles = [s for s in reg['styles'] if s in rendu.STYLES] or rendu.STYLES
         if avant: styles = [s for s in rendu.STYLES if s not in avant['styles']] or [s for s in rendu.STYLES if s not in avant['styles'][:1]]
-        tires, vignette = rendu.creer_carrousel(chemins[0], phrase, chemins[1:], str(RENDUS / ident), encadre, styles)
+        tires, vignette = rendu.creer_carrousel(chemins[0], phrase, chemins[1:], str(RENDUS / ident), encadre, styles, n % 2)
         (RENDUS / 'vignettes').mkdir(exist_ok=True); vignette.save(RENDUS / 'vignettes' / f'{ident}.jpg', quality=78)
         mesures = rendu.mesurer(chemins[0])
     finally: shutil.rmtree(tmp, ignore_errors=True)
@@ -178,7 +178,7 @@ def creer(jour, n, quand, tigres, photos, phrases, avant=None):
                   'phrase': phrase, 'groupe': avant['groupe'] if avant else dict(phrases)[phrase], **({'refait_de': avant['id']} if avant else {}), 'mots': len(phrase.split()), 'phrase_deja_vue': deja,
                   'tigre': tigre, 'photos': [p for p, _ in retenues], 'themes': [t for _, t in retenues],
                   'styles': tires, 'mise_en_page': 'encadre' if encadre else 'plein', 'mesures': mesures,
-                  'modele_legende': modele, 'legende': legende, 'images': len(retenues) + 1})
+                  'modele_legende': modele, 'legende': legende, 'images': len(retenues) + 2})   # couverture + photos + signature
 
 def preparer(t):
     """Garde aujourd'hui et demain remplis. Renvoie vrai si des images ont changé."""

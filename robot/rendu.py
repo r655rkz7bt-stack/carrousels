@@ -287,7 +287,7 @@ def preparer_source(path):
     nettoyer(img).save(path + '.jpg', quality=95, subsampling=0)
     return path + '.jpg'
 
-def creer_carrousel(tigre, phrase, photos, dossier, encadre=True, styles=STYLES):
+def creer_carrousel(tigre, phrase, photos, dossier, encadre=True, styles=STYLES, fin=0):
     """Écrit 1.jpg à N.jpg, plus bande.jpg (aperçu léger) et renvoie ce qui a été tiré au sort."""
     os.makedirs(dossier, exist_ok=True)
     fond = carousel_background()
@@ -296,6 +296,7 @@ def creer_carrousel(tigre, phrase, photos, dossier, encadre=True, styles=STYLES)
     for p in photos:
         tires.append(random.choice(list(styles)))
         vues.append(make_slide(p, fond, tires[-1]))
+    vues.append(Image.open(os.path.join(ICI, f'fin-{fin}.jpg')).convert('RGB'))   # signature : « Stop being realistic. » ou la carte postale
     for n, v in enumerate(vues, 1):
         v.save(os.path.join(dossier, f'{n}.jpg'), quality=92, subsampling=0)
     bande = Image.new('RGB', (len(vues) * 208 - 8, 356), (255, 255, 255))

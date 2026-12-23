@@ -377,28 +377,56 @@ function hyDessine(g, t) {
   g.fillText(HY.l1, HW / 2, HH / 2 - 26); g.fillText(HY.l2, HW / 2, HH / 2 + 26); g.restore();
 }
 const hyLegende = () => `${HY.l1}\n${HY.l2}\n\n${HY.tags}`.trim();
+// Encodage image par image (Mediabunny, WebCodecs) : images exactes à 30 i/s.
+async function hyEncoder(c, g, n, etape) {
+  const M = await import('./mediabunny.min.mjs');
+  if (!(await M.canEncodeVideo('avc', { width: HW, height: HH }))) throw Error('H.264 indisponible ici');
+  const out = new M.Output({ format: new M.Mp4OutputFormat({ fastStart: 'in-memory' }), target: new M.BufferTarget() });
+  // H.264 1080×1920, 30 i/s, haut débit : ce que TikTok recompresse le mieux
+  const src = new M.CanvasSource(c, { codec: 'avc', bitrate: 16e6, keyFrameInterval: 1 });
+  out.addVideoTrack(src, { frameRate: 30 });
+  out.setMetadataTags({ title: HY.l2, description: hyLegende(), comment: hyLegende(), artist: 'Noir de jais', date: new Date() });
+  await out.start();
+  for (let i = 0; i < n; i++) { hyDessine(g, i / 30); await src.add(i / 30, 1 / 30); if (i % 15 === 0) etape(`Export : ${Math.round(100 * i / n)} %`); }
+  etape('Finalisation…'); src.close();
+  // 23/12 : sur l'iPhone d'Etienne, l'export n'aboutissait jamais : on ne laisse pas la page attendre sans fin
+  await Promise.race([out.finalize(), new Promise((_, ko) => setTimeout(() => ko(Error('la finalisation ne se termine pas')), 30000))]);
+  return new Blob([out.target.buffer], { type: 'video/mp4' });
+}
+// Secours : on rejoue la vidéo en temps réel et on l'enregistre (MediaRecorder, MP4 sur Safari).
+async function hyEnregistrer(c, g, etape) {
+  const type = ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'].find(t => window.MediaRecorder?.isTypeSupported(t));
+  if (!type) throw Error('ce navigateur ne sait pas enregistrer de vidéo');
+  const flux = c.captureStream(30), rec = new MediaRecorder(flux, { mimeType: type, videoBitsPerSecond: 16e6 }), morceaux = [];
+  rec.ondataavailable = e => e.data.size && morceaux.push(e.data);
+  const fini = new Promise(ok => rec.onstop = ok);
+  hyDessine(g, 0); rec.start(250); const t0 = performance.now();
+  await new Promise(ok => { const pas = () => { const t = (performance.now() - t0) / 1000; if (t >= HY.duree) return ok(); hyDessine(g, t); etape(`Enregistrement : ${Math.round(100 * t / HY.duree)} %`); requestAnimationFrame(pas); }; pas(); });
+  rec.stop(); await fini; flux.getTracks().forEach(t => t.stop());
+  return new Blob(morceaux, { type: type.split(';')[0] });
+}
 async function hyExporter(btn) {
-  await agir(btn, async () => {
+  if (occupe) return; occupe = true; btn.disabled = true;
+  const d = $('dlg'), etat = h('p', { class: 'soft' }, 'Préparation…'), etape = t => etat.textContent = t;
+  d.replaceChildren(h('h2', {}, 'Export de la vidéo'), etat); if (!d.open) d.showModal();
+  try {
     if (!hyPhotos.length) throw Error('Les photos chargent encore.');
-    const M = await import('./mediabunny.min.mjs'), c = document.createElement('canvas'); c.width = HW; c.height = HH; const g = c.getContext('2d');
-    const out = new M.Output({ format: new M.Mp4OutputFormat({ fastStart: 'in-memory' }), target: new M.BufferTarget() });
-    // H.264 1080×1920, 30 i/s, haut débit : ce que TikTok recompresse le mieux
-    const src = new M.CanvasSource(c, { codec: 'avc', bitrate: 16e6, keyFrameInterval: 1 });
-    out.addVideoTrack(src, { frameRate: 30 });
-    out.setMetadataTags({ title: HY.l2, description: hyLegende(), comment: hyLegende(), artist: 'Noir de jais', date: new Date() });
-    await out.start();
-    const n = Math.round(HY.duree * 30);
-    for (let i = 0; i < n; i++) { hyDessine(g, i / 30); await src.add(i / 30, 1 / 30); if (i % 15 === 0) say(`Export : ${Math.round(100 * i / n)} %`, 0); }
-    src.close(); await out.finalize();
-    const nom = 'manifestation-' + HY.l2.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) + '.mp4';
-    const f = new File([out.target.buffer], nom, { type: 'video/mp4' });
-    // iPhone : le partage exige un toucher récent, que l'export (plusieurs secondes) a fait expirer : on redemande un toucher
-    $('say').hidden = true; const url = URL.createObjectURL(f), d = $('dlg'), fermer = () => { d.close(); URL.revokeObjectURL(url); };
-    d.replaceChildren(h('h2', {}, 'Ta vidéo est prête'), h('p', { class: 'soft' }, `${nom}, ${(f.size / 1e6).toFixed(1).replace('.', ',')} Mo. Sur iPhone : « Enregistrer la vidéo » la met dans Photos.`),
+    const c = document.createElement('canvas'); c.width = HW; c.height = HH; const g = c.getContext('2d');
+    let blob, note = '';
+    try { blob = await hyEncoder(c, g, Math.round(HY.duree * 30), etape); }
+    catch (e) { note = `Encodage image par image impossible (${e.message}) : vidéo enregistrée en temps réel.`; etape('Enregistrement en temps réel…'); blob = await hyEnregistrer(c, g, etape); }
+    const ext = blob.type.includes('webm') ? 'webm' : 'mp4';
+    const nom = 'manifestation-' + HY.l2.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) + '.' + ext;
+    const f = new File([blob], nom, { type: blob.type }), url = URL.createObjectURL(f), fermer = () => { d.close(); URL.revokeObjectURL(url); };
+    // iPhone : le partage exige un toucher récent, que l'export a fait expirer : on redemande un toucher.
+    // La vidéo s'affiche aussi : son menu (…) permet de l'enregistrer si le partage est refusé.
+    d.replaceChildren(h('h2', {}, 'Ta vidéo est prête'), h('p', { class: 'soft' }, `${nom}, ${(f.size / 1e6).toFixed(1).replace('.', ',')} Mo. « Enregistrer la vidéo » la met dans Photos.`), note ? h('p', { class: 'soft' }, note) : '',
+      h('video', { src: url, controls: true, playsInline: true, muted: true, loop: true, style: 'display:block;width:100%;max-width:220px;max-height:45vh;margin:10px auto;border-radius:12px;background:#000' }),
       h('div', { class: 'row', style: 'margin-top:14px' }, h('button', { class: 'alt', onclick: fermer }, 'Fermer'),
-        navigator.canShare?.({ files: [f] }) ? h('button', { onclick: () => navigator.share({ files: [f] }).catch(e => e.name !== 'AbortError' && say(e.message, 6000)) }, 'Enregistrer la vidéo') : h('button', { onclick: () => { h('a', { href: url, download: nom }).click(); say('Vidéo téléchargée.'); } }, 'Télécharger la vidéo')));
-    if (!d.open) d.showModal();
-  });
+        navigator.canShare?.({ files: [f] }) ? h('button', { onclick: () => navigator.share({ files: [f] }).catch(e => e.name !== 'AbortError' && etape('Partage refusé : ' + e.message)) }, 'Enregistrer la vidéo') : h('button', { onclick: () => { h('a', { href: url, download: nom }).click(); } }, 'Télécharger la vidéo')), etat);
+    etape('');
+  } catch (e) { d.replaceChildren(h('h2', {}, 'L’export n’a pas marché'), h('p', {}, e.message || String(e)), h('p', { class: 'soft' }, 'Fais une capture de cet écran et envoie-la-moi.'), h('div', { class: 'row' }, h('button', { onclick: () => d.close() }, 'Fermer'))); }
+  occupe = false; btn.disabled = false;
 }
 function vueHypnose() {
   const c = h('canvas', { width: HW, height: HH, style: 'display:block;width:100%;max-width:300px;aspect-ratio:9/16;margin:16px auto 0;border-radius:18px;box-shadow:0 6px 24px #0002' }), g = c.getContext('2d'), info = h('p', { class: 'soft' }), temps = h('p', { class: 'soft', style: 'text-align:center' });

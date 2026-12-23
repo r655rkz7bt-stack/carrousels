@@ -82,6 +82,8 @@ jobs:
                 for i in 1 2 3 4; do git pull -q --rebase origin main && git push -q origin HEAD:main && break; sleep 4; done
               fi
             fi
+            # chaque robot veille sur l'autre : si aucun passage n'est en cours ni en attente, il en lance un (22/12)
+            for e in in_progress queued pending waiting; do gh api "repos/$GITHUB_REPOSITORY/actions/workflows/robot.yml/runs?status=$e&per_page=1" --jq .total_count; done 2>/dev/null | grep -qv '^0$' || gh workflow run robot.yml -R $GITHUB_REPOSITORY || true
             sleep 120
           done
           # 22/12 : arrêté à 15 h 31 par un nouveau code, le cron n'a relancé qu'à 19 h 11 (vidéo de 18 h 30 en retard) : on se relance soi-même

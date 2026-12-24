@@ -20,6 +20,7 @@ html,body{margin:0;width:390px;height:693px;overflow:hidden;background:#ede7df u
 .med{font-size:26px;line-height:1.3;width:310px;margin-left:-155px}
 #tete{position:fixed;left:0;right:0;margin:auto;width:max-content;top:calc(50% - 62px + 16px);display:flex;align-items:center;gap:8px;z-index:62;opacity:0;rotate:-2deg}
 #t1{margin-top:22px;rotate:-2deg}
+.barre{position:relative;display:inline-block}.barre svg{position:absolute;left:-4%;top:0;width:108%;height:100%;overflow:visible}
 #logo{display:block;height:30px}
 #lab{font:19px/1 "Main levee",Georgia,serif;color:#6f6253;-webkit-text-stroke:.4px #6f6253}
 </style>
@@ -53,11 +54,10 @@ const TOUS=[...pile,...mur].slice(0,SP.length),PLACE=TOUS.map((_,i)=>SP.length-1
 function murT(t){cacheTout();pileFinie();const T=.35;
  TOUS.forEach((d,i)=>{const o=PLACE[i],[x,y,a]=SP[o],k=O((t-T-.025*o)/.8),p=i<7;
   pose(d,CX+(x-CX)*k,CY+(y-CY)*k,(p?ROT[i]:a)+(a-(p?ROT[i]:a))*k,1-.34*k,p?1:cl(k*2.5));ombre(d,16-4*k,.24);d.style.zIndex=p?40+i:10+i});
- const ca=O((t-T-.6)/.5);bulle.style.opacity=ca;bulle.style.transform=`scale(${.94+.06*ca})`;bulle.style.boxShadow=`0 3px 6px rgb(40 30 20/${.14*ca}),0 20px 44px rgb(40 30 20/${.26*ca})`;
- tete.style.opacity=ca;tete.style.transform=`scale(${.94+.06*ca})`;txt(t1,INT,ca);t1.style.transform=`translateY(-50%) scale(${.94+.06*ca})`}
+}
 
 // 3. le rebond : on serre, on rebondit, la fenêtre et le mur fondent sur le papier (version courte K = .6)
-function rebondT(t){murT(99);sc.style.zIndex='';const st=TOUS.map(d=>[+d.style.opacity]);const K=.6,T=.5,u=t-T;
+function rebondT(t){murT(99);carte(99);sc.style.zIndex='';const st=TOUS.map(d=>[+d.style.opacity]);const K=.6,T=.5,u=t-T;
  const reb=u<=0?1:u<.14?1-.06*E(u/.14):1+.07*Math.exp(-5.5*(u-.14))*Math.sin(11*(u-.14));
  const v=E((t-T)/(1.4*K));const col="#1d1a16";
  const fb=1-E((u-.25)/.5);bulle.style.opacity=fb;bulle.style.transform=`scale(${reb})`;tete.style.opacity=fb;tete.style.transform=`scale(${reb})`;
@@ -77,11 +77,21 @@ function cartesT(t){cacheTout();sc.style.zIndex=41;   // méditation sur le papi
   const y=k===n?(1-g)*(H*.64+190):-p*14,r=k===n?R[k%4]+(1-g)*6:R[k%4];
   d.style.transform=`translate(${CX-142}px,${H*.36-170+y}px) rotate(${r}deg) scale(${1-.055*p})`}}
 
-// le film entier, en secondes du film (découpes du film A : 1A ×1,8 ; mur ×1,4 ; rebond ×1,4 ; cartes ×1,4)
-const A1=99/30,A2=A1+92/30,A3=A2+51/30,A4=Math.max(A3,CFG.debut4||A3);
+// 0. le début : la carte est déjà là, « Sois réaliste. » y est barré, les Irréalistes répondent, puis le souhait s'écrit quand le mur s'ouvre (choix B1 du 24/12)
+const TRAIT=1.73,REPONSE=2.2,A1=4;   // calés sur la voix du début (meditations/debut.enc) ; A1 est aussi dans robot/manifestation.py
+const trait=k=>`<svg viewBox="0 0 100 40" preserveAspectRatio="none" style="clip-path:inset(-20px ${100-100*k}% -20px 0)"><path d="M1 23C18 15 30 27 47 20S80 14 99 21" fill="none" stroke="#a4262c" stroke-width="4" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>`;
+function carte(t){const n=t<REPONSE?0:t<A1+.05?1:2,k=[1,O((t-REPONSE)/.35),O((t-A1-.05)/.35)][n];
+ txt(t1,["Sois réaliste.","Arrête d’être réaliste.",INT][n],k);t1.style.fontSize=["32px","26px",""][n];t1.style.transform="translateY(-50%)";
+ if(!n)t1.innerHTML=`<span class="barre">Sois réaliste.${trait(E((t-TRAIT)/.4))}</span>`;
+ $("lab").textContent=["On te dit :","Les Irréalistes :","Tu manifestes :"][n];$("lab").style.opacity=k;$("logo").style.display=n?"":"none";
+ for(const e of[bulle,tete]){e.style.opacity=1;e.style.transform="none"}
+ bulle.style.boxShadow="0 3px 6px rgb(40 30 20/.14),0 20px 44px rgb(40 30 20/.26)"}
+
+// le film entier, en secondes du film (mur ×1,4 ; rebond ×1,4 ; cartes ×1,4)
+const A2=A1+92/30,A3=A2+51/30,A4=Math.max(A3,CFG.debut4||A3);
 window.frame=t=>{
- if(t<A1)return pileT((t*30+2)/30/1.8);
- if(t<A2)return murT((15+(t-A1)*30)/30/1.4);
+ if(t<A1){pileT((t+.32)*2.1/(A1-.2));return carte(t)}
+ if(t<A2){murT((15+(t-A1)*30)/30/1.4);return carte(t)}
  if(t<A4)return rebondT((1+(Math.min(t,A3-1/30)-A2)*30)/30/1.4);   // après la fin du rebond, le soir reste tel quel jusqu'aux cartes
  cartesT((8/30+(t-A4))/1.4)};
 window.REPERES={mur:A1,rebond:A2,cartes:A4};

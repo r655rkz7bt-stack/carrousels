@@ -74,8 +74,9 @@ jobs:
             if python robot/manifestation.py --verifier; then
               # l'extrait de la voix est chiffré dans le dépôt public ; la clé est le secret VOIX_CLE
               openssl enc -d -aes-256-cbc -pbkdf2 -in meditations/voix.enc -out /tmp/voix.wav -pass env:VOIX_CLE \
+                && openssl enc -d -aes-256-cbc -pbkdf2 -in meditations/debut.enc -out /tmp/debut.wav -pass env:VOIX_CLE \
                 && python robot/manifestation.py || true
-              rm -f /tmp/voix.wav
+              rm -f /tmp/voix.wav /tmp/debut.wav
               git add meditations/etat.json
               if ! git diff --cached --quiet; then
                 git commit -qm "Méditations : état"
@@ -100,4 +101,4 @@ jobs:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
           JETON_GITHUB: ${{ secrets.JETON_GITHUB }}
       - if: always()
-        run: rm -f /tmp/voix.wav
+        run: rm -f /tmp/voix.wav /tmp/debut.wav

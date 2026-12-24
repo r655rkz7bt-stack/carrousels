@@ -1,7 +1,7 @@
 """Robot des vidéos « manifestation » (@manifestyourjais), qui remplace les méditations du studio micro (choix d'Etienne, 22/12/2026).
 
 À chaque créneau de meditations/reglages.json, il prend le texte suivant de manifestation/banque.json et fabrique le film validé :
-pile de photos → mur de 24 photos et champ « souhait » → rebond → une photo par phrase, qui se pose en pile. Silence au début, claquement de doigts
+carte « Sois réaliste. » barrée sur la pile de photos (voix du début, meditations/debut.enc) → mur de 24 photos et champ « souhait » → rebond → une photo par phrase, qui se pose en pile. Claquement de doigts
 quand le mur s'ouvre, la voix clonée (Qwen3-TTS, extrait chiffré meditations/voix.enc), puis la musique en fondu au cœur de la méditation.
 Les photos sont choisies par leur sens (CLIP), rangées par couleur, et celles des dernières vidéos sont écartées pour alterner.
 
@@ -25,6 +25,7 @@ M, MF = RACINE / 'meditations', RACINE / 'manifestation'
 PHOTOS = RACINE / 'images/photos'
 STUDIO = Path(os.environ.get('STUDIO', RACINE / 'studio'))          # seulement pour ses musiques
 VOIX = os.environ.get('VOIX', '/tmp/voix.wav')
+DEBUT = os.environ.get('DEBUT', '/tmp/debut.wav')          # « On te dit : sois réaliste. Arrête d'être réaliste. », la même à chaque vidéo
 CACHE = Path(os.environ.get('CACHE_MANIF', Path.home() / '.cache/manifestation'))
 TMP = Path('/tmp/manif')
 PARIS = ZoneInfo('Europe/Paris')
@@ -197,14 +198,14 @@ def choisir_musique(dossier, derniere, hasard=random):
 
 
 # ---------- le film ----------
-A1, A2 = 99 / 30, 99 / 30 + 92 / 30          # le mur s'ouvre à A1 ; le rebond commence à A2 (repères de film.html)
+A1, A2 = 4, 4 + 92 / 30          # le mur s'ouvre à A1 ; le rebond commence à A2 (repères de film.html)
 A3 = A2 + 51 / 30
 
 def calendrier(durees_voix):
     """Quand chaque son commence. durees_voix = [« Pose-toi. », « Pendant une minute… », ligne 1, ligne 2…]."""
     i1, i2, *L = durees_voix
-    t = {'claquement': A1 - .15 - .178, 'i1': 3.55}                         # claquement avancé de 0,15 s (choix du 22/12) ; pic du son à 0,178 s
-    t['i2'] = max(5.0, t['i1'] + i1 + .15)
+    t = {'claquement': A1 - .15 - .178, 'i1': A1 + .25}                         # claquement avancé de 0,15 s (choix du 22/12) ; pic du son à 0,178 s
+    t['i2'] = max(A1 + 1.7, t['i1'] + i1 + .15)
     debut4 = max(A3, t['i2'] + i2 + .3 - 1.7 + 8 / 30)                        # la 1re phrase s'affiche un peu avant que la voix la dise
     lignes, durees, c = [], [], debut4 - 8 / 30
     for k, d in enumerate(L):
@@ -243,9 +244,9 @@ def fabriquer(v, sortie, musique):
     cfg = {'souhait': v['souhait'], 'lignes': v['lignes'], 'durees': durees, 'debut4': debut4,
            'photos': {k: ['_photos/' + c.name for c in cs] for k, cs in (('pile', chemins[:7]), ('mur', chemins[7:24]), ('cartes', chemins[24:]))}}
     filmer(cfg, fin, TMP / 'f')
-    # le son : silence, claquement, voix, musique en fondu
-    entrees = [MF / 'claquement.mp3', sons[0][0], sons[1][0]] + [f for f, _ in sons[2:]]
-    quand = [t['claquement'], t['i1'], t['i2']] + debuts
+    # le son : voix du début, claquement, voix, musique en fondu
+    entrees = [MF / 'claquement.mp3', sons[0][0], sons[1][0]] + [f for f, _ in sons[2:]] + [DEBUT]
+    quand = [t['claquement'], t['i1'], t['i2']] + debuts + [0]
     args = ['ffmpeg', '-v', 'error', '-y', '-framerate', '30', '-i', str(TMP / 'f/%05d.jpg')]
     filtres, noms = [], []
     for k, (e, q) in enumerate(zip(entrees, quand)):

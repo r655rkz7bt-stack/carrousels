@@ -63,6 +63,11 @@ def signer(v):
     return {**v, 'lignes': v['lignes'] + ["C'est décidé."], 'images': {**im, 'lignes': im['lignes'] + im['souhait'][:1]},
             'legende': v['legende'].replace(' #', " C'est décidé 🐅 #", 1)}
 
+def du_jour(t, compte):
+    """Le texte écrit pour ce créneau précis (manifestation/dates.json), s'il est bon. La banque reprend ensuite où elle en était."""
+    v = lire(MF / 'dates.json', {}).get(f'{t:%F %H:%M}') if compte == 'meditation' else None
+    return v if v and not defauts(v) else None
+
 def banque(): return lire(MF / 'banque.json', {'videos': []})['videos']
 
 
@@ -141,7 +146,8 @@ def choisir_photos(v, hasard=random):
         s = E @ T[k]
         # toujours la photo la plus proche de la phrase, même si la pile ou le mur l'ont montrée (choix B du 22/12)
         cartes.append(next(int(i) for i in np.argsort(-s) if int(i) not in interdit and int(i) not in cartes and libre(int(i), cartes)))
-    return [fs[i] for i in pile], [fs[i] for i in mur], [fs[i] for i in cartes]
+    choix = v['images'].get('choix', [])                        # photos choisies à la main, si elles existent encore
+    return [fs[i] for i in pile], [fs[i] for i in mur], [choix[k] if k < len(choix) and choix[k] in fs else fs[i] for k, i in enumerate(cartes)]
 
 def recadrer(noms, dossier):
     dossier.mkdir(parents=True, exist_ok=True); [f.unlink() for f in dossier.glob('*.jpg')]; out = []
@@ -310,6 +316,7 @@ def tour():
     d, n = demande(datetime.now(PARIS))
     vs = banque()
     if d and isinstance(n, int) and 0 <= n < len(vs) and not defauts(vs[n]): v = vs[n]
+    elif not d and du_jour(t, compte): n, v = -1, du_jour(t, compte)          # n = -1 : pas un texte de la banque
     else: n, v = prochain()
     if v is None:
         etat['faites'].append({'creneau': k, 'compte': compte, 'statut': 'reserve_vide'}); ecrire_etat()

@@ -1,7 +1,7 @@
 """Robot des vidéos « manifestation » (@manifestyourjais), qui remplace les méditations du studio micro (choix d'Etienne, 22/12/2026).
 
 À chaque créneau de meditations/reglages.json, il prend le texte suivant de manifestation/banque.json et fabrique le film validé :
-carte « Sois réaliste. » barrée sur la pile de photos (voix du début, meditations/debut.enc) → mur de 24 photos et champ « souhait » → rebond → une photo par phrase, qui se pose en pile. Claquement de doigts
+« Paris ? Sois réaliste. » barré au-dessus de la pile de photos, puis « Arrête d'être réaliste. » → mur de 24 photos et champ « souhait » → rebond → une photo par phrase, qui se pose en pile. Claquement de doigts
 quand le mur s'ouvre, la voix clonée (Qwen3-TTS, extrait chiffré meditations/voix.enc), puis la musique en fondu au cœur de la méditation.
 Les photos sont choisies par leur sens (CLIP), rangées par couleur, et celles des dernières vidéos sont écartées pour alterner.
 
@@ -25,7 +25,7 @@ M, MF = RACINE / 'meditations', RACINE / 'manifestation'
 PHOTOS = RACINE / 'images/photos'
 STUDIO = Path(os.environ.get('STUDIO', RACINE / 'studio'))          # seulement pour ses musiques
 VOIX = os.environ.get('VOIX', '/tmp/voix.wav')
-DEBUT = os.environ.get('DEBUT', '/tmp/debut.wav')          # « On te dit : sois réaliste. Arrête d'être réaliste. », la même à chaque vidéo
+DEBUT = os.environ.get('DEBUT', '/tmp/debut.wav')          # « Arrête d'être réaliste. », la même à chaque vidéo (meditations/debut.enc)
 CACHE = Path(os.environ.get('CACHE_MANIF', Path.home() / '.cache/manifestation'))
 TMP = Path('/tmp/manif')
 PARIS = ZoneInfo('Europe/Paris')
@@ -189,6 +189,17 @@ def chute(y, sr):
     if len(i) < 4: return 9
     return float(np.median(f0[i[-max(1, int(.35 * sr / 256)):]]) / np.median(f0[i]))
 
+def serrer(f):
+    """La phrase du début sans blanc avant ni après, et ses pauses ramenées à 0,4 s : elle doit aller vite. Renvoie sa durée."""
+    import soundfile as sf
+    x, sr = sf.read(f); h = int(.02 * sr)
+    e = np.array([np.sqrt((x[i:i + h] ** 2).mean()) for i in range(0, len(x) - h, h)])
+    p = np.flatnonzero(e > e.max() * .04); garde = [k for k in (p[0] - 2, p[0] - 1) if k >= 0]
+    for a, b in zip(p, p[1:]): garde += range(a, b) if b - a <= 20 else [*range(a, a + 11), *range(b - 10, b)]
+    garde += range(p[-1], min(p[-1] + 8, len(e)))
+    y = np.concatenate([x[k * h:k * h + h] for k in garde]); n = int(.05 * sr); y[-n:] *= np.linspace(1, 0, n)
+    sf.write(f, y, sr); return len(y) / sr
+
 
 def choisir_musique(dossier, derniere, hasard=random):
     """Une musique du dossier musiques/ du studio, jamais la même que la dernière (s'il y en a au moins deux)."""
@@ -198,11 +209,14 @@ def choisir_musique(dossier, derniere, hasard=random):
 
 
 # ---------- le film ----------
-A1, A2 = 4, 4 + 92 / 30          # le mur s'ouvre à A1 ; le rebond commence à A2 (repères de film.html)
-A3 = A2 + 51 / 30
+def ouverture(d1, d2):
+    """Le début : la voix dit « Paris ? Sois réaliste. » (d1 s), puis « Arrête d'être réaliste. » (d2 s), et le mur s'ouvre."""
+    reponse = .15 + d1 + .25
+    return {'trait': reponse - .45, 'reponse': reponse, 'mur': round((reponse + d2 + .45) * 30) / 30}
 
-def calendrier(durees_voix):
-    """Quand chaque son commence. durees_voix = [« Pose-toi. », « Pendant une minute… », ligne 1, ligne 2…]."""
+def calendrier(durees_voix, A1):
+    """Quand chaque son commence. durees_voix = [« Pose-toi. », « Pendant une minute… », ligne 1, ligne 2…] ; le mur s'ouvre à A1."""
+    A3 = A1 + 92 / 30 + 51 / 30                                               # fin du mur (92 images) et du rebond (51), comme dans film.html
     i1, i2, *L = durees_voix
     t = {'claquement': A1 - .15 - .178, 'i1': A1 + .25}                         # claquement avancé de 0,15 s (choix du 22/12) ; pic du son à 0,178 s
     t['i2'] = max(A1 + 1.7, t['i1'] + i1 + .15)
@@ -239,14 +253,17 @@ def fabriquer(v, sortie, musique):
     TMP.mkdir(parents=True, exist_ok=True)
     pile, mur, cartes = choisir_photos(v)
     chemins = recadrer(pile + mur + cartes, MF / '_photos')       # servies avec la page (dossier ignoré par git)
-    sons = voix(['Pose-toi.', f'Pendant une minute, tu manifestes {v["manifester"]}.'] + v['lignes'])
-    t, debuts, durees, debut4, t_musique, fin = calendrier([d for _, d in sons])
-    cfg = {'souhait': v['souhait'], 'lignes': v['lignes'], 'durees': durees, 'debut4': debut4,
+    accroche = lire(MF / 'accroches.json', {}).get(v['souhait'], '')       # sans accroche, le début dit seulement « Sois réaliste. »
+    sons = voix(['Pose-toi.', f'Pendant une minute, tu manifestes {v["manifester"]}.'] + v['lignes'] + [f'{accroche} Sois réaliste.'.strip()])
+    import soundfile as sf
+    dit, _ = sons.pop(); debut = ouverture(serrer(dit), sf.info(DEBUT).duration)
+    t, debuts, durees, debut4, t_musique, fin = calendrier([d for _, d in sons], debut['mur'])
+    cfg = {'debut': {'accroche': accroche, **debut}, 'souhait': v['souhait'], 'lignes': v['lignes'], 'durees': durees, 'debut4': debut4,
            'photos': {k: ['_photos/' + c.name for c in cs] for k, cs in (('pile', chemins[:7]), ('mur', chemins[7:24]), ('cartes', chemins[24:]))}}
     filmer(cfg, fin, TMP / 'f')
     # le son : voix du début, claquement, voix, musique en fondu
-    entrees = [MF / 'claquement.mp3', sons[0][0], sons[1][0]] + [f for f, _ in sons[2:]] + [DEBUT]
-    quand = [t['claquement'], t['i1'], t['i2']] + debuts + [0]
+    entrees = [MF / 'claquement.mp3', sons[0][0], sons[1][0]] + [f for f, _ in sons[2:]] + [dit, DEBUT]
+    quand = [t['claquement'], t['i1'], t['i2']] + debuts + [.15, debut['reponse']]
     args = ['ffmpeg', '-v', 'error', '-y', '-framerate', '30', '-i', str(TMP / 'f/%05d.jpg')]
     filtres, noms = [], []
     for k, (e, q) in enumerate(zip(entrees, quand)):

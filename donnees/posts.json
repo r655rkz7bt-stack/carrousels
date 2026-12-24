@@ -1906,14 +1906,20 @@
   "jour_semaine": "lundi",
   "stats": {
    "dernier": {
-    "vues": 852,
+    "vues": 854,
     "likes": 103,
     "commentaires": 0,
     "partages": 1
    },
-   "maj": "2026-12-24T05:33:00.692010+01:00",
+   "maj": "2026-12-24T09:53:36.209095+01:00",
    "24": {
     "vues": 833,
+    "likes": 103,
+    "commentaires": 0,
+    "partages": 1
+   },
+   "72": {
+    "vues": 854,
     "likes": 103,
     "commentaires": 0,
     "partages": 1
@@ -2355,7 +2361,7 @@
     "commentaires": 0,
     "partages": 3
    },
-   "maj": "2026-12-24T03:29:35.560177+01:00",
+   "maj": "2026-12-24T09:53:36.209095+01:00",
    "24": {
     "vues": 790,
     "likes": 82,

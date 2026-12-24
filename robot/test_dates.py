@@ -9,4 +9,5 @@ for k,v in D.items():
     assert len(v['images']['choix'])==13 and all((m.PHOTOS/f).is_file() for f in v['images']['choix'])
     print(k,len(v['souhait']),len(v['lignes']),max(len(l.split()) for l in v['lignes']),m.signer(v)['legende'])
     assert m.creneau(t)==(t,'meditation',t.isoformat()),m.creneau(t)
+A=m.lire(m.MF/'accroches.json',{}); assert all(A[v['souhait']].endswith(' ?') for v in [*D.values(),*m.banque()])   # chaque souhait a son accroche
 assert m.du_jour(datetime(2027,1,1,21,30),'meditation') is None

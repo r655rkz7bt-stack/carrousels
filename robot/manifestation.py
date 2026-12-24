@@ -146,7 +146,8 @@ def choisir_photos(v, hasard=random):
         s = E @ T[k]
         # toujours la photo la plus proche de la phrase, même si la pile ou le mur l'ont montrée (choix B du 22/12)
         cartes.append(next(int(i) for i in np.argsort(-s) if int(i) not in interdit and int(i) not in cartes and libre(int(i), cartes)))
-    return [fs[i] for i in pile], [fs[i] for i in mur], [fs[i] for i in cartes]
+    choix = v['images'].get('choix', [])                        # photos choisies à la main, si elles existent encore
+    return [fs[i] for i in pile], [fs[i] for i in mur], [choix[k] if k < len(choix) and choix[k] in fs else fs[i] for k, i in enumerate(cartes)]
 
 def recadrer(noms, dossier):
     dossier.mkdir(parents=True, exist_ok=True); [f.unlink() for f in dossier.glob('*.jpg')]; out = []

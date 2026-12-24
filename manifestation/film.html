@@ -13,31 +13,31 @@
 html,body{margin:0;width:390px;height:693px;overflow:hidden;background:#ede7df url(../robot/fond.jpg) center/cover;color:#1d1a16}
 #scene{position:fixed;inset:0;overflow:hidden}
 .ph{position:absolute;left:0;top:0;width:200px;height:240px;border-radius:10px;background:center/cover;opacity:0}
-#nuit{position:fixed;inset:0;background:#140f0b;opacity:0;z-index:40}
-#bulle{position:fixed;left:50%;top:50%;width:326px;height:86px;margin:-43px 0 0 -163px;border-radius:26px;z-index:60;opacity:0;
- background:rgb(246 238 225/.88);backdrop-filter:blur(26px) saturate(1.1);-webkit-backdrop-filter:blur(26px) saturate(1.1);border:1px solid rgb(40 30 20/.12)}
+/* carte B3 du 24/12 : en-tête et souhait dans le même verre, bord blanc, posée de biais comme une photo du mur */
+#bulle{position:fixed;left:50%;top:50%;width:326px;height:148px;margin:-62px 0 0 -163px;border-radius:20px;z-index:60;opacity:0;rotate:-2deg;
+ background:rgb(255 253 250/.8);backdrop-filter:blur(24px) saturate(1.3);-webkit-backdrop-filter:blur(24px) saturate(1.3);border:7px solid #fffdf8}
 .txt{position:fixed;left:50%;top:50%;width:300px;margin-left:-150px;transform:translateY(-50%);text-align:center;z-index:61;font:22px/1.25 "Main levee",Georgia,serif;-webkit-text-stroke:.6px currentColor;opacity:0}
 .med{font-size:26px;line-height:1.3;width:310px;margin-left:-155px}
-/* en-tête comme sur le site : le tigre collé à « Tu manifestes : », centrés, avec le halo léger (choix du 22/12) */
-#tete{position:fixed;left:0;right:0;margin:auto;width:max-content;top:calc(50% - 43px - 50px);display:flex;align-items:center;gap:8px;z-index:62;opacity:0}
-#logo{display:block;height:40px;filter:drop-shadow(0 0 1px rgb(20 15 11/.9)) drop-shadow(0 2px 8px rgb(20 15 11/.6))}
-#lab{font:22px/1 "Main levee",Georgia,serif;color:#fff;-webkit-text-stroke:.5px #fff;filter:drop-shadow(0 0 1px rgb(20 15 11/.9)) drop-shadow(0 2px 8px rgb(20 15 11/.6))}
+#tete{position:fixed;left:0;right:0;margin:auto;width:max-content;top:calc(50% - 62px + 16px);display:flex;align-items:center;gap:8px;z-index:62;opacity:0;rotate:-2deg}
+#t1{margin-top:22px;rotate:-2deg}
+#logo{display:block;height:30px}
+#lab{font:19px/1 "Main levee",Georgia,serif;color:#6f6253;-webkit-text-stroke:.4px #6f6253}
 </style>
 </head>
 <body>
-<div id="scene"></div><div id="nuit"></div><div id="bulle"></div><div class="txt" id="t1"></div><div class="txt" id="t2"></div>
-<div id="tete"><img src="tigre-blanc.svg" id="logo" alt=""><span id="lab">Tu manifestes :</span></div>
+<div id="scene"></div><div id="bulle"></div><div class="txt" id="t1"></div><div class="txt" id="t2"></div>
+<div id="tete"><img src="tigre.svg" id="logo" alt=""><span id="lab">Tu manifestes :</span></div>
 <script>
 // CFG = {souhait, lignes:[…], debut4 (s), durees:[s par ligne], photos:{pile:[7], mur:[17], cartes:[une par ligne]}}
 const CFG=window.CFG||{souhait:"Mon plus gros contrat signé",lignes:["Tu es là. Ce moment est à toi.","Inspire lentement par le nez."],durees:[5.4,4.2],debut4:8.067,photos:{pile:[],mur:[],cartes:[]}};
 const W=390,H=693,cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),O=x=>1-Math.pow(1-cl(x),4),E=x=>(x=cl(x))<.5?4*x*x*x:1-(-2*x+2)**3/2;
-const $=i=>document.getElementById(i),sc=$("scene"),nuit=$("nuit"),bulle=$("bulle"),t1=$("t1"),t2=$("t2"),tete=$("tete");
+const $=i=>document.getElementById(i),sc=$("scene"),bulle=$("bulle"),t1=$("t1"),t2=$("t2"),tete=$("tete");
 const mk=u=>{const d=document.createElement("div");d.className="ph";d.style.backgroundImage=`url("${u}")`;sc.append(d);return d};
 const ROT=[-4,3,-2,5,-3,2,0],CX=W/2,CY=H*.46,INT=CFG.souhait,SOUS=CFG.lignes;
 const pile=CFG.photos.pile.map(mk),mur=CFG.photos.mur.map(mk),cartes=CFG.photos.cartes.map(mk);
 const pose=(d,x,y,r,z,o,f="")=>{d.style.opacity=o;d.style.transform=`translate(${x-100}px,${y-120}px) rotate(${r}deg) scale(${z})`;d.style.filter=f};
 const ombre=(d,b,a)=>d.style.boxShadow=`0 ${b/3}px ${b}px rgb(60 40 20/${a})`;
-const cacheTout=()=>{[...pile,...mur,...cartes].forEach(d=>d.style.opacity=0);for(const e of[bulle,t1,t2,nuit,tete])e.style.opacity=0};
+const cacheTout=()=>{[...pile,...mur,...cartes].forEach(d=>d.style.opacity=0);for(const e of[bulle,t1,t2,tete])e.style.opacity=0};
 function txt(el,s,o,cls,col){el.textContent=s;el.className="txt"+(cls?" "+cls:"");el.style.opacity=o;el.style.filter=o<1?`blur(${(1-o)*5}px)`:"";el.style.color=col||"#1d1a16"}
 
 // 1. la pile : les photos tombent d'un peu plus haut, l'ombre se resserre quand elles touchent
@@ -53,13 +53,13 @@ const TOUS=[...pile,...mur].slice(0,SP.length),PLACE=TOUS.map((_,i)=>SP.length-1
 function murT(t){cacheTout();pileFinie();const T=.35;
  TOUS.forEach((d,i)=>{const o=PLACE[i],[x,y,a]=SP[o],k=O((t-T-.025*o)/.8),p=i<7;
   pose(d,CX+(x-CX)*k,CY+(y-CY)*k,(p?ROT[i]:a)+(a-(p?ROT[i]:a))*k,1-.34*k,p?1:cl(k*2.5));ombre(d,16-4*k,.24);d.style.zIndex=p?40+i:10+i});
- const ca=O((t-T-.6)/.5);bulle.style.opacity=ca;bulle.style.transform=`scale(${.94+.06*ca})`;bulle.style.boxShadow=`0 ${2+6*ca}px ${10+26*ca}px rgb(40 30 20/${.08+.1*ca})`;
+ const ca=O((t-T-.6)/.5);bulle.style.opacity=ca;bulle.style.transform=`scale(${.94+.06*ca})`;bulle.style.boxShadow=`0 3px 6px rgb(40 30 20/${.14*ca}),0 20px 44px rgb(40 30 20/${.26*ca})`;
  tete.style.opacity=ca;tete.style.transform=`scale(${.94+.06*ca})`;txt(t1,INT,ca);t1.style.transform=`translateY(-50%) scale(${.94+.06*ca})`}
 
-// 3. le rebond : on serre, on rebondit, la fenêtre et le mur fondent, le soir tombe (version courte K = .6)
+// 3. le rebond : on serre, on rebondit, la fenêtre et le mur fondent sur le papier (version courte K = .6)
 function rebondT(t){murT(99);sc.style.zIndex='';const st=TOUS.map(d=>[+d.style.opacity]);const K=.6,T=.5,u=t-T;
  const reb=u<=0?1:u<.14?1-.06*E(u/.14):1+.07*Math.exp(-5.5*(u-.14))*Math.sin(11*(u-.14));
- const v=E((t-T)/(1.4*K));nuit.style.opacity=.55*v;const col=`rgb(${Math.round(29+(246-29)*v)},${Math.round(26+(239-26)*v)},${Math.round(22+(228-22)*v)})`;
+ const v=E((t-T)/(1.4*K));const col="#1d1a16";
  const fb=1-E((u-.25)/.5);bulle.style.opacity=fb;bulle.style.transform=`scale(${reb})`;tete.style.opacity=fb;tete.style.transform=`scale(${reb})`;
  const s2=E((t-T-1.5*K)/(.6*K));txt(t1,INT,1-s2,"",col);t1.style.transform=`translateY(-50%) scale(${reb})`;
  const f=1-E((t-.55)/(.7*Math.min(1,K+.2)));TOUS.forEach((d,i)=>d.style.opacity=st[i][0]*f)}
@@ -67,9 +67,9 @@ function rebondT(t){murT(99);sc.style.zIndex='';const st=TOUS.map(d=>[+d.style.o
 // 4. la pile du cœur : une photo par phrase, bordée de blanc, coins arrondis ; elle monte et se pose sur les précédentes (choix du 22/12 à 13 h 45, même forme que le site)
 const DEB=[];{let s=0;for(const d of CFG.durees){DEB.push(s);s+=d/1.4}}
 cartes.forEach(d=>Object.assign(d.style,{width:"284px",height:"340px",border:"7px solid #fffdf8",borderRadius:"18px",backgroundOrigin:"padding-box",backgroundClip:"padding-box",backgroundColor:"#fffdf8"}));
-function cartesT(t){cacheTout();nuit.style.opacity=.55;sc.style.zIndex=41;   // les photos devant le voile du soir, non assombries (version 3 du 22/12)
- let n=0;while(n+1<DEB.length&&t>=DEB[n+1])n++;const v=t-DEB[n],col="#f6efe4";
- const ligne=(el,s,o)=>{txt(el,s,o,"med",col);el.style.textShadow="0 0 18px rgb(20 15 11/.55)";el.style.top="74%"};
+function cartesT(t){cacheTout();sc.style.zIndex=41;   // méditation sur le papier clair, sans voile, texte noir (version B du 24/12)
+ let n=0;while(n+1<DEB.length&&t>=DEB[n+1])n++;const v=t-DEB[n],col="#1d1a16";
+ const ligne=(el,s,o)=>{txt(el,s,o,"med",col);el.style.textShadow="none";el.style.top="74%"};
  ligne(t2,SOUS[n],cl((v-.4)/.6));if(n>0&&v<.35)ligne(t1,SOUS[n-1],1-v/.35);
  const g=O(v/1.3),R=[-2.5,2,-1.2,3];
  for(let k=Math.max(0,n-4);k<=n;k++){const d=cartes[k];if(!d)continue;const p=k===n?0:n-k-1+g;   // p = profondeur dans la pile, 0 devant

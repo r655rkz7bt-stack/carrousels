@@ -4521,7 +4521,7 @@
   "jour": "2026-12-24",
   "n": 3,
   "creneau": "2026-12-24T19:01:00+01:00",
-  "etat": "attente",
+  "etat": "publie",
   "phrase": "progress over perfection.",
   "groupe": "TikTok",
   "mots": 3,
@@ -4556,7 +4556,16 @@
   },
   "modele_legende": ".",
   "legende": ".\n\n#jais #manifestation #quotes #aesthetic #tiger",
-  "images": 6
+  "images": 6,
+  "tiktok": {
+   "id": "p_inbox_url~v2.7722932168124762134",
+   "statut": "envoi",
+   "le": "2026-12-24T19:01:17.105020+01:00"
+  },
+  "publie_le": "2026-12-24T19:01:17.105020+01:00",
+  "heure": 19,
+  "jour_semaine": "jeudi",
+  "stats": {}
  },
  {
   "id": "261224-05-fc6a",

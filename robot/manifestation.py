@@ -3,6 +3,7 @@
 À chaque créneau de meditations/reglages.json, il prend le texte suivant de manifestation/banque.json et fabrique le film validé :
 « Paris ? Sois réaliste. » barré au-dessus de la pile de photos, puis « Arrête d'être réaliste. » → mur de 24 photos et champ « souhait » → rebond → une photo par phrase, qui se pose en pile. Claquement de doigts
 quand le mur s'ouvre, la voix clonée (Qwen3-TTS, extrait chiffré meditations/voix.enc), puis la musique en fondu au cœur de la méditation.
+La première photo de la méditation porte le souhait ; elle monte pendant que le mur s'efface. À la fin, après « C'est décidé. », la carte revient et la voix dit « À demain soir. ».
 Les photos sont choisies par leur sens (CLIP), rangées par couleur, et celles des dernières vidéos sont écartées pour alterner.
 
 python robot/manifestation.py --verifier   : dit seulement s'il y a un créneau à faire
@@ -32,6 +33,8 @@ PARIS = ZoneInfo('Europe/Paris')
 FENETRE = timedelta(hours=3)
 SUJET = os.environ.get('NTFY_TOPIC', '').strip()
 SONS = ('.mp3', '.m4a', '.aac', '.wav', '.ogg', '.oga', '.opus', '.flac')
+# photos à texte ou à magazines que CLIP laisse passer (vues le 25/12)
+A_TEXTE = {'2413cc8d7597.jpg', '69e86389ab7e.jpg', 'b4f732ba0af1.jpg', 'IMG_2164.jpeg', '7a78ece4d2e8.jpg'}
 RECENTES = 8            # les photos des 8 dernières vidéos sont mises de côté (alternance)
 
 lire = lambda f, defaut: json.loads(f.read_text(encoding='utf-8')) if f.exists() else defaut
@@ -117,12 +120,13 @@ def textes(tok, ts, phrases):
     return t / np.linalg.norm(t, axis=1, keepdims=True)
 
 def choisir_photos(v, hasard=random):
-    """7 photos pour la pile, 17 pour le mur, une par phrase. Par le sens du texte, autour d'une couleur, sans les photos récentes."""
+    """7 photos pour la pile, 17 pour le mur, une pour le souhait puis une par phrase. Par le sens du texte, autour d'une couleur, sans les photos récentes."""
     tok, ts, vs = clip()
     fs, E, LAB = empreintes(vs)
     ecrit = set(np.argsort(-(E @ textes(tok, ts, ['a photo with words and captions written on it', 'a screenshot with text']).T).max(1))[:len(fs) // 8].tolist())
     Z = E @ textes(tok, ts, ['a photo with big text, words or a caption written on it', 'a photo of a person or a place']).T * 100
     ecrit |= set(np.nonzero(np.exp(Z[:, 0]) / np.exp(Z).sum(1) > .9)[0].tolist())       # « woke up sexy… » passait au travers (22/12)
+    ecrit |= {fs.index(f) for f in A_TEXTE if f in fs}
     recentes = {fs.index(f) for f in etat['photos_recentes'] if f in fs}
     interdit = ecrit | recentes
     rel = (E @ textes(tok, ts, v['images']['souhait']).T).max(1)
@@ -135,20 +139,27 @@ def choisir_photos(v, hasard=random):
     cand = [int(i) for i in np.argsort(-sc) if int(i) not in interdit][:60]
     hasard.shuffle(cand[:40]); cand = sorted(cand[:40], key=lambda i: -sc[i] + hasard.random() * .6) + cand[40:]   # un peu de hasard parmi les meilleures
     for i in cand:
-        if len(pris) == 24: break
+        if len(pris) == 31: break                                              # 17 pour le mur, même si la pile en prend 7
         if libre(i, pris): pris.append(i)
     teinte = lambda i: (np.arctan2(LAB[i][2] - 128, LAB[i][1] - 128) + np.pi * .25) % (2 * np.pi)
-    pile = sorted(sorted(pris, key=lambda i: rel[i])[-7:], key=teinte)
-    best = max(pile, key=lambda i: rel[i]); pile.remove(best); pile.append(best)     # la plus parlante se pose en dernier, dessus
-    mur = sorted([i for i in pris if i not in pile], key=teinte)                        # le mur fait le tour du champ en dégradé
-    cartes = []
+    # le début : des photos claires du souhait, une femme en priorité (choix 3B du 25/12) ; la meilleure est la toute première image
+    F = textes(tok, ts, ['a photo of a stylish woman, her face visible', 'an elegant confident woman', 'a photo of a woman', 'a photo of an object, a place or a building'])
+    femme, Y = (E @ F[:2].T).max(1), E @ F[2:].T * 100
+    sp, pile = (rel - rel.mean()) / rel.std() + (femme - femme.mean()) / femme.std(), []
+    # une vraie femme (pas un verre ou un magazine), et presque sûrement pas de texte sur la photo
+    sp -= 9 * (Y[:, 0] < Y[:, 1]) + 9 * (Z[:, 0] > Z[:, 1] + 1)
+    for i in map(int, np.argsort(-sp)):
+        if len(pile) == 7: break
+        if i not in interdit and LAB[i][0] > 95 and all(E[i] @ E[j] < .88 for j in pile): pile.append(i)
+    mur = sorted([i for i in pris if i not in pile and libre(i, pile)][:17], key=teinte)      # le mur fait le tour du champ en dégradé
+    cartes = [pile[0]]                                                                 # la photo du souhait
     T = textes(tok, ts, v['images']['lignes'])
     for k in range(len(v['lignes'])):
         s = E @ T[k]
         # toujours la photo la plus proche de la phrase, même si la pile ou le mur l'ont montrée (choix B du 22/12)
         cartes.append(next(int(i) for i in np.argsort(-s) if int(i) not in interdit and int(i) not in cartes and libre(int(i), cartes)))
     choix = v['images'].get('choix', [])                        # photos choisies à la main, si elles existent encore
-    return [fs[i] for i in pile], [fs[i] for i in mur], [choix[k] if k < len(choix) and choix[k] in fs else fs[i] for k, i in enumerate(cartes)]
+    return [fs[i] for i in pile], [fs[i] for i in mur], [fs[cartes[0]]] + [choix[k] if k < len(choix) and choix[k] in fs else fs[i] for k, i in enumerate(cartes[1:])]
 
 def recadrer(noms, dossier):
     dossier.mkdir(parents=True, exist_ok=True); [f.unlink() for f in dossier.glob('*.jpg')]; out = []
@@ -215,17 +226,17 @@ def ouverture(d1, d2):
     return {'trait': reponse - .45, 'reponse': reponse, 'mur': round((reponse + d2 + .45) * 30) / 30}
 
 def calendrier(durees_voix, A1):
-    """Quand chaque son commence. durees_voix = [« Pose-toi. », « Pendant une minute… », ligne 1, ligne 2…] ; le mur s'ouvre à A1."""
-    A3 = A1 + 92 / 30 + 51 / 30                                               # fin du mur (92 images) et du rebond (51), comme dans film.html
+    """Quand chaque son commence. durees_voix = [« Pose-toi. », « Tu le manifestes… », ligne 1, ligne 2…] ; le mur s'ouvre à A1."""
     i1, i2, *L = durees_voix
     t = {'claquement': A1 - .15 - .178, 'i1': A1 + .25}                         # claquement avancé de 0,15 s (choix du 22/12) ; pic du son à 0,178 s
     t['i2'] = max(A1 + 1.7, t['i1'] + i1 + .15)
-    debut4 = max(A3, t['i2'] + i2 + .3 - 1.7 + 8 / 30)                        # la 1re phrase s'affiche un peu avant que la voix la dise
-    lignes, durees, c = [], [], debut4 - 8 / 30
-    for k, d in enumerate(L):
-        dl = max(4.2, d + (1.7 if k == 0 else .5) + 1.1)                       # chaque phrase reste au moins 4,2 s (vitesse « calme »)
-        lignes.append(c + (1.7 if k == 0 else .5)); durees.append(dl); c += dl
-    return t, lignes, durees, debut4, debut4 - 8 / 30 + .5, c + .8           # … musique, fin
+    d0 = A1 + 92 / 30 + .75                                                    # la photo du souhait monte 0,75 s après la fin du mur (92 images, comme dans film.html)
+    c = max(d0 + 2, t['i2'] + i2 - .2)                                         # le souhait se lit 2 s au moins, et la voix finit sa phrase
+    lignes, durees = [], [c - d0]
+    for d in L:
+        dl = max(4.2, d + .5 + 1.1)                                            # chaque phrase reste au moins 4,2 s (vitesse « calme »)
+        lignes.append(c + .5); durees.append(dl); c += dl
+    return t, lignes, durees, d0 + 8 / 30, d0 + .5, lignes[-1] + L[-1] + .5     # … musique, carte de la fin
 
 def filmer(cfg, fin, dossier):
     from playwright.sync_api import sync_playwright
@@ -254,16 +265,18 @@ def fabriquer(v, sortie, musique):
     pile, mur, cartes = choisir_photos(v)
     chemins = recadrer(pile + mur + cartes, MF / '_photos')       # servies avec la page (dossier ignoré par git)
     accroche = lire(MF / 'accroches.json', {}).get(v['souhait'], '')       # sans accroche, le début dit seulement « Sois réaliste. »
-    sons = voix(['Pose-toi.', f'Pendant une minute, tu manifestes {v["manifester"]}.'] + v['lignes'] + [f'{accroche} Sois réaliste.'.strip()])
+    sons = voix(['Pose-toi.', "Tu le manifestes. Pendant une minute, c'est ta vie."] + v['lignes'] + ['À demain soir.', f'{accroche} Sois réaliste.'.strip()])
     import soundfile as sf
-    dit, _ = sons.pop(); debut = ouverture(serrer(dit), sf.info(DEBUT).duration)
-    t, debuts, durees, debut4, t_musique, fin = calendrier([d for _, d in sons], debut['mur'])
-    cfg = {'debut': {'accroche': accroche, **debut}, 'souhait': v['souhait'], 'lignes': v['lignes'], 'durees': durees, 'debut4': debut4,
+    dit, _ = sons.pop(); demain, _ = sons.pop(); debut = ouverture(serrer(dit), sf.info(DEBUT).duration)
+    sons[1] = sons[1][0], serrer(sons[1][0])
+    t, debuts, durees, debut4, t_musique, t_fin = calendrier([d for _, d in sons], debut['mur'])
+    fin = t_fin + 3.6                                              # « À demain soir. », puis un silence
+    cfg = {'debut': {'accroche': accroche, **debut}, 'souhait': v['souhait'], 'lignes': [v['souhait']] + v['lignes'], 'durees': durees, 'debut4': debut4, 't_fin': t_fin,
            'photos': {k: ['_photos/' + c.name for c in cs] for k, cs in (('pile', chemins[:7]), ('mur', chemins[7:24]), ('cartes', chemins[24:]))}}
     filmer(cfg, fin, TMP / 'f')
     # le son : voix du début, claquement, voix, musique en fondu
-    entrees = [MF / 'claquement.mp3', sons[0][0], sons[1][0]] + [f for f, _ in sons[2:]] + [dit, DEBUT]
-    quand = [t['claquement'], t['i1'], t['i2']] + debuts + [.15, debut['reponse']]
+    entrees = [MF / 'claquement.mp3', sons[0][0], sons[1][0]] + [f for f, _ in sons[2:]] + [dit, DEBUT, demain]
+    quand = [t['claquement'], t['i1'], t['i2']] + debuts + [.15, debut['reponse'], t_fin + .35]
     args = ['ffmpeg', '-v', 'error', '-y', '-framerate', '30', '-i', str(TMP / 'f/%05d.jpg')]
     filtres, noms = [], []
     for k, (e, q) in enumerate(zip(entrees, quand)):

@@ -1906,12 +1906,12 @@
   "jour_semaine": "lundi",
   "stats": {
    "dernier": {
-    "vues": 857,
+    "vues": 858,
     "likes": 103,
     "commentaires": 0,
     "partages": 1
    },
-   "maj": "2026-12-25T05:03:23.631013+01:00",
+   "maj": "2026-12-25T11:04:32.276744+01:00",
    "24": {
     "vues": 833,
     "likes": 103,
@@ -4340,12 +4340,12 @@
   "jour_semaine": "mercredi",
   "stats": {
    "dernier": {
-    "vues": 797,
+    "vues": 798,
     "likes": 81,
     "commentaires": 0,
     "partages": 1
    },
-   "maj": "2026-12-25T05:03:23.631013+01:00",
+   "maj": "2026-12-25T11:04:32.276744+01:00",
    "24": {
     "vues": 795,
     "likes": 81,
@@ -4408,12 +4408,18 @@
   "jour_semaine": "jeudi",
   "stats": {
    "dernier": {
-    "vues": 758,
+    "vues": 761,
     "likes": 87,
     "commentaires": 0,
     "partages": 0
    },
-   "maj": "2026-12-25T09:41:30.952336+01:00"
+   "maj": "2026-12-25T11:04:32.276744+01:00",
+   "24": {
+    "vues": 761,
+    "likes": 87,
+    "commentaires": 0,
+    "partages": 0
+   }
   }
  },
  {
@@ -4708,7 +4714,10 @@
   "tiktok": {
    "id": "p_inbox_url~v2.7723172280934746134",
    "statut": "brouillon",
-   "le": "2026-12-25T10:33:41.350448+01:00"
+   "le": "2026-12-25T10:33:41.350448+01:00",
+   "posts": [
+    "7723175655117966625"
+   ]
   },
   "publie_le": "2026-12-25T10:33:41.350448+01:00",
   "heure": 10,

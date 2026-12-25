@@ -33,10 +33,9 @@ jobs:
             ~/.cache/pip
             ~/.cache/huggingface
             ~/.cache/ms-playwright
-            ~/.cache/manifestation
-          key: youtube-v2
+          key: youtube-v3
       - run: |
-          pip install -q playwright pillow numpy soundfile faster-whisper onnxruntime tokenizers
+          pip install -q playwright pillow numpy soundfile faster-whisper
           python -m playwright install --with-deps chromium
           sudo apt-get install -y -qq ffmpeg > /dev/null
       - run: python youtube/robot.py

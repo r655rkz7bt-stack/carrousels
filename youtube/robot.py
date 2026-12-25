@@ -81,13 +81,8 @@ def calendrier(durees, cible):
     return dites, [-.6, -.4, -.2, *[float(p) for p in np.arange(0, total - 3, IMAGE)]], total                       # trois photos déjà posées : jamais d'écran vide au début
 
 def triees():
-    """Les photos sans texte (liste de l'onglet Hypnose), sans les courses ni la foule, et les plus belles pour la miniature d'abord."""
-    fs = [f for f in mf.lire(RACINE / 'docs/hypnose.json', {})['photos'] if f not in mf.A_TEXTE and (mf.PHOTOS / f).exists()]
-    tok, ts, vs = mf.clip(); noms, E, _ = mf.empreintes(vs); E = E[[noms.index(f) for f in fs]]
-    T = mf.textes(tok, ts, ['an elegant woman seen from behind, calm evening light', 'a woman resting by the sea', 'a beautiful calm bedroom or house',
-                            'a racing car on a track', 'a crowd at a sport event', 'a man alone', 'an aggressive or dark scary photo', 'a car or a sport competition', 'a nightclub with red neon light', 'a photo with words written on it', 'a very revealing swimsuit photo'])
-    S = E @ T.T
-    return [fs[i] for i in np.argsort(-S[:, :2].max(1)) if S[i, :3].max() > S[i, 3:].max() + .01]
+    """Les photos calmes, choisies une par une pour s'endormir (youtube/photos.json) : ni courses, ni foule, ni sous-vêtements. Les plus belles pour la miniature d'abord."""
+    return [f for f in mf.lire(RACINE / 'youtube/photos.json', []) if (mf.PHOTOS / f).exists()]
 
 def photos(fs, n, dossier, hasard):
     """n photos dans leur format d'origine ; quand toutes sont passées, elles reviennent dans un autre ordre."""
@@ -159,7 +154,7 @@ def filmer(cfg, total, voix, musique, fond, sortie):
     moyen = float(re.search(r'mean_volume: (-?[\d.]+)', subprocess.run(['ffmpeg', '-i', str(musique), '-af', 'volumedetect', '-f', 'null', '-'], capture_output=True, text=True).stderr)[1])
     nature = mf.TMP / 'nature.wav'; subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(RACINE / f'youtube/nature/{fond}.opus'), str(nature)], check=True)   # en wav : la boucle est sans coupure
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', str(mf.TMP / 'morceaux.txt'), '-i', str(voix), '-stream_loop', '-1', '-i', str(musique), '-stream_loop', '-1', '-i', str(nature),
-        '-filter_complex', f'[1:a]aresample=48000,aformat=channel_layouts=stereo[v];[2:a]aresample=48000,aformat=channel_layouts=stereo,volume={-40 - moyen:.1f}dB,atrim=0:{total:.2f},afade=t=in:d=3,afade=t=out:st={total - 4:.2f}:d=4[m];[3:a]volume=-8dB,atrim=0:{total:.2f},afade=t=in:d=2,afade=t=out:st={total - 6:.2f}:d=6[n];[v][m][n]amix=inputs=3:normalize=0,alimiter=limit=0.84:level=0[a]',
+        '-filter_complex', f'[1:a]aresample=48000,aformat=channel_layouts=stereo[v];[2:a]aresample=48000,aformat=channel_layouts=stereo,volume={-40 - moyen:.1f}dB,atrim=0:{total:.2f},afade=t=in:d=3,afade=t=out:st={total - 4:.2f}:d=4[m];[3:a]volume=-11dB,atrim=0:{total:.2f},afade=t=in:d=2,afade=t=out:st={total - 6:.2f}:d=6[n];[v][m][n]amix=inputs=3:normalize=0,alimiter=limit=0.84:level=0[a]',
         '-map', '0:v', '-map', '[a]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-t', f'{total:.2f}', '-movflags', '+faststart', str(sortie)], check=True)
 
 def fabriquer(v, minutes, fond='pluie', sortie=SORTIE, sons=None):

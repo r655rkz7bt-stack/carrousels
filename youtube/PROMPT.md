@@ -1,14 +1,14 @@
 Tu écris le texte d'une vidéo YouTube d'affirmations de manifestation de [DURÉE] minutes pour Noir de jais. Texte en anglais américain. Thème : [THÈME].
 
 POUR QUI
-Des femmes entrepreneuses, dans le développement personnel, qui construisent leur vie rêvée. Elles laissent tourner la vidéo le matin en se préparant, en travaillant, ou le soir dans leur lit.
+Des femmes entrepreneuses, dans le développement personnel, qui construisent leur vie rêvée. Elles écoutent la vidéo le soir, dans leur lit, et s'endorment avec.
 
 LA VIDÉO (déjà faite, ne la décris pas)
-Une voix calme dit une affirmation. La phrase s'affiche au centre de l'écran, pendant que de belles photos se posent en pile. Puis un silence de 2 à 3 secondes, pour se la redire. Puis la phrase suivante. Quand toutes les phrases sont dites, elles reviennent mélangées jusqu'à la fin : chaque phrase doit donc se comprendre seule, sans celle d'avant.
+Une voix de femme, calme, dit une affirmation. La phrase s'affiche au centre de l'écran, pendant que de belles photos se posent en pile. Puis un silence de 5 à 10 secondes, pour se la redire. Puis la phrase suivante. En fond, un vrai son de [SON]. Chaque phrase n'est dite qu'une fois.
 
 LE TON
-- Une femme qui a déjà tout, et qui le dit comme une évidence. Sûre d'elle, élégante, magnétique, un peu insolente. Jamais suppliante, jamais mièvre.
-- Des vérités générales, courtes, faciles à retenir, dans lesquelles chaque femme se reconnaît. Pas d'histoire, pas de décor détaillé, pas de métier précis.
+- Une femme qui a déjà tout, et qui le dit comme une évidence. Sûre d'elle, élégante, magnétique, un peu insolente. Jamais suppliante, jamais mièvre. Comme elle est au lit, tout reste doux et lent : rien qui réveille (pas d'ordre, pas d'énergie du matin, pas d'exclamation).
+- Des vérités générales, courtes, faciles à retenir, dans lesquelles chaque femme se reconnaît. Pas de métier précis, pas de marque, pas de nom.
 - Des mots simples, qu'on dit à voix haute. Pas de vocabulaire de coach (« aligner ses énergies », « débloquer son potentiel »), pas de jargon spirituel compliqué.
 - Du rythme : beaucoup de phrases très courtes (3 à 6 mots), et de temps en temps une plus longue (8 à 14 mots) qui respire.
 
@@ -23,30 +23,33 @@ LES RÈGLES
 5. Rien contre les autres : elle brille sans rabaisser ni manipuler personne. Aucune promesse de santé ou de guérison.
 6. Une idée par phrase, 14 mots au plus. Pas deux phrases qui disent la même chose avec d'autres mots. Pas plus de trois phrases de suite qui commencent par le même mot.
 
+LE FIL
+Le texte est une seule longue promenade, lente, qu'on a envie de suivre jusqu'au bout. Allongée dans son lit, elle ferme les yeux et traverse la vie qu'elle a choisie, d'un endroit au suivant. Chaque lieu amène ses affirmations : la maison, la journée, la pièce où elle travaille, le miroir, le bain, la table et ceux qu'elle aime, le jardin, la mer. Choisis les lieux d'après le thème, et donne au thème la moitié des phrases.
+- Le passage d'un lieu à l'autre se dit en une phrase simple (« At the end of the garden, a small path goes down to the sea. »).
+- Dans chaque lieu, mélange ce qu'elle voit ou sent (un tiers) et ce qui est vrai pour elle (deux tiers). Quelques détails doux et précis : une lampe, un drap frais, des pêches dans un bol.
+- L'envie de continuer vient de la douceur et de la curiosité du lieu suivant. Jamais d'accroche, de suspense ni de surprise forte.
+- Au début, elle se pose dans son lit. À la fin, elle y revient, les phrases deviennent de plus en plus courtes, et elle s'endort.
+
 LE CONTENU
-Exactement 120 affirmations, qui avancent comme une vague, 20 par moment :
-1. L'évidence : ma vie est belle, tout va dans mon sens.
-2. Qui je suis : ma valeur, ma présence, mon aura, l'amour que j'ai pour moi.
-3. L'abondance : l'argent, le luxe normal, recevoir, mes projets qui grandissent.
-4. La vie choisie : ma maison, mes voyages, mes matins, ma liberté.
-5. Les autres : on m'aime, on me soutient, les bonnes personnes et les occasions viennent à moi.
-6. La certitude : c'est déjà fait, je suis en paix, je reçois.
-Si le thème porte sur un seul de ces sujets, donne-lui la moitié des phrases et garde un peu des autres.
-N'écris pas les titres des moments. La phrase « It's decided. » est ajoutée à la fin par le robot : ne l'écris pas.
+Exactement [NOMBRE] phrases, toutes différentes, dans l'ordre de la promenade, 25 à 30 par lieu. N'écris pas les titres des lieux. La phrase « It's decided. » est ajoutée à la fin par le robot : ne l'écris pas.
+
+POUR LA VOIX DE SYNTHÈSE
+Elle lit exactement ce que tu écris. Donc : une phrase complète par ligne, avec sa ponctuation ; aucun chiffre, sigle, abréviation, mot étranger, parenthèse ni emoji ; aucun mot qui se prononce de deux façons selon le sens (read, tear, wind, lead, minute, live au sens de « vivant »).
 
 LE TITRE ET LA DESCRIPTION
-- titre : 70 caractères au plus, le mot « manifestation » ou « manifest » au début, la durée, et ce que la vidéo donne. Ex. « Manifest Your Dream Life | 20 Minutes of "I Am" Affirmations ».
+- titre : 70 caractères au plus, le mot « manifestation » ou « manifest » au début, la durée, et ce que la vidéo donne. Ex. « Manifest Your Dream Life While You Sleep | 1 Hour of "I Am" Affirmations ».
+- miniature : la phrase écrite en gros sur l'image, 3 à 5 mots en majuscules, à la première personne, 40 caractères au plus. Ex. « MY LIFE IS ALREADY PERFECT ».
 - description, en anglais, dans cet ordre, un paragraphe par point :
-  1. ce que la vidéo donne, en deux phrases, avec « manifestation affirmations » dans les deux premières lignes ;
-  2. quand l'écouter, et à quoi sert le silence (se redire la phrase et la ressentir comme vraie) ;
+  1. ce que la vidéo donne, en deux phrases (avec le son de fond), et « manifestation affirmations » dans les deux premières lignes ;
+  2. comment l'écouter (au lit, volume bas), et à quoi sert le silence (se redire la phrase et la ressentir comme vraie) ;
   3. « What are you manifesting? Write it below in the present tense, as if it already happened. Then add: it's decided 🐅 » ;
   4. « Manifest your own wish, with a voice that guides you (free): https://noirdejais.com » ;
   5. 3 hashtags, dont #manifestation et #affirmations.
   Aucune promesse de résultat ni de délai (« in 24 hours », « after one listen »).
 
 AVANT DE RÉPONDRE
-Relis chaque phrase à voix haute. Remplace celles qui sonnent comme un poster, celles qui se ressemblent, et celles qui contiennent une négation ou un futur. Compte : il en faut 120.
+Relis chaque phrase à voix haute. Remplace celles qui sonnent comme un poster, celles qui se ressemblent, et celles qui contiennent une négation ou un futur. Cherche les idées dites deux fois et garde la meilleure. Compte : il en faut [NOMBRE].
 
 RÉPONSE
 Uniquement du JSON valide, sans texte autour, en anglais :
-{"titre":"…","description":"…","lignes":["…","…"]}
+{"titre":"…","miniature":"…","description":"…","lignes":["…","…"]}

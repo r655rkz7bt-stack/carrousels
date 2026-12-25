@@ -21,24 +21,28 @@ import manifestation as mf
 SORTIE = Path('/tmp/youtube.mp4')
 FIN = "It's decided."      # ajoutée à la fin de chaque vidéo
 SITE = 'https://noirdejais.com'
-GRAINES = (1, 2, 3)     # prises par phrase
-SOUFFLE = 2.6            # le silence après chaque phrase : le temps de se la redire
-SR = 24000
+PRISES = 8              # essais au plus par phrase : on s'arrête dès que chaque mot est bien entendu
+SILENCE = (3.5, 9)      # le silence moyen après une phrase, en s : il remplit la durée voulue et s'allonge doucement vers la fin
+FONDS = {'pluie', 'vagues'}   # youtube/nature : vrais enregistrements de radio aporee, domaine public. Pluie : archive.org/details/aporee_50814_57968, vagues : aporee_35567_40838
+IMAGE = 3                # une photo toutes les 3 s (version B, choix d'Etienne du 25/12)
+SR = 48000               # la sortie de finition() : le moteur calcule à 24 kHz, mais finition() double (la voix sortait deux fois trop lente, 25/12)
 FPS = 30
 
 
-def defauts(v):
+def defauts(v, minutes):
     """Les problèmes d'un texte (liste vide = bon). Mêmes règles que l'onglet YouTube de la page."""
     d, L = [], v.get('lignes') or []
     if not v.get('titre'): d.append('titre manquant')
+    if not 1 <= len(v.get('miniature') or '') <= 40: d.append('miniature : 1 à 40 caractères')
     if not v.get('description'): d.append('description manquante')
-    if not 40 <= len(L) <= 200: d.append('40 à 200 lignes')
+    if not 5 * minutes <= len(L) <= 8 * minutes: d.append(f'{5 * minutes:g} à {8 * minutes:g} lignes pour {minutes:g} min')
+    if len({re.sub(r'[^a-z]', '', str(l).lower()) for l in L}) < len(L): d.append('une phrase est écrite deux fois')
     if any(not isinstance(l, str) or not l.strip() or len(l.split()) > 16 for l in L): d.append('chaque ligne : 1 à 16 mots')
     return d
 
 def voix(textes):
     """Chaque phrase dite par la voix anglaise du site (Pocket TTS dans Chromium, le moteur en ligne, rien n'est copié ici).
-    Trois prises : on garde celle dont Whisper retrouve le mieux les mots. Renvoie [(chemin wav, durée)]."""
+    Whisper réécoute chaque prise : on recommence tant qu'un mot n'est pas bien dit, et on garde la meilleure. Renvoie [(chemin wav, durée)]."""
     import soundfile as sf
     from faster_whisper import WhisperModel
     from playwright.sync_api import sync_playwright
@@ -55,45 +59,59 @@ def voix(textes):
                 for (let i = 0; i < u.length; i += 32768) o += String.fromCharCode(...u.subarray(i, i + 32768)); return [btoa(o), x.suspect]; } }""")
         for k, t in enumerate(textes):
             prises = []
-            for g in GRAINES:
+            for g in range(1, PRISES + 1):
                 o, suspect = page.evaluate('([t, g]) => dis(t, g)', [t, g]); y = np.frombuffer(base64.b64decode(o), dtype=np.float32)
-                ondes = np.interp(np.arange(0, len(y), 1.5), np.arange(len(y)), y).astype(np.float32)              # 24 → 16 kHz
-                dit = ' '.join(s.text for s in oreille.transcribe(ondes, language='en', beam_size=1)[0])
-                prises.append((difflib.SequenceMatcher(None, lettres(t), lettres(dit)).ratio() - suspect, y, dit))
+                ondes = y[:len(y) // 3 * 3].reshape(-1, 3).mean(1)                                                  # 48 → 16 kHz
+                dit = ' '.join(s.text for s in oreille.transcribe(ondes, language='en', beam_size=5)[0])
+                traine = len(y) / SR > 2 + len(t) / 9                                                              # une voix qui traîne ou un blanc au milieu
+                prises.append((difflib.SequenceMatcher(None, lettres(t), lettres(dit)).ratio() - suspect - .3 * traine, y, dit))
+                if prises[-1][0] > .995: break
             note, y, dit = max(prises, key=lambda x: x[0])
-            if note < .8: print(f'À réécouter : « {t} » entendu « {dit.strip()} »', flush=True)
+            if note < .995: print(f'À réécouter ({note:.2f}, {len(y) / SR:.1f} s) : « {t} » entendu « {dit.strip()} »', flush=True)
             f = mf.TMP / f'voix{k:03d}.wav'; sf.write(f, y, SR); out.append((f, len(y) / SR))
         nav.close()
     return out
 
-def calendrier(durees, cible, hasard, image=0):
-    """Quand chaque phrase est dite. durees : la voix de chaque ligne, puis celle de la phrase de fin.
-    1er tour dans l'ordre écrit, puis les mêmes phrases mélangées jusqu'à la durée voulue. image = secondes entre deux photos (0 : une par phrase)."""
-    *lignes, fin = range(len(durees))
-    t, dites, tour = 1.2, [], list(lignes)
-    while True:
-        for i in tour:
-            if t >= cible - durees[fin] - 5: break
-            dites.append((i, t)); t += durees[i] + SOUFFLE
-        else:
-            tour = hasard.sample(lignes, len(lignes))
-            if len(lignes) > 1 and tour[0] == dites[-1][0]: tour.append(tour.pop(0))      # jamais deux fois la même phrase de suite
-            continue
-        break
-    dites.append((fin, t)); total = t + durees[fin] + 4
-    poses = [q - .9 for _, q in dites] if not image else list(np.arange(0, total - 3, image))
-    return dites, [-.6, -.4, -.2, *[float(p) for p in poses]], total                       # trois photos déjà posées : jamais d'écran vide au début
+def calendrier(durees, cible):
+    """Quand chaque phrase est dite, une seule fois, dans l'ordre écrit. durees : la voix de chaque ligne, puis celle de la phrase de fin."""
+    n = len(durees) - 1; moyen = min(SILENCE[1], max(SILENCE[0], (cible - 5.2 - sum(durees)) / n)); t, dites = 1.2, []
+    for i, d in enumerate(durees):
+        dites.append((i, t)); t += d + moyen * (.7 + .6 * i / n)
+    total = dites[-1][1] + durees[-1] + 4
+    return dites, [-.6, -.4, -.2, *[float(p) for p in np.arange(0, total - 3, IMAGE)]], total                       # trois photos déjà posées : jamais d'écran vide au début
 
-def photos(n, dossier, hasard):
-    """n photos sans texte (la liste de l'onglet Hypnose), dans leur format d'origine, mélangées ; la liste recommence quand elle est finie."""
-    from PIL import Image
+def triees():
+    """Les photos sans texte (liste de l'onglet Hypnose), sans les courses ni la foule, et les plus belles pour la miniature d'abord."""
     fs = [f for f in mf.lire(RACINE / 'docs/hypnose.json', {})['photos'] if f not in mf.A_TEXTE and (mf.PHOTOS / f).exists()]
-    hasard.shuffle(fs)
+    tok, ts, vs = mf.clip(); noms, E, _ = mf.empreintes(vs); E = E[[noms.index(f) for f in fs]]
+    T = mf.textes(tok, ts, ['an elegant woman seen from behind, calm evening light', 'a woman resting by the sea', 'a beautiful calm bedroom or house',
+                            'a racing car on a track', 'a crowd at a sport event', 'a man alone', 'an aggressive or dark scary photo', 'a car or a sport competition', 'a nightclub with red neon light', 'a photo with words written on it', 'a very revealing swimsuit photo'])
+    S = E @ T.T
+    return [fs[i] for i in np.argsort(-S[:, :2].max(1)) if S[i, :3].max() > S[i, 3:].max() + .01]
+
+def photos(fs, n, dossier, hasard):
+    """n photos dans leur format d'origine ; quand toutes sont passées, elles reviennent dans un autre ordre."""
+    from PIL import Image
+    fs = hasard.sample(fs, len(fs))
     shutil.rmtree(dossier, ignore_errors=True); dossier.mkdir(parents=True); out = []
     for k, f in enumerate(fs[:n]):
         im = mf.ouvrir(mf.PHOTOS / f); im.thumbnail((1300, 1300), Image.LANCZOS)
         im.save(dossier / f'{k:03d}.jpg', quality=88); out.append([f'{dossier.name}/{k:03d}.jpg', im.width / im.height])
-    return [out[k % len(out)] for k in range(n)]
+    while len(out) < n: out += hasard.sample(out[:len(fs)], len(fs))
+    return out[:n]
+
+def miniatures(phrase, fs, hasard):
+    """Trois miniatures au choix : la phrase à gauche sur le papier, une photo posée à droite (choix 1 d'Etienne, 25/12)."""
+    from playwright.sync_api import sync_playwright
+    choix = hasard.sample(fs[:24], 6); out = []
+    with sync_playwright() as p:
+        nav = p.chromium.launch(executable_path=os.environ.get('CHROME') or None); page = nav.new_page(viewport={'width': 1280, 'height': 720})
+        for k in range(3):
+            page.goto((RACINE / 'youtube/miniature.html').as_uri())
+            page.evaluate('([t, a, b]) => pose(t, a, b)', [phrase, *[(mf.PHOTOS / f).as_uri() for f in choix[2 * k:2 * k + 2]]])
+            out.append(SORTIE.with_name(f'miniature-{k + 1}.jpg')); page.screenshot(path=str(out[-1]), type='jpeg', quality=90)
+        nav.close()
+    return out
 
 def son(sons, dites, total, sortie):
     """Toutes les voix sur une seule piste, chacune à la même force."""
@@ -133,35 +151,39 @@ def morceau(cfg, a, b, sortie):
     finally:
         pages.shutdown(); ff.poll() is None and ff.kill()
 
-def filmer(cfg, total, voix, musique, sortie):
+def filmer(cfg, total, voix, musique, fond, sortie):
     n, P = int(total * FPS), os.cpu_count() or 1; bords = [n * k // P for k in range(P + 1)]
     ms = [mf.TMP / f'm{k}.mp4' for k in range(P)]
     with ProcessPoolExecutor(P) as ex: list(ex.map(morceau, [cfg] * P, bords, bords[1:], ms))
     (mf.TMP / 'morceaux.txt').write_text(''.join(f"file '{m}'\n" for m in ms))
     moyen = float(re.search(r'mean_volume: (-?[\d.]+)', subprocess.run(['ffmpeg', '-i', str(musique), '-af', 'volumedetect', '-f', 'null', '-'], capture_output=True, text=True).stderr)[1])
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', str(mf.TMP / 'morceaux.txt'), '-i', str(voix), '-stream_loop', '-1', '-i', str(musique),
-        '-filter_complex', f'[1:a]aresample=48000,aformat=channel_layouts=stereo[v];[2:a]aresample=48000,aformat=channel_layouts=stereo,volume={-34 - moyen:.1f}dB,atrim=0:{total:.2f},afade=t=in:d=3,afade=t=out:st={total - 4:.2f}:d=4[m];[v][m]amix=inputs=2:normalize=0,alimiter=limit=0.84:level=0[a]',
+    nature = mf.TMP / 'nature.wav'; subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(RACINE / f'youtube/nature/{fond}.opus'), str(nature)], check=True)   # en wav : la boucle est sans coupure
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', str(mf.TMP / 'morceaux.txt'), '-i', str(voix), '-stream_loop', '-1', '-i', str(musique), '-stream_loop', '-1', '-i', str(nature),
+        '-filter_complex', f'[1:a]aresample=48000,aformat=channel_layouts=stereo[v];[2:a]aresample=48000,aformat=channel_layouts=stereo,volume={-40 - moyen:.1f}dB,atrim=0:{total:.2f},afade=t=in:d=3,afade=t=out:st={total - 4:.2f}:d=4[m];[3:a]volume=-8dB,atrim=0:{total:.2f},afade=t=in:d=2,afade=t=out:st={total - 6:.2f}:d=6[n];[v][m][n]amix=inputs=3:normalize=0,alimiter=limit=0.84:level=0[a]',
         '-map', '0:v', '-map', '[a]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-t', f'{total:.2f}', '-movflags', '+faststart', str(sortie)], check=True)
 
-def fabriquer(v, minutes, sortie=SORTIE, image=0, table=False, sons=None):
+def fabriquer(v, minutes, fond='pluie', sortie=SORTIE, sons=None):
     hasard, tmp = random.Random(v['titre']), mf.TMP; tmp.mkdir(parents=True, exist_ok=True)
     textes = [*v['lignes'], FIN]
     sons = sons or voix(textes)
-    dites, poses, total = calendrier([d for _, d in sons], minutes * 60, hasard, image)
+    dites, poses, total = calendrier([d for _, d in sons], minutes * 60)
     son(sons, dites, total, tmp / 'voix-longue.wav')
-    cfg = {'photos': photos(len(poses), RACINE / 'youtube/_photos', hasard), 'poses': poses, 'table': table,
+    fs = triees(); miniatures(v['miniature'], fs, hasard)
+    cfg = {'photos': photos(fs, len(poses), RACINE / 'youtube/_photos', hasard), 'poses': poses,
            'phrases': [[t - .3, (dites[k + 1][1] - .3 if k + 1 < len(dites) else total), textes[i]] for k, (i, t) in enumerate(dites)]}
     dossier = mf.STUDIO / 'musiques'
-    filmer(cfg, total, tmp / 'voix-longue.wav', dossier / mf.choisir_musique(dossier, None, hasard), sortie)
+    filmer(cfg, total, tmp / 'voix-longue.wav', dossier / mf.choisir_musique(dossier, None, hasard), fond, sortie)
     return total
 
 
 if __name__ == '__main__':
-    d = mf.lire(RACINE / 'youtube/demande.json', {}); v, minutes = d.get('texte') or {}, d.get('minutes')
-    pb = defauts(v) + ([] if isinstance(minutes, (int, float)) and 1 <= minutes <= 60 else ['minutes : 1 à 60'])
+    d = mf.lire(RACINE / 'youtube/demande.json', {}); v, minutes, fond = d.get('texte') or {}, d.get('minutes'), d.get('fond', 'pluie')
+    pb = defauts(v, minutes) if isinstance(minutes, (int, float)) and 1 <= minutes <= 60 else ['minutes : 1 à 60']
+    if fond not in FONDS: pb.append('fond inconnu')
     if pb: sys.exit('Texte refusé : ' + ', '.join(pb))
     if '--verifier' in sys.argv:
-        dites, poses, total = calendrier([2.5] * (len(v['lignes']) + 1), minutes * 60, random.Random(1))
-        assert abs(total - minutes * 60) < 12 and all(a[0] != b[0] for a, b in zip(dites, dites[1:])) and poses == sorted(poses) and dites[-1][0] == len(v['lignes'])
-        print(f'Texte bon : {len(v["lignes"])} phrases, {len(dites)} dites, {total / 60:.1f} min')
-    else: print(f'{fabriquer(v, minutes) / 60:.1f} min')
+        n = len(v['lignes']); dites, poses, total = calendrier([3.2] * (n + 1), minutes * 60)
+        assert abs(total - minutes * 60) < 60 and [i for i, _ in dites] == list(range(n + 1)) and poses == sorted(poses)
+        assert all(b - a > 3.2 + SILENCE[0] * .69 for (_, a), (_, b) in zip(dites, dites[1:]))
+        print(f'Texte bon : {n} phrases, {total / 60:.1f} min, fond {fond}')
+    else: print(f'{fabriquer(v, minutes, fond) / 60:.1f} min')

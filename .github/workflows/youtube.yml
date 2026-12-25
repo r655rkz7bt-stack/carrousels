@@ -33,9 +33,10 @@ jobs:
             ~/.cache/pip
             ~/.cache/huggingface
             ~/.cache/ms-playwright
-          key: youtube-v1
+            ~/.cache/manifestation
+          key: youtube-v2
       - run: |
-          pip install -q playwright pillow numpy soundfile faster-whisper
+          pip install -q playwright pillow numpy soundfile faster-whisper onnxruntime tokenizers
           python -m playwright install --with-deps chromium
           sudo apt-get install -y -qq ffmpeg > /dev/null
       - run: python youtube/robot.py
@@ -45,7 +46,7 @@ jobs:
           import json; t = json.load(open('youtube/demande.json'))['texte']
           open('/tmp/titre.txt', 'w').write(t['titre']); open('/tmp/desc.txt', 'w').write(t['description'])
           PY
-          gh release create "youtube-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" /tmp/youtube.mp4 --target "$GITHUB_SHA" --latest=false ${{ github.ref_name != 'main' && '--draft' || '' }} --title "$(cat /tmp/titre.txt)" --notes-file /tmp/desc.txt
+          gh release create "youtube-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" /tmp/youtube.mp4 /tmp/miniature-1.jpg /tmp/miniature-2.jpg /tmp/miniature-3.jpg --target "$GITHUB_SHA" --latest=false ${{ github.ref_name != 'main' && '--draft' || '' }} --title "$(cat /tmp/titre.txt)" --notes-file /tmp/desc.txt
         env:
           GH_TOKEN: ${{ github.token }}
       - if: always()

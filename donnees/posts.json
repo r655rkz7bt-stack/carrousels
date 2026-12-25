@@ -4669,7 +4669,7 @@
   "jour": "2026-12-25",
   "n": 0,
   "creneau": "2026-12-25T10:33:00+01:00",
-  "etat": "attente",
+  "etat": "publie",
   "phrase": "born to be great.",
   "groupe": "TikTok",
   "mots": 4,
@@ -4704,7 +4704,16 @@
   },
   "modele_legende": "your jais already lives like this.",
   "legende": "your jais already lives like this.\n\n#jais #manifestation #quotes #aesthetic #tiger",
-  "images": 7
+  "images": 7,
+  "tiktok": {
+   "id": "p_inbox_url~v2.7723172280934746134",
+   "statut": "envoi",
+   "le": "2026-12-25T10:33:41.350448+01:00"
+  },
+  "publie_le": "2026-12-25T10:33:41.350448+01:00",
+  "heure": 10,
+  "jour_semaine": "vendredi",
+  "stats": {}
  },
  {
   "id": "261225-02-8a80",

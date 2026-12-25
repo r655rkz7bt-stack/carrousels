@@ -36,7 +36,13 @@ N'écris pas les titres des moments. La phrase « It's decided. » est ajoutée 
 
 LE TITRE ET LA DESCRIPTION
 - titre : 70 caractères au plus, le mot « manifestation » ou « manifest » au début, la durée, et ce que la vidéo donne. Ex. « Manifest Your Dream Life | 20 Minutes of "I Am" Affirmations ».
-- description : 3 à 5 phrases. Le mot « manifestation » dans la première, à quel moment l'écouter, et une invitation à écrire en commentaire ce qu'elle manifeste, au présent. Puis une ligne « noirdejais.com », puis 5 hashtags.
+- description, en anglais, dans cet ordre, un paragraphe par point :
+  1. ce que la vidéo donne, en deux phrases, avec « manifestation affirmations » dans les deux premières lignes ;
+  2. quand l'écouter, et à quoi sert le silence (se redire la phrase et la ressentir comme vraie) ;
+  3. « What are you manifesting? Write it below in the present tense, as if it already happened. Then add: it's decided 🐅 » ;
+  4. « Manifest your own wish, with a voice that guides you (free): https://noirdejais.com » ;
+  5. 3 hashtags, dont #manifestation et #affirmations.
+  Aucune promesse de résultat ni de délai (« in 24 hours », « after one listen »).
 
 AVANT DE RÉPONDRE
 Relis chaque phrase à voix haute. Remplace celles qui sonnent comme un poster, celles qui se ressemblent, et celles qui contiennent une négation ou un futur. Compte : il en faut 120.

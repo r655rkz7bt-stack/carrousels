@@ -4749,7 +4749,7 @@
   "jour": "2026-12-25",
   "n": 1,
   "creneau": "2026-12-25T14:00:00+01:00",
-  "etat": "attente",
+  "etat": "publie",
   "phrase": "get money first. fall in love later.",
   "groupe": "TikTok",
   "mots": 7,
@@ -4784,7 +4784,16 @@
   },
   "modele_legende": "be specific. it's decided 🐅",
   "legende": "be specific. it's decided 🐅\n\n#jais #manifestation #quotes #aesthetic #tiger",
-  "images": 7
+  "images": 7,
+  "tiktok": {
+   "id": "p_inbox_url~v2.7723225957808769026",
+   "statut": "envoi",
+   "le": "2026-12-25T14:01:15.979068+01:00"
+  },
+  "publie_le": "2026-12-25T14:01:15.979068+01:00",
+  "heure": 14,
+  "jour_semaine": "vendredi",
+  "stats": {}
  },
  {
   "id": "261225-03-b9e4",

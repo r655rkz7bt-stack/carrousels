@@ -81,7 +81,7 @@ def calendrier(durees, cible):
     return dites, [-.6, -.4, -.2, *[float(p) for p in np.arange(0, total - 3, IMAGE)]], total                       # trois photos déjà posées : jamais d'écran vide au début
 
 def triees():
-    """Les photos calmes, choisies une par une pour s'endormir (youtube/photos.json) : ni courses, ni foule, ni sous-vêtements. Les plus belles pour la miniature d'abord."""
+    """Les photos calmes, choisies une par une pour s'endormir (youtube/photos.json) : ni courses, ni foule, ni sous-vêtements. Les 12 premières servent aux miniatures."""
     return [f for f in mf.lire(RACINE / 'youtube/photos.json', []) if (mf.PHOTOS / f).exists()]
 
 def photos(fs, n, dossier, hasard):
@@ -98,7 +98,7 @@ def photos(fs, n, dossier, hasard):
 def miniatures(phrase, fs, hasard):
     """Trois miniatures au choix : la phrase à gauche sur le papier, une photo posée à droite (choix 1 d'Etienne, 25/12)."""
     from playwright.sync_api import sync_playwright
-    choix = hasard.sample(fs[:24], 6); out = []
+    choix = hasard.sample(fs[:12], 6); out = []
     with sync_playwright() as p:
         nav = p.chromium.launch(executable_path=os.environ.get('CHROME') or None); page = nav.new_page(viewport={'width': 1280, 'height': 720})
         for k in range(3):

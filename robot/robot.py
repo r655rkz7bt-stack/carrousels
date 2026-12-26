@@ -4,7 +4,7 @@ import urllib.error, urllib.parse, urllib.request
 from datetime import datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
-import tiktok
+import tiktok, vues
 
 RACINE = Path(__file__).resolve().parent.parent
 os.chdir(RACINE)
@@ -449,6 +449,24 @@ def relever_tiktok(t):
         for j in du: p['stats'][j] = valeurs
         p['stats']['dernier'] = valeurs; p['stats']['maj'] = t.isoformat()
 
+def compter_vues(t):
+    """Vues du jour des deux comptes, pour le widget iPhone. Un compte en panne n'empêche pas l'autre."""
+    f, jour = f'{DONNEES}/vues.json', f'{t:%F}'
+    v = lire(f, {})
+    try:
+        ids = [i for p in posts for i in (p.get('tiktok') or {}).get('posts') or []]
+        vues.ajouter(v.setdefault('noirjais', {}), jour, {i: x['vues'] for i, x in tiktok.chiffres(CLES_TIKTOK['acces'], ids).items()}, ABONNES_TIKTOK[-1] if ABONNES_TIKTOK else None)
+    except tiktok.ErreurTikTok as e: messages.append(f'Vues de @noirjais indisponibles : {e}')
+    s = tiktok.SECRETS['meditation']; cles = tiktok.charger(s)
+    if cles.get('renouv') and tiktok.SECRET_APP:
+        try:
+            if cles.get('acces_fin', 0) < time.time() + 20 * 60:
+                cles = tiktok.renouveler(cles)
+                if not tiktok.ranger(cles, DEPOT, os.environ.get('JETON_GITHUB'), s): messages.append('La clé de @manifestyourjais n’a pas pu être rangée : reconnecte ce compte.')
+            vues.ajouter(v.setdefault('manifestyourjais', {}), jour, tiktok.toutes_les_vues(cles['acces']), tiktok.profil(cles['acces'], abonnes=True)[1])
+        except tiktok.ErreurTikTok as e: messages.append(f'Vues de @manifestyourjais indisponibles : {e}. Reconnecte ce compte dans Comptes.')
+    v['maj'] = t.isoformat(); ecrire(f, v)
+
 # ---------- Tour complet ----------
 
 t = maintenant()
@@ -476,6 +494,7 @@ def tour():
     if tk:
         suivre_tiktok(t); relever_tiktok(t)
         if not ig and ABONNES_TIKTOK: etat.setdefault('abonnes', {})[f'{t:%F}'] = ABONNES_TIKTOK[0]
+        if not COMPTE: compter_vues(t)
 
 code = 0
 try: tour()

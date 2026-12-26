@@ -5,6 +5,9 @@ sans intro, sur le modèle de l'hypnose en anglais d'Etienne : une photo toutes 
 noirdejais.com au-dessus, une voix de femme (Qwen3-TTS, extrait chiffré meditations/voix-hypnose.enc) et une vraie pluie très basse, sans musique.
 Aux heures de reglages-c2.json (« hypnose »), la même chose en anglais (demande du 26/12) : textes de manifestation/hypnoses-en.json, voix anglaise du site,
 et deux pistes de son dans le MP4 (voix et pluie, pluie seule) : poster.html exporte l'une, l'autre ou aucune.
+EN PAUSE depuis le 26/12 au soir (choix d'Etienne) : plus de vidéo avec voix. Le français est arrêté par « pause » dans meditations/reglages.json ;
+aux heures de l'anglais, une notification ouvre seulement l'export de l'hypnose muette (docs/index.html?hypnose). « Générer maintenant » marche toujours.
+
 Etienne poste à la main : la vidéo va sur la branche « videos », et une notification ouvre docs/poster.html pour l'enregistrer et copier la légende.
 
 python robot/manifestation.py --verifier   : dit seulement s'il y a un créneau à faire
@@ -298,7 +301,8 @@ def a_prevenir(maintenant):
 def prevenir_pretes():
     import tiktok
     for f in a_prevenir(datetime.now(PARIS)):
-        tiktok.prevenir(SUJET, 'Manifestation à poster', f'« {f["titre"]} » est prête. Touche pour enregistrer la vidéo et copier la légende. Dans TikTok, coche « contenu généré par IA ».', PAGE + f['fichier'], compte=f['compte'])
+        if 'fichier' not in f: tiktok.prevenir(SUJET, 'Hypnose à exporter', 'Touche pour choisir la durée et exporter la vidéo, sans texte ni son.', PAGE.split('poster')[0] + '?hypnose', compte=f['compte'])
+        else: tiktok.prevenir(SUJET, 'Manifestation à poster', f'« {f["titre"]} » est prête. Touche pour enregistrer la vidéo et copier la légende. Dans TikTok, coche « contenu généré par IA ».', PAGE + f['fichier'], compte=f['compte'])
         del f['a_prevenir']; ecrire_etat()
 
 def prochain(compte='meditation'):
@@ -317,6 +321,8 @@ def tour():
     t, compte, k = c
     d, n = demande(datetime.now(PARIS))
     vs, anglais = banque(compte), compte == ANGLAIS
+    if anglais and not d:
+        etat['faites'].append({'creneau': k, 'compte': compte, 'titre': 'Hypnose à exporter', 'statut': 'pret', 'a_prevenir': True}); ecrire_etat(); prevenir_pretes(); return
     if d and isinstance(n, int) and 0 <= n < len(vs) and not defauts(vs[n]): v = vs[n]
     elif not d and du_jour(t, compte): n, v = -1, du_jour(t, compte)          # n = -1 : pas un texte de la banque
     else: n, v = prochain(compte)

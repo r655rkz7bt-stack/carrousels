@@ -39,13 +39,9 @@ jobs:
             meditations
             manifestation
             images/photos
+            youtube/nature
       # Les horaires de GitHub (cron) arrivent souvent en retard : on installe une fois, puis on reste en marche
       # près de 6 h en regardant toutes les 2 min si une vidéo est à faire. Le cron ne sert qu'à relancer.
-      # Le studio micro ne sert plus que pour ses musiques (dossier musiques/) : les vidéos sont les hypnoses de robot/manifestation.py.
-      - uses: actions/checkout@v4
-        with:
-          repository: r655rkz7bt-stack/studio-micro
-          path: studio
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -55,10 +51,10 @@ jobs:
             ~/.cache/pip
             ~/.cache/huggingface
             ~/.cache/manifestation
-          key: manifestation-qwen3-0.6b-clip-v1
+          key: manifestation-qwen3-0.6b-clip-whisper-v1
       - run: |
           pip install -q --index-url https://download.pytorch.org/whl/cpu torch torchaudio
-          pip install -q qwen-tts onnxruntime pillow numpy soundfile
+          pip install -q qwen-tts faster-whisper onnxruntime pillow numpy soundfile
           sudo apt-get install -y -qq ffmpeg sox > /dev/null
       - run: |
           git config user.name robot; git config user.email robot@users.noreply.github.com
@@ -68,10 +64,9 @@ jobs:
             # une reconnexion change les secrets : on s'arrête, le cron relance un passage qui les lit
             # un nouveau code du robot aussi : sinon l'ancien tournerait jusqu'à 6 h de plus
             [ -n "$(git diff --name-only "$debut" HEAD -- connexion.json robot .github/workflows/meditation.yml)" ] && break
-            (cd studio && git pull -q || true)   # les musiques ajoutées entre-temps
             if python robot/manifestation.py --verifier; then
               # l'extrait de la voix est chiffré dans le dépôt public ; la clé est le secret VOIX_CLE
-              openssl enc -d -aes-256-cbc -pbkdf2 -in meditations/voix.enc -out /tmp/voix.wav -pass env:VOIX_CLE \
+              openssl enc -d -aes-256-cbc -pbkdf2 -in meditations/voix-hypnose.enc -out /tmp/voix.wav -pass env:VOIX_CLE \
                 && python robot/manifestation.py || true
               rm -f /tmp/voix.wav
               git add meditations/etat.json

@@ -1,40 +1,37 @@
 """Robot des vidéos « hypnose » en français (@manifestyourjais), qui remplacent les manifestations à intro (choix d'Etienne, 26/12/2026).
 
-À chaque créneau de meditations/reglages.json, il prend le texte suivant de manifestation/hypnoses.json et fabrique une vidéo d'une dizaine de secondes
-qui tourne en boucle, sans intro : une photo toutes les 0,133 s en bande sur le papier du site, la phrase dessous, noirdejais.com au-dessus,
-la voix clonée (Qwen3-TTS, extrait chiffré meditations/voix.enc) et la musique dès la première image.
+À chaque créneau de meditations/reglages.json, il prend le texte suivant de manifestation/hypnoses.json et fabrique une vidéo d'environ une minute,
+sans intro, sur le modèle de l'hypnose en anglais d'Etienne : une photo toutes les 0,133 s en bande sur le papier du site, la phrase en blanc au centre,
+noirdejais.com au-dessus, une voix de femme (Qwen3-TTS, extrait chiffré meditations/voix-hypnose.enc) et une vraie pluie très basse, sans musique.
 Etienne poste à la main : la vidéo va sur la branche « videos », et une notification ouvre docs/poster.html pour l'enregistrer et copier la légende.
 
 python robot/manifestation.py --verifier   : dit seulement s'il y a un créneau à faire
 python robot/manifestation.py --essai N     : fabrique la vidéo du texte N dans /tmp/manifestation.mp4, sans rien envoyer
 """
-import json, os, random, re, subprocess, sys, time, urllib.request
+import difflib, json, os, random, re, subprocess, sys, textwrap, time, unicodedata, urllib.request
 from datetime import datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont, ImageOps
+from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
 
 sys.path.insert(0, str(Path(__file__).parent))
 
 RACINE = Path(__file__).resolve().parent.parent
 M, MF = RACINE / 'meditations', RACINE / 'manifestation'
 PHOTOS = RACINE / 'images/photos'
-STUDIO = Path(os.environ.get('STUDIO', RACINE / 'studio'))          # seulement pour ses musiques
 VOIX = os.environ.get('VOIX', '/tmp/voix.wav')
 CACHE = Path(os.environ.get('CACHE_MANIF', Path.home() / '.cache/manifestation'))
 TMP = Path('/tmp/manif')
 PARIS = ZoneInfo('Europe/Paris')
 FENETRE = timedelta(hours=3)
 SUJET = os.environ.get('NTFY_TOPIC', '').strip()
-SONS = ('.mp3', '.m4a', '.aac', '.wav', '.ogg', '.oga', '.opus', '.flac')
 # photos à texte, à magazine, à marque, à célébrité ou en montage que CLIP laisse passer (vues le 25 et le 26/12)
-A_ECARTER = {'14bd86a91b57.jpg', '240badbb47f4.jpg', '2413cc8d7597.jpg', '288bd1b24b4d.jpg', '32cf195d0ead.jpg',
+A_ECARTER = {'4c8fbbcf01f1.jpg', '14bd86a91b57.jpg', '240badbb47f4.jpg', '2413cc8d7597.jpg', '288bd1b24b4d.jpg', '32cf195d0ead.jpg',
              '4522a006f12e.jpg', '5b1642b98f90.jpg', '69e86389ab7e.jpg', '6d427c2a77e5.jpg', '7a78ece4d2e8.jpg',
              '8dcc9eb9b9f8.jpg', 'IMG_2159.jpeg', 'IMG_2164.jpeg', 'IMG_2202.jpeg', 'b4f732ba0af1.jpg',
              'ba4fc5ff8de2.jpg', 'd1b6e843ebe4.jpg', 'd3fd272f240c.jpg', 'ed6dd6e2f3f0.jpg', 'f0b837aebab5.jpg'}
-RECENTES = 2            # les photos des 2 dernières vidéos sont mises de côté (alternance)
 PAGE = 'https://r655rkz7bt-stack.github.io/carrousels/poster.html?v='
 
 lire = lambda f, defaut: json.loads(f.read_text(encoding='utf-8')) if f.exists() else defaut
@@ -51,7 +48,7 @@ def defauts(v):
     """Les problèmes d'un texte de la banque (liste vide = bon). Même règles que l'onglet Banque de la page."""
     d, L = [], v.get('phrases') or []
     if not v.get('titre'): d.append('titre manquant')
-    if not 2 <= len(L) <= 12: d.append('2 à 12 phrases')
+    if not 2 <= len(L) <= 30: d.append('2 à 30 phrases')
     if any(not 1 <= len(l) <= 48 for l in L): d.append('une phrase a plus de 48 caractères')
     if len(v.get('photos') or []) != len(L): d.append('photos : une description par phrase')
     if not v.get('legende'): d.append('legende manquante')
@@ -113,10 +110,10 @@ def textes(tok, ts, phrases):
     t = ts.run(['text_embeds'], feed)[0]
     return t / np.linalg.norm(t, axis=1, keepdims=True)
 
-PAS, TOUR = 4, 24         # une photo toutes les 4 images (0,133 s, mesuré sur la vidéo modèle), 24 photos par tour
+PAS, TOUR = 4, 8          # une photo toutes les 4 images (0,133 s, mesuré sur la vidéo modèle) ; 8 photos par phrase, qui reviennent, comme dans le modèle
 
 def choisir_photos(v, hasard=random):
-    """24 photos par phrase, proches de son sens, une femme en priorité. Rangées sombre → clair → sombre contre les flashs ; le tour s'ouvre sur une femme."""
+    """8 photos par phrase, proches de son sens, une femme en priorité. Rangées sombre → clair → sombre contre les flashs ; le tour s'ouvre sur une femme."""
     tok, ts, vs = clip()
     fs, E, LAB = empreintes(vs)
     F = textes(tok, ts, ['a photo of a stylish woman, her face visible', 'a photo of an object, a place or a building', 'a photo with words and captions written on it', 'a screenshot with text'])
@@ -137,31 +134,39 @@ def choisir_photos(v, hasard=random):
 
 
 # ---------- la voix ----------
+REF = "Je manifeste, et ça me tombe dans les mains. J'ai une chance folle, tout le monde le dit. On me garde toujours une place. Ce qui est pour moi me trouve."       # ce que dit l'extrait de voix
+PRISES = 4              # par phrase : celles où un mot est mal dit sont écartées, puis on garde celle qui finit le plus bas (choix du 22/12)
+
 def voix(phrases):
-    """Les phrases dites par la voix clonée (Qwen3-TTS 0.6B, timbre seul). Renvoie [(chemin wav, durée)]."""
-    import soundfile as sf, torch
+    """Les phrases dites par la voix de l'extrait (Qwen3-TTS 0.6B, timbre et façon de parler). Whisper réécoute chaque prise. Renvoie [(chemin wav, durée)]."""
+    import librosa, soundfile as sf, torch
+    from faster_whisper import WhisperModel
     from qwen_tts import Qwen3TTSModel
-    m = Qwen3TTSModel.from_pretrained('Qwen/Qwen3-TTS-12Hz-0.6B-Base', device_map='cpu', dtype=torch.float32)
-    x, sr = sf.read(VOIX, dtype='float32')
-    p = m.create_voice_clone_prompt(ref_audio=(x, sr), x_vector_only_mode=True)
-    out = []
-    for k, t in enumerate(phrases):
-        prises = []
-        for graine in GRAINES:
+    m, oreille = Qwen3TTSModel.from_pretrained('Qwen/Qwen3-TTS-12Hz-0.6B-Base', device_map='cpu', dtype=torch.float32), WhisperModel('small', device='cpu', compute_type='int8')
+    p = m.create_voice_clone_prompt(ref_audio=sf.read(VOIX, dtype='float32'), ref_text=REF)
+    lettres = lambda t: re.sub(r'[^a-z0-9]', '', unicodedata.normalize('NFD', t.lower()))
+    prises, reste = [[] for _ in phrases], list(range(len(phrases)))
+    for graine in range(1, 2 * PRISES + 1):
+        if graine > PRISES: reste = [k for k in reste if max(x[0] for x in prises[k]) < .9]          # aucune prise juste : on en refait, jusqu'au double
+        for lot in (reste[i:i + 4] for i in range(0, len(reste), 4)):                                 # quatre phrases à la fois : plus rapide, sans remplir la mémoire (9 Go avec huit)
             torch.manual_seed(graine)
-            w, s = m.generate_voice_clone(text=t, language='French', voice_clone_prompt=p)
-            prises.append((w[0], s, chute(w[0], s)))
-        md = np.median([len(y) / s for y, s, _ in prises])
-        y, s, _ = min([x for x in prises if .8 * md <= len(x[0]) / x[1] <= 1.25 * md] or prises, key=lambda x: x[2])
+            ws, s = m.generate_voice_clone(text=[phrases[k] for k in lot], language=['French'] * len(lot), voice_clone_prompt=p, max_new_tokens=100)
+            for k, w in zip(lot, ws):
+                t = phrases[k]; dit = ' '.join(x.text for x in oreille.transcribe(librosa.resample(w, orig_sr=s, target_sr=16000).astype(np.float32), language='fr', beam_size=5)[0])
+                traine = len(w) / s > 1.5 + len(t) / 9                         # une voix qui traîne ou un blanc au milieu
+                prises[k].append((difflib.SequenceMatcher(None, lettres(t), lettres(dit)).ratio() - .3 * traine, chute(w, s), w, s, dit))
+    out = []
+    for k, (t, ps) in enumerate(zip(phrases, prises)):
+        juste = max(x[0] for x in ps)
+        note, _, y, s, dit = min((x for x in ps if x[0] >= juste - .03), key=lambda x: x[1])
+        if note < .9: print(f'À réécouter ({note:.2f}) : « {t} » entendu « {dit.strip()} »', flush=True)
         f = TMP / f'voix{k:02d}.wav'; sf.write(f, y, s); out.append((f, len(y) / s))
     return out
-
-GRAINES = (7, 1, 2, 3, 4, 5)     # 6 prises par phrase, on garde celle qui finit le plus bas (choix B du 22/12)
 
 def chute(y, sr):
     """Note des 0,35 dernières secondes parlées / note moyenne de la phrase : plus c'est bas, plus la phrase descend à la fin."""
     import librosa
-    f0, voise, _ = librosa.pyin(y, fmin=60, fmax=300, sr=sr, frame_length=1024, hop_length=256)
+    f0, voise, _ = librosa.pyin(y, fmin=100, fmax=400, sr=sr, frame_length=1024, hop_length=256)
     i = np.nonzero(voise)[0]
     if len(i) < 4: return 9
     return float(np.median(f0[i[-max(1, int(.35 * sr / 256)):]]) / np.median(f0[i]))
@@ -178,13 +183,6 @@ def serrer(f):
     sf.write(f, y, sr); return len(y) / sr
 
 
-def choisir_musique(dossier, derniere, hasard=random):
-    """Une musique du dossier musiques/ du studio, jamais la même que la dernière (s'il y en a au moins deux)."""
-    noms = sorted(f.name for f in dossier.glob('*') if f.suffix.lower() in SONS) if dossier.is_dir() else []
-    if not noms: raise RuntimeError('aucune musique dans le dossier musiques/ du studio')
-    return hasard.choice([n for n in noms if n != derniere] or noms)
-
-
 # ---------- le film ----------
 L, H, BANDE = 1080, 1920, 810          # la bande de photos (4:3) est au milieu, le papier autour
 
@@ -199,22 +197,31 @@ def recadrer(nom):
     x, y = (a.width - L) // 2, int((a.height - BANDE) * .32)              # un peu au-dessus du milieu : les visages
     return a.crop((x, y, x + L, y + BANDE))
 
-def fonds(phrases):
-    """Le papier avec l'adresse du site (choix du 26/12 : légère, du début à la fin) et la phrase sous les photos."""
-    police = lambda t: ImageFont.truetype(str(RACINE / 'robot/police.ttf'), t)
-    papier = ImageOps.fit(ouvrir(RACINE / 'robot/fond.jpg'), (L, H), Image.LANCZOS)
-    d = ImageDraw.Draw(papier); d.text((L / 2, 490), 'noirdejais.com', fill='#1d1a16', font=police(36), anchor='mm', stroke_width=.7)
-    out = []
+def textes_centres(phrases):
+    """Chaque phrase en blanc au centre de la photo, à la taille de la vidéo modèle (machine à écrire, 22 signes par ligne au plus)."""
+    f, out = ImageFont.truetype(str(RACINE / 'robot/CourierPrime-Regular.ttf'), 31), []
     for p in phrases:
-        f, mots, coupes = police(69), p.split(), [p]
-        if f.getlength(p) > 700: coupes = min(([' '.join(mots[:k]), ' '.join(mots[k:])] for k in range(1, len(mots))), key=lambda c: max(map(f.getlength, c)))   # deux lignes égales
-        im = papier.copy(); ImageDraw.Draw(im).multiline_text((L / 2, (H + BANDE) / 2 + 138), '\n'.join(coupes), fill='#1d1a16', font=f, anchor='mm', align='center', spacing=18, stroke_width=1.2)
-        out.append(im)
+        lignes = textwrap.wrap(p, 22); ombre = Image.new('RGBA', (L, BANDE), (0, 0, 0, 0))
+        def ecris(im, teinte):
+            d = ImageDraw.Draw(im)
+            for k, l in enumerate(lignes): d.text((L / 2, BANDE / 2 + (k - (len(lignes) - 1) / 2) * 36.5), l, fill=teinte, font=f, anchor='mm')
+        ecris(ombre, (0, 0, 0, 255)); ombre = ombre.filter(ImageFilter.GaussianBlur(5)); ombre.putalpha(ombre.getchannel('A').point(lambda a: min(255, int(a * 1.6))))
+        ecris(ombre, '#fff'); out.append(ombre)
     return out
 
-def fabriquer(v, sortie, musique):
+PLUIE, PLUIE_DB = RACINE / 'youtube/nature/pluie.opus', -28.5          # vraie pluie, domaine public (radio aporee), et son niveau moyen
+VOIX_DB, SOUS_LA_VOIX = -19, 21      # la pluie est 21 dB sous la voix : entre 19 et 23 dans les vidéos de référence d'Etienne (mesuré le 26/12)
+
+def pose(sons):
+    """Toutes les phrases au même niveau : sinon certaines sont murmurées, d'autres fortes."""
+    import soundfile as sf
+    for f, _ in sons:
+        x, sr = sf.read(f); e = np.sqrt(np.convolve(x ** 2, np.ones(sr // 50) / (sr // 50), 'same'))
+        sf.write(f, np.clip(x * 10 ** (VOIX_DB / 20) / np.sqrt((x[e > e.max() * .1] ** 2).mean()), -1, 1), sr)
+
+def fabriquer(v, sortie):
     TMP.mkdir(parents=True, exist_ok=True)
-    sons = [(f, serrer(f)) for f, _ in voix(v['phrases'])]
+    sons = [(f, serrer(f)) for f, _ in voix(v['phrases'])]; pose(sons)
     pas = [round((d + .55) * 30 / PAS) for _, d in sons]                   # photos par phrase : la voix, puis un souffle
     for _ in range(8):
         tours = choisir_photos(v); suite = [(j, t[q % len(t)]) for j, t in enumerate(tours) for q in range(pas[j])]
@@ -223,20 +230,22 @@ def fabriquer(v, sortie, musique):
         pire = eclairs([lum[n] for _, n in suite * 2])                     # deux tours : la boucle compte aussi
         if pire <= 3: break
     else: raise RuntimeError(f'photos trop contrastées : {pire} éclairs par seconde')
-    fond, fin = fonds(v['phrases']), len(suite) * PAS / 30
+    mots, fin = textes_centres(v['phrases']), len(suite) * PAS / 30
+    papier = ImageOps.fit(ouvrir(RACINE / 'robot/fond.jpg'), (L, H), Image.LANCZOS)      # l'adresse du site, légère, du début à la fin (choix du 26/12)
+    ImageDraw.Draw(papier).text((L / 2, 490), 'noirdejais.com', fill='#1d1a16', font=ImageFont.truetype(str(RACINE / 'robot/police.ttf'), 36), anchor='mm', stroke_width=.7)
     args = ['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{L}x{H}', '-r', '30', '-i', '-']
     filtres, t = [], .05
     for k, (f, _) in enumerate(sons):
         args += ['-i', str(f)]; ms = int(t * 1000); t += pas[k] * PAS / 30
         filtres.append(f'[{k + 1}:a]aresample=48000,aformat=channel_layouts=stereo,adelay={ms}|{ms}[a{k}]')
-    n = len(sons); args += ['-i', str(musique)]
-    filtres.append(f'[{n + 1}:a]aresample=48000,aformat=channel_layouts=stereo,atrim=20:{20 + fin:.3f},asetpts=PTS-STARTPTS,volume=.16[a{n}]')     # sans fondu : la vidéo tourne en boucle
-    filtres.append(''.join(f'[a{k}]' for k in range(n + 1)) + f'amix=inputs={n + 1}:normalize=0,apad,atrim=0:{fin:.3f},volume=1.6,alimiter=limit=.85[son]')
-    args += ['-filter_complex', ';'.join(filtres), '-map', '0:v', '-map', '[son]', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '20',
+    n = len(sons); args += ['-ss', str(random.randint(0, 900)), '-i', str(PLUIE)]
+    filtres.append(f'[{n + 1}:a]aresample=48000,aformat=channel_layouts=stereo,atrim=0:{fin:.3f},asetpts=PTS-STARTPTS,volume={VOIX_DB - SOUS_LA_VOIX - PLUIE_DB:.1f}dB[a{n}]')     # sans fondu : la vidéo tourne en boucle
+    filtres.append(''.join(f'[a{k}]' for k in range(n + 1)) + f'amix=inputs={n + 1}:normalize=0,apad,atrim=0:{fin:.3f},alimiter=limit=.9:level=0[son]')
+    args += ['-filter_complex', ';'.join(filtres), '-map', '0:v', '-map', '[son]', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '23',
              '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-movflags', '+faststart', str(sortie)]
     ff = subprocess.Popen(args, stdin=subprocess.PIPE)
     for j, nom in suite:
-        im = fond[j].copy(); im.paste(images[nom], (0, (H - BANDE) // 2)); ff.stdin.write(im.tobytes() * PAS)
+        im, ph = papier.copy(), images[nom].copy(); ph.paste(mots[j], (0, 0), mots[j]); im.paste(ph, (0, (H - BANDE) // 2)); ff.stdin.write(im.tobytes() * PAS)
     ff.stdin.close()
     if ff.wait(): raise RuntimeError('ffmpeg a échoué')
     return sortie, sorted(images), fin
@@ -298,9 +307,7 @@ def tour():
         tiktok.prevenir(SUJET, 'Manifestation : banque vide', 'Tous les textes de la banque sont faits. Colle de nouveaux textes dans l’onglet Banque.', compte=compte); return
     v = signer(v)
     try:
-        derniere = next((f['musique'] for f in reversed(etat['faites']) if f.get('musique')), None)
-        musique = choisir_musique(STUDIO / 'musiques', derniere)
-        mp4, photos, _ = fabriquer(v, Path('/tmp/manifestation.mp4'), STUDIO / 'musiques' / musique)
+        mp4, photos, _ = fabriquer(v, Path('/tmp/manifestation.mp4'))
         nom = f'{t:%Y-%m-%d-%Hh%M}'; deposer(mp4, nom, v)
     except Exception as e:
         etat['essais'][k] = etat['essais'].get(k, 0) + 1
@@ -308,10 +315,10 @@ def tour():
             etat['faites'].append({'creneau': k, 'compte': compte, 'titre': v['titre'], 'statut': 'erreur', 'erreur': str(e)[:300]})
             tiktok.prevenir(SUJET, 'Manifestation ratée', f'« {v["titre"]} » : {e}'[:500], compte=compte)
         ecrire_etat(); raise
-    etat['faites'].append({'creneau': k, 'compte': compte, 'hypnose': n + 1, 'titre': v['titre'], 'legende': v['legende'], 'musique': musique, 'fichier': nom, 'statut': 'pret'})
+    etat['faites'].append({'creneau': k, 'compte': compte, 'hypnose': n + 1, 'titre': v['titre'], 'legende': v['legende'], 'fichier': nom, 'statut': 'pret'})
     if n == etat['hypnose_suivant']: etat['hypnose_suivant'] += 1
     etat['essais'].pop(k, None)
-    etat['photos_recentes'] = (etat['photos_recentes'] + photos)[-RECENTES * 4 * TOUR:]
+    etat['photos_recentes'] = photos          # mises de côté pour la vidéo suivante
     ecrire_etat()
     if t > datetime.now(PARIS): time.sleep((t - datetime.now(PARIS)).total_seconds())      # prête en avance : la notification attend l'heure du créneau
     tiktok.prevenir(SUJET, 'Manifestation à poster', f'« {v["titre"]} » est prête. Touche pour enregistrer la vidéo et copier la légende. Dans TikTok, coche « contenu généré par IA ».', PAGE + nom, compte=compte)
@@ -325,6 +332,5 @@ if __name__ == '__main__':
         v = banque()[int(sys.argv[sys.argv.index('--essai') + 1])]
         print(defauts(v) or 'texte bon')
         v = signer(v)
-        mus = STUDIO / 'musiques' / choisir_musique(STUDIO / 'musiques', None)
-        print(fabriquer(v, Path('/tmp/manifestation.mp4'), mus)[1:], mus.name)
+        print(fabriquer(v, Path('/tmp/manifestation.mp4'))[1:])
     else: tour()

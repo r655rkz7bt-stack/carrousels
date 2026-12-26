@@ -8,7 +8,7 @@ Etienne poste à la main : la vidéo va sur la branche « videos », et une noti
 python robot/manifestation.py --verifier   : dit seulement s'il y a un créneau à faire
 python robot/manifestation.py --essai N     : fabrique la vidéo du texte N dans /tmp/manifestation.mp4, sans rien envoyer
 """
-import json, os, random, re, subprocess, sys, urllib.request
+import json, os, random, re, subprocess, sys, time, urllib.request
 from datetime import datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo

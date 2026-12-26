@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Film YouTube long</title>
+<!-- Vidéos YouTube de 20 min à 1 h : des photos de tous les formats montent et se posent en pile (le cœur de manifestation/film.html), la phrase au centre.
+     youtube/robot.py écrit window.CFG puis appelle frame(t). frame renvoie true quand rien ne bouge : l'image précédente resert. -->
+<style>
+@font-face{font-family:"Main levee";src:url(../robot/police.ttf)}
+html,body{margin:0;width:1280px;height:720px;overflow:hidden;background:#ede7df url(../robot/fond.jpg) center/cover}
+.ph{position:absolute;left:0;top:0;box-sizing:border-box;border:7px solid #fffdf8;border-radius:18px;background:#fffdf8 center/cover padding-box}
+#txt{position:fixed;left:50%;top:50%;width:420px;translate:-50% -50%;z-index:9999;text-align:center;text-wrap:balance;font:42px/1.24 "Main levee",Georgia,serif;-webkit-text-stroke:1.2px currentColor;color:#fffdf8;text-shadow:0 0 3px rgb(30 20 10/.9),0 0 10px rgb(30 20 10/.75),0 1px 18px rgb(30 20 10/.7),0 0 44px rgb(30 20 10/.5)}
+</style>
+</head>
+<body>
+<div id="scene"></div><div id="txt"></div>
+<script>
+// CFG = {photos:[[adresse, largeur/hauteur]…], poses:[moment où chaque photo part, en s], phrases:[[début, fin, texte]…]}
+const CFG=window.CFG,W=1280,H=720,cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),O=x=>1-Math.pow(1-cl(x),4);
+const $=i=>document.getElementById(i),MONTE=1.82,R=[-2.5,2,-1.2,3,-3.2,1.4,2.6],VUES=5;
+const vues=new Map();
+async function carte(n){
+ if(vues.has(n)||n>=CFG.photos.length)return;
+ const [src,ratio]=CFG.photos[n],r=cl(ratio,.66,1.6),aire=300000,d=document.createElement("div"),i=new Image();
+ const w=Math.sqrt(aire*r),h=Math.sqrt(aire/r);vues.set(n,{d,w,h});
+ i.src=src;await i.decode();
+ d.className="ph";d.style.cssText=`width:${w}px;height:${h}px;z-index:${n+1};opacity:0;background-image:url("${src}")`;$("scene").append(d)}
+window.frame=async t=>{
+ let n=0;while(n+1<CFG.poses.length&&t>=CFG.poses[n+1])n++;
+ for(let k=Math.max(0,n-VUES+1);k<=n+1;k++)await carte(k);
+ for(const [k,c] of vues)if(k<=n-VUES){c.d.remove();vues.delete(k)}
+ const v=t-CFG.poses[n],g=O(v/MONTE);
+ for(const [k,{d,w,h}] of vues){
+  if(k>n){d.style.opacity=0;continue}
+  const devant=k===n,p=devant?0:n-k-1+g,rot=R[k%R.length]+(devant?(1-g)*6:0);
+  const y=H/2+(devant?(1-g)*(H/2+h*.6):-p*14);
+  d.style.opacity=devant?1:1-cl(p-(VUES-2));d.style.boxShadow="0 10px 30px rgb(60 40 20/.3)";
+  d.style.transform=`translate(${W/2-w/2}px,${y-h/2}px) rotate(${rot}deg) scale(${1-.055*p})`}
+ const q=CFG.phrases.find(([a,b])=>t>=a&&t<b),o=q?Math.min(cl((t-q[0])/.6),cl((q[1]-t)/.4)):0,e=$("txt");
+ e.textContent=q?q[2]:"";e.style.opacity=o;e.style.filter=o<1?`blur(${(1-o)*5}px)`:"";
+ return v>=MONTE&&(o===1||!q)};
+</script>
+</body>
+</html>

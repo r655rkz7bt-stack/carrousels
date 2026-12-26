@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Miniature YouTube</title>
+<!-- robot.py appelle pose(phrase, photo de devant, photo de derrière) puis capture en 1280 × 720 -->
+<style>
+@font-face{font-family:"Main levee";src:url(../robot/police.ttf)}
+body{margin:0;width:1280px;height:720px;overflow:hidden;position:relative;background:#ede7df url(../robot/fond.jpg) center/cover;color:#1d1a16}
+.p{position:absolute;top:60px;width:530px;height:590px;box-sizing:border-box;border:9px solid #fffdf8;border-radius:22px;background:center/cover padding-box;box-shadow:0 14px 36px rgb(60 40 20/.35)}
+#t{position:absolute;left:56px;top:0;width:590px;height:720px;display:flex;align-items:center;font:92px/1.1 "Main levee";-webkit-text-stroke:3.5px currentColor}
+</style></head><body>
+<div class="p" id="b" style="left:700px;rotate:-5deg"></div><div class="p" id="a" style="left:690px;rotate:3deg"></div><div id="t"><span></span></div>
+<script>
+window.pose=async(phrase,a,b)=>{
+ for(const [i,u] of [["a",a],["b",b]]){const im=new Image();im.src=u;await im.decode();document.getElementById(i).style.backgroundImage=`url("${u}")`}
+ await document.fonts.load('92px "Main levee"');const t=document.getElementById("t"),s=t.firstChild;s.textContent=phrase;
+ let k=112;do t.style.fontSize=--k+"px";while((s.scrollWidth>590||s.offsetHeight>600||s.offsetWidth>590||t.scrollWidth>590)&&k>40)};
+</script></body></html>

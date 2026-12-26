@@ -1,0 +1,56 @@
+name: Vidéo YouTube
+on:
+  push:
+    paths: ['youtube/demande.json']   # bouton « Créer la vidéo » (onglet YouTube)
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: youtube
+jobs:
+  creer:
+    if: ${{ !contains(github.event.head_commit.message, '[sans vidéo]') }}   # pour retirer demande.json sans lancer de vidéo
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            robot
+            youtube
+            docs
+            images/photos
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -q numpy pillow && python youtube/robot.py --verifier
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/pip
+            ~/.cache/huggingface
+            ~/.cache/ms-playwright
+          key: youtube-v3
+      - run: |
+          pip install -q playwright pillow numpy soundfile faster-whisper
+          python -m playwright install --with-deps chromium
+          sudo apt-get install -y -qq ffmpeg > /dev/null
+      - run: python youtube/robot.py
+      # la vidéo est rangée dans les « Releases » (2 Go au plus, gratuit) ; la page de contrôle les liste
+      - run: |
+          python - <<'PY'
+          import json; t = json.load(open('youtube/demande.json'))['texte']
+          open('/tmp/titre.txt', 'w').write(t['titre']); open('/tmp/desc.txt', 'w').write(t['description'])
+          PY
+          gh release create "youtube-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" /tmp/youtube.mp4 /tmp/miniature-1.jpg /tmp/miniature-2.jpg /tmp/miniature-3.jpg --target "$GITHUB_SHA" --latest=false ${{ github.ref_name != 'main' && '--draft' || '' }} --title "$(cat /tmp/titre.txt)" --notes-file /tmp/desc.txt
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - if: always()
+        run: |
+          python -c "
+          import os, sys; sys.path.insert(0, 'robot'); import tiktok
+          ok = os.environ['ETAT'] == 'success'
+          tiktok.prevenir(os.environ.get('NTFY_TOPIC', '').strip(), 'Vidéo YouTube prête' if ok else 'Vidéo YouTube ratée', 'Elle t’attend dans l’onglet YouTube de la page.' if ok else 'Regarde le message dans l’onglet Actions de GitHub.', f'https://github.com/{os.environ[\"GITHUB_REPOSITORY\"]}/' + ('releases' if ok else 'actions'))"
+        env:
+          ETAT: ${{ job.status }}
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}

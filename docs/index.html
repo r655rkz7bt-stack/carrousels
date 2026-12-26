@@ -110,14 +110,14 @@ function connexion() {
 }
 
 // ---------- Vues ----------
-const TABS = { file: 'File', images: 'Images', reglages: 'Réglages', chiffres: 'Chiffres', comptes: 'Comptes', studio: 'Banque', hypnose: 'Hypnose' };
+const TABS = { file: 'File', images: 'Images', reglages: 'Réglages', chiffres: 'Chiffres', comptes: 'Comptes', studio: 'Banque', hypnose: 'Hypnose', youtube: 'YouTube' };
 function dessiner() {
   $('nav').replaceChildren(...Object.entries(TABS).map(([k, v]) => h('button', { onclick: () => { tab = k; sel.clear(); dessiner(); scrollTo(0, 0); }, ...(tab === k ? { 'aria-current': 'page' } : {}) }, v)));
   const d = etat.tour && new Date(etat.tour);
   $('etat').replaceChildren(etat.compte?.nom ? `@${etat.compte.nom}. ` : '', etat.tiktok?.nom ? `TikTok : ${etat.tiktok.nom}. ` : '', d ? `Dernier passage ${jourNom(etat.tour.slice(0, 10)).toLowerCase()} à ${d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}.` : 'Le robot n’est pas encore passé.', reg.pause ? ' En pause.' : '', jeton ? h('button', { class: 'alt', style: 'display:flex;margin-top:10px', onclick: e => agir(e.currentTarget, async () => { await ecrire('Lancement du robot', [fichier('relance.json', { le: new Date().toISOString() })]); say('C’est lancé. Résultat dans deux ou trois minutes.', 6000); }) }, 'Lancer le robot maintenant') : '');
   const n = [...(etat.messages || [])]; const tkc = connexionIG.plateforme === 'tiktok'; if (connexionIG.message && (!connexionIG.ok || !(tkc ? etat.tiktok?.nom : etat.compte))) n.unshift((connexionIG.ok ? '' : tkc ? 'Connexion TikTok : ' : 'Connexion Instagram : ') + connexionIG.message); if (!jeton) n.unshift('');
   $('notes').replaceChildren(...n.map(m => m ? h('div', { class: 'note' }, m) : h('div', { class: 'note' }, h('p', {}, 'Cette page est en lecture seule sur cet appareil.'), h('button', { onclick: connexion }, 'Ajouter ma clé GitHub'))));
-  $('vue').replaceChildren(...({ file: vueFile, images: vueImages, reglages: vueReglages, chiffres: vueChiffres, comptes: vueComptes, studio: vueStudio, hypnose: vueHypnose })[tab]());
+  $('vue').replaceChildren(...({ file: vueFile, images: vueImages, reglages: vueReglages, chiffres: vueChiffres, comptes: vueComptes, studio: vueStudio, hypnose: vueHypnose, youtube: vueYoutube })[tab]());
 }
 
 const TIKTOK = { envoi: 'envoi en cours', brouillon: 'dans ta boîte TikTok, à finir avec un son', publie: 'publié', erreur: 'problème' };
@@ -545,6 +545,37 @@ function vueStudio() {
     deb ? h('p', { class: 'soft', style: 'margin-top:16px' }, `${deb} textes déjà faits.`) : ''];
 }
 
+// ---------- YouTube : vidéos longues d'affirmations (youtube/robot.py, lancé par youtube.yml) ----------
+const YT = { duree: '60', fond: 'pluie', theme: 'la vie rêvée' };
+const defautsYoutube = v => { const L = v?.lignes || [], d = [];   // mêmes règles que youtube/robot.py
+  if (!v?.titre) d.push('titre manquant');
+  if (!v?.miniature || v.miniature.length > 40) d.push('miniature : 1 à 40 caractères');
+  if (!v?.description) d.push('description manquante');
+  if (L.length < 5 * YT.duree || L.length > 8 * YT.duree) d.push(`${5 * YT.duree} à ${8 * YT.duree} lignes (il y en a ${L.length})`);
+  if (new Set(L.map(l => String(l).toLowerCase().replace(/[^a-z]/g, ''))).size < L.length) d.push('une phrase est écrite deux fois');
+  if (L.some(l => typeof l !== 'string' || !l.trim() || l.trim().split(/\s+/).length > 16)) d.push('chaque ligne : 1 à 16 mots');
+  return d; };
+function vueYoutube() {
+  let colle = ''; const pretes = h('div', {}, h('p', { class: 'soft' }, 'Je regarde…'));
+  const choix = (k, o) => h('select', { onchange: e => YT[k] = e.target.value }, Object.entries(o).map(([v, n]) => h('option', { value: v, selected: v === YT[k] }, n)));
+  gh(`/repos/${owner}/${repo}/releases?per_page=30`).then(r => r.json()).then(l => { l = l.filter(x => x.tag_name.startsWith('youtube-') && x.assets.some(a => a.name === 'youtube.mp4'));
+    pretes.replaceChildren(...(l.length ? l.map(x => h('article', { class: 'post' }, h('h3', {}, x.name), h('p', { class: 'soft' }, x.body), h('div', { class: 'row' }, x.assets.filter(a => a.name.endsWith('.jpg')).map(a => h('button', { class: 'alt', onclick: () => open(a.browser_download_url) }, 'Miniature ' + a.name.match(/\d/)[0]))), h('div', { class: 'row' }, h('button', { class: 'alt', onclick: () => navigator.clipboard.writeText(x.name + '\n\n' + x.body).then(() => say('Copié.')) }, 'Copier le titre et la description'), h('button', { onclick: () => open(x.assets.find(a => a.name === 'youtube.mp4').browser_download_url) }, 'Télécharger')))) : [h('p', { class: 'soft' }, 'Aucune vidéo pour l’instant.')])); }).catch(e => pretes.replaceChildren(h('p', { class: 'soft' }, e.message)));
+  return [h('h2', {}, 'Vidéo YouTube longue'),
+    h('p', { class: 'soft' }, 'Choisis, copie le prompt, colle-le dans ton IA, puis recolle sa réponse ici. La voix et la vidéo se font sur GitHub, gratuitement.'),
+    h('label', {}, 'Durée', choix('duree', { 20: '20 minutes', 30: '30 minutes', 45: '45 minutes', 60: '1 heure' })),
+    h('label', {}, 'Son de fond', choix('fond', { pluie: 'Pluie', vagues: 'Vagues' })),
+    h('label', {}, 'Thème', h('input', { value: YT.theme, oninput: e => YT.theme = e.target.value })),
+    h('button', { class: 'alt', style: 'width:100%;margin-top:12px', onclick: e => agir(e.currentTarget, async () => { const p = (await lire('youtube/PROMPT.md', false)).replace('[DURÉE]', YT.duree).replaceAll('[NOMBRE]', Math.round(5.5 * YT.duree)).replace('[SON]', { pluie: 'pluie', vagues: 'vagues sur une plage' }[YT.fond]).replace('[THÈME]', YT.theme);
+      await navigator.clipboard.writeText(p); say('Prompt copié.'); }) }, 'Copier le prompt'),
+    h('textarea', { rows: 8, spellcheck: false, style: 'margin-top:12px', placeholder: '{"titre":"…","lignes":[…]}', oninput: e => colle = e.target.value }),
+    h('button', { style: 'width:100%;margin-top:12px', onclick: e => agir(e.currentTarget, async () => {
+      let v; try { v = JSON.parse(colle.trim().replace(/^```(json)?|```$/g, '')); } catch { throw Error('Ce n’est pas du JSON valide : colle la réponse telle quelle.'); }
+      const pb = defautsYoutube(v); if (pb.length) throw Error('Texte refusé : ' + pb.join(', ') + '.');
+      await ecrire('YouTube : nouvelle vidéo', [fichier('youtube/demande.json', { minutes: +YT.duree, fond: YT.fond, le: new Date().toISOString(), texte: v })]);
+      say('C’est lancé. Tu reçois une notification quand la vidéo est prête.', 9000); }) }, 'Créer la vidéo'),
+    h('h2', {}, 'Vidéos prêtes'), pretes];
+}
+
 // ---------- Réglages techniques (une seule fois, chez TikTok et Meta) ----------
 const copier = (texte, id) => navigator.clipboard.writeText(texte).then(() => say('Copié.'), () => $(id).select());
 function vueTechnique() {
@@ -681,7 +712,7 @@ async function finirTikTok() {
 }
 if (code) { history.replaceState(null, '', RETOUR + (test ? '?api=' + encodeURIComponent(test) : '')); (retour.get('state') || '').startsWith('tiktok') ? finirTikTok() : finirInstagram(); }
 else if (retour.get('error')) say(((retour.get('state') || '').startsWith('tiktok') ? 'TikTok' : 'Meta') + ' a annulé la connexion : ' + (retour.get('error_description') || retour.get('error')), 9000);
-document.addEventListener('visibilitychange', () => { if (!document.hidden && !occupe && !$('dlg').open && !['reglages', 'studio', 'hypnose'].includes(tab) && !sel.size) charger(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && !occupe && !$('dlg').open && !['reglages', 'studio', 'hypnose', 'youtube'].includes(tab) && !sel.size) charger(); });
 charger();
 }
 </script></body></html>

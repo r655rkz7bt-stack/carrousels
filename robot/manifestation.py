@@ -1,23 +1,20 @@
-"""Robot des vidéos « manifestation » (@manifestyourjais), qui remplace les méditations du studio micro (choix d'Etienne, 22/12/2026).
+"""Robot des vidéos « hypnose » en français (@manifestyourjais), qui remplacent les manifestations à intro (choix d'Etienne, 26/12/2026).
 
-À chaque créneau de meditations/reglages.json, il prend le texte suivant de manifestation/banque.json et fabrique le film validé :
-« Paris ? Sois réaliste. » barré au-dessus de la pile de photos, puis « Arrête d'être réaliste. » → mur de 24 photos et champ « souhait » → rebond → une photo par phrase, qui se pose en pile. Claquement de doigts
-quand le mur s'ouvre, la voix clonée (Qwen3-TTS, extrait chiffré meditations/voix.enc), puis la musique en fondu au cœur de la méditation.
-La première photo de la méditation porte le souhait ; elle monte pendant que le mur s'efface. À la fin, après « C'est décidé. », la carte revient et la voix dit « À demain soir. ».
-Les photos sont choisies par leur sens (CLIP), rangées par couleur, et celles des dernières vidéos sont écartées pour alterner.
+À chaque créneau de meditations/reglages.json, il prend le texte suivant de manifestation/hypnoses.json et fabrique une vidéo d'une dizaine de secondes
+qui tourne en boucle, sans intro : une photo toutes les 0,133 s en bande sur le papier du site, la phrase dessous, noirdejais.com au-dessus,
+la voix clonée (Qwen3-TTS, extrait chiffré meditations/voix.enc) et la musique dès la première image.
+Etienne poste à la main : la vidéo va sur la branche « videos », et une notification ouvre docs/poster.html pour l'enregistrer et copier la légende.
 
 python robot/manifestation.py --verifier   : dit seulement s'il y a un créneau à faire
 python robot/manifestation.py --essai N     : fabrique la vidéo du texte N dans /tmp/manifestation.mp4, sans rien envoyer
 """
-import json, os, random, re, subprocess, sys, threading, time, urllib.request
+import json, os, random, re, subprocess, sys, urllib.request
 from datetime import datetime, timedelta
-from functools import partial
-from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
 import numpy as np
-from PIL import Image, ImageOps
+from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 sys.path.insert(0, str(Path(__file__).parent))
 
@@ -26,21 +23,24 @@ M, MF = RACINE / 'meditations', RACINE / 'manifestation'
 PHOTOS = RACINE / 'images/photos'
 STUDIO = Path(os.environ.get('STUDIO', RACINE / 'studio'))          # seulement pour ses musiques
 VOIX = os.environ.get('VOIX', '/tmp/voix.wav')
-DEBUT = os.environ.get('DEBUT', '/tmp/debut.wav')          # « Arrête d'être réaliste. », la même à chaque vidéo (meditations/debut.enc)
 CACHE = Path(os.environ.get('CACHE_MANIF', Path.home() / '.cache/manifestation'))
 TMP = Path('/tmp/manif')
 PARIS = ZoneInfo('Europe/Paris')
 FENETRE = timedelta(hours=3)
 SUJET = os.environ.get('NTFY_TOPIC', '').strip()
 SONS = ('.mp3', '.m4a', '.aac', '.wav', '.ogg', '.oga', '.opus', '.flac')
-# photos à texte ou à magazines que CLIP laisse passer (vues le 25/12)
-A_TEXTE = {'2413cc8d7597.jpg', '69e86389ab7e.jpg', 'b4f732ba0af1.jpg', 'IMG_2164.jpeg', '7a78ece4d2e8.jpg'}
-RECENTES = 8            # les photos des 8 dernières vidéos sont mises de côté (alternance)
+# photos à texte, à magazine, à marque, à célébrité ou en montage que CLIP laisse passer (vues le 25 et le 26/12)
+A_ECARTER = {'14bd86a91b57.jpg', '240badbb47f4.jpg', '2413cc8d7597.jpg', '288bd1b24b4d.jpg', '32cf195d0ead.jpg',
+             '4522a006f12e.jpg', '5b1642b98f90.jpg', '69e86389ab7e.jpg', '6d427c2a77e5.jpg', '7a78ece4d2e8.jpg',
+             '8dcc9eb9b9f8.jpg', 'IMG_2159.jpeg', 'IMG_2164.jpeg', 'IMG_2202.jpeg', 'b4f732ba0af1.jpg',
+             'ba4fc5ff8de2.jpg', 'd1b6e843ebe4.jpg', 'd3fd272f240c.jpg', 'ed6dd6e2f3f0.jpg', 'f0b837aebab5.jpg'}
+RECENTES = 2            # les photos des 2 dernières vidéos sont mises de côté (alternance)
+PAGE = 'https://r655rkz7bt-stack.github.io/carrousels/poster.html?v='
 
 lire = lambda f, defaut: json.loads(f.read_text(encoding='utf-8')) if f.exists() else defaut
 reg, etat = lire(M / 'reglages.json', {}), lire(M / 'etat.json', {})
 etat.setdefault('suivant', 0); etat.setdefault('faites', []); etat.setdefault('essais', {})
-etat.setdefault('banque_suivant', 0); etat.setdefault('photos_recentes', [])
+etat.setdefault('hypnose_suivant', 0); etat.setdefault('photos_recentes', [])
 ecrire_etat = lambda: (M / 'etat.json').write_text(json.dumps(etat, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
 
 
@@ -49,30 +49,24 @@ FUTUR = re.compile(r"\b(\w+(erai|eras|era|erons|erez|eront))\b|\bje ne\b|\bn['�
 
 def defauts(v):
     """Les problèmes d'un texte de la banque (liste vide = bon). Même règles que l'onglet Banque de la page."""
-    d = []
-    if not 1 <= len(v.get('souhait', '')) <= 34: d.append('souhait : 1 à 34 caractères')
-    if not v.get('manifester'): d.append('manifester manquant')
-    L = v.get('lignes') or []
-    if not 6 <= len(L) <= 14: d.append('6 à 14 lignes')
-    if any(len(l.split()) > 16 for l in L): d.append('une ligne a plus de 16 mots')
-    im = v.get('images') or {}
-    if len(im.get('lignes') or []) != len(L): d.append('images.lignes : une description par ligne')
-    if not im.get('souhait'): d.append('images.souhait manquant')
+    d, L = [], v.get('phrases') or []
+    if not v.get('titre'): d.append('titre manquant')
+    if not 2 <= len(L) <= 12: d.append('2 à 12 phrases')
+    if any(not 1 <= len(l) <= 48 for l in L): d.append('une phrase a plus de 48 caractères')
+    if len(v.get('photos') or []) != len(L): d.append('photos : une description par phrase')
     if not v.get('legende'): d.append('legende manquante')
     return d
 
 def signer(v):
-    """Chaque vidéo finit par « C'est décidé. » et sa légende porte le tigre (plan des Irréalistes, 23/12)."""
-    im = v['images']
-    return {**v, 'lignes': v['lignes'] + ["C'est décidé."], 'images': {**im, 'lignes': im['lignes'] + im['souhait'][:1]},
-            'legende': v['legende'].replace(' #', " C'est décidé 🐅 #", 1)}
+    """La légende porte le tigre (plan des Irréalistes, 23/12)."""
+    return {**v, 'legende': v['legende'].replace(' #', " C'est décidé 🐅 #", 1)}
 
 def du_jour(t, compte):
     """Le texte écrit pour ce créneau précis (manifestation/dates.json), s'il est bon. La banque reprend ensuite où elle en était."""
     v = lire(MF / 'dates.json', {}).get(f'{t:%F %H:%M}') if compte == 'meditation' else None
     return v if v and not defauts(v) else None
 
-def banque(): return lire(MF / 'banque.json', {'videos': []})['videos']
+def banque(): return lire(MF / 'hypnoses.json', {'videos': []})['videos']
 
 
 # ---------- CLIP : le sens des photos ----------
@@ -119,55 +113,27 @@ def textes(tok, ts, phrases):
     t = ts.run(['text_embeds'], feed)[0]
     return t / np.linalg.norm(t, axis=1, keepdims=True)
 
+PAS, TOUR = 4, 24         # une photo toutes les 4 images (0,133 s, mesuré sur la vidéo modèle), 24 photos par tour
+
 def choisir_photos(v, hasard=random):
-    """7 photos pour la pile, 17 pour le mur, une pour le souhait puis une par phrase. Par le sens du texte, autour d'une couleur, sans les photos récentes."""
+    """24 photos par phrase, proches de son sens, une femme en priorité. Rangées sombre → clair → sombre contre les flashs ; le tour s'ouvre sur une femme."""
     tok, ts, vs = clip()
     fs, E, LAB = empreintes(vs)
-    ecrit = set(np.argsort(-(E @ textes(tok, ts, ['a photo with words and captions written on it', 'a screenshot with text']).T).max(1))[:len(fs) // 8].tolist())
-    Z = E @ textes(tok, ts, ['a photo with big text, words or a caption written on it', 'a photo of a person or a place']).T * 100
-    ecrit |= set(np.nonzero(np.exp(Z[:, 0]) / np.exp(Z).sum(1) > .9)[0].tolist())       # « woke up sexy… » passait au travers (22/12)
-    ecrit |= {fs.index(f) for f in A_TEXTE if f in fs}
-    recentes = {fs.index(f) for f in etat['photos_recentes'] if f in fs}
-    interdit = ecrit | recentes
-    rel = (E @ textes(tok, ts, v['images']['souhait']).T).max(1)
-    # la couleur du souhait : celle des 12 photos qui lui ressemblent le plus (comme la « boussole » du site)
-    cible = LAB[[i for i in np.argsort(-rel) if i not in ecrit][:12]].mean(0)
-    dist = np.linalg.norm((LAB - cible) * [.6, 1, 1], axis=1)
-    sc = (rel - rel.mean()) / rel.std() - .8 * (dist - dist.mean()) / dist.std()
-    pris = []
-    def libre(i, avec): return all(E[i] @ E[j] < .93 for j in avec)       # pas deux fois la même photo (doublons)
-    cand = [int(i) for i in np.argsort(-sc) if int(i) not in interdit][:60]
-    hasard.shuffle(cand[:40]); cand = sorted(cand[:40], key=lambda i: -sc[i] + hasard.random() * .6) + cand[40:]   # un peu de hasard parmi les meilleures
-    for i in cand:
-        if len(pris) == 31: break                                              # 17 pour le mur, même si la pile en prend 7
-        if libre(i, pris): pris.append(i)
-    teinte = lambda i: (np.arctan2(LAB[i][2] - 128, LAB[i][1] - 128) + np.pi * .25) % (2 * np.pi)
-    # le début : des photos claires du souhait, une femme en priorité (choix 3B du 25/12) ; la meilleure est la toute première image
-    F = textes(tok, ts, ['a photo of a stylish woman, her face visible', 'an elegant confident woman', 'a photo of a woman', 'a photo of an object, a place or a building'])
-    femme, Y = (E @ F[:2].T).max(1), E @ F[2:].T * 100
-    sp, pile = (rel - rel.mean()) / rel.std() + (femme - femme.mean()) / femme.std(), []
-    # une vraie femme (pas un verre ou un magazine), et presque sûrement pas de texte sur la photo
-    sp -= 9 * (Y[:, 0] < Y[:, 1]) + 9 * (Z[:, 0] > Z[:, 1] + 1)
-    for i in map(int, np.argsort(-sp)):
-        if len(pile) == 7: break
-        if i not in interdit and LAB[i][0] > 95 and all(E[i] @ E[j] < .88 for j in pile): pile.append(i)
-    mur = sorted([i for i in pris if i not in pile and libre(i, pile)][:17], key=teinte)      # le mur fait le tour du champ en dégradé
-    cartes = [pile[0]]                                                                 # la photo du souhait
-    T = textes(tok, ts, v['images']['lignes'])
-    for k in range(len(v['lignes'])):
-        s = E @ T[k]
-        # toujours la photo la plus proche de la phrase, même si la pile ou le mur l'ont montrée (choix B du 22/12)
-        cartes.append(next(int(i) for i in np.argsort(-s) if int(i) not in interdit and int(i) not in cartes and libre(int(i), cartes)))
-    choix = v['images'].get('choix', [])                        # photos choisies à la main, si elles existent encore
-    return [fs[i] for i in pile], [fs[i] for i in mur], [fs[cartes[0]]] + [choix[k] if k < len(choix) and choix[k] in fs else fs[i] for k, i in enumerate(cartes[1:])]
-
-def recadrer(noms, dossier):
-    dossier.mkdir(parents=True, exist_ok=True); [f.unlink() for f in dossier.glob('*.jpg')]; out = []
-    for k, n in enumerate(noms):
-        im = ouvrir(PHOTOS / n); w, h = im.size; r = 5 / 6
-        im = im.crop(((w - int(h * r)) // 2, 0, (w - int(h * r)) // 2 + int(h * r), h)) if w / h > r else im.crop((0, (h - int(w / r)) // 2, w, (h - int(w / r)) // 2 + int(w / r)))
-        p = dossier / f'{k:02d}.jpg'; im.resize((800, 960), Image.LANCZOS).save(p, quality=88); out.append(p)
-    return out
+    F = textes(tok, ts, ['a photo of a stylish woman, her face visible', 'a photo of an object, a place or a building', 'a photo with words and captions written on it', 'a screenshot with text'])
+    femme = E @ (F[0] - F[1])
+    interdit = set(np.argsort(-(E @ F[2:].T).max(1))[:len(fs) // 6].tolist()) | {i for i, f in enumerate(fs) if f in A_ECARTER or f in set(etat['photos_recentes'])}
+    tours, vus = [], set()
+    for mot, sens in zip(v['photos'], textes(tok, ts, v['photos'])):
+        s = E @ sens; s = (s - s.mean()) / s.std() + (.7 if 'woman' in mot else .15) * (femme - femme.mean()) / femme.std() + np.array([hasard.random() * .4 for _ in fs])
+        pris = []
+        for i in map(int, np.argsort(-s)):
+            if len(pris) == TOUR: break
+            if i not in interdit and i not in vus and all(E[i] @ E[j] < .9 for j in pris): pris.append(i)
+        vus |= set(pris)
+        ouvre = max([i for i in pris if 100 < LAB[i][0] < 200] or pris, key=lambda i: femme[i])
+        o = sorted(pris, key=lambda i: LAB[i][0]); o = o[::2] + o[1::2][::-1]; k = o.index(ouvre)
+        tours.append([fs[i] for i in o[k:] + o[:k]])
+    return tours
 
 
 # ---------- la voix ----------
@@ -220,78 +186,70 @@ def choisir_musique(dossier, derniere, hasard=random):
 
 
 # ---------- le film ----------
-def ouverture(d1, d2):
-    """Le début : la voix dit « Paris ? Sois réaliste. » (d1 s), puis « Arrête d'être réaliste. » (d2 s), et le mur s'ouvre."""
-    reponse = .15 + d1 + .25
-    return {'trait': reponse - .45, 'reponse': reponse, 'mur': round((reponse + d2 + .45) * 30) / 30}
+L, H, BANDE = 1080, 1920, 810          # la bande de photos (4:3) est au milieu, le papier autour
 
-def calendrier(durees_voix, A1):
-    """Quand chaque son commence. durees_voix = [« Pose-toi. », « Tu le manifestes… », ligne 1, ligne 2…] ; le mur s'ouvre à A1."""
-    i1, i2, *L = durees_voix
-    t = {'claquement': A1 - .15 - .178, 'i1': A1 + .25}                         # claquement avancé de 0,15 s (choix du 22/12) ; pic du son à 0,178 s
-    t['i2'] = max(A1 + 1.7, t['i1'] + i1 + .15)
-    d0 = A1 + 92 / 30 + .75                                                    # la photo du souhait monte 0,75 s après la fin du mur (92 images, comme dans film.html)
-    c = max(d0 + 2, t['i2'] + i2 - .2)                                         # le souhait se lit 2 s au moins, et la voix finit sa phrase
-    lignes, durees = [], [c - d0]
-    for d in L:
-        dl = max(4.2, d + .5 + 1.1)                                            # chaque phrase reste au moins 4,2 s (vitesse « calme »)
-        lignes.append(c + .5); durees.append(dl); c += dl
-    return t, lignes, durees, d0 + 8 / 30, d0 + .5, lignes[-1] + L[-1] + .5     # … musique, carte de la fin
+def eclairs(lum):
+    """Le pire nombre d'éclairs en une seconde : paires de changements opposés de luminance relative d'au moins 0,1 (WCAG 2.3.1, 3 au plus)."""
+    s = [(i, d > 0) for i, d in enumerate(np.diff(lum)) if abs(d) >= .1]
+    opposes = [b[0] for a, b in zip(s, s[1:]) if a[1] != b[1]]
+    return max([sum(u <= o < u + 30 / PAS for o in opposes) for u in opposes] or [0]) / 2
 
-def filmer(cfg, fin, dossier):
-    from playwright.sync_api import sync_playwright
-    dossier.mkdir(parents=True, exist_ok=True)
-    pages = ThreadingHTTPServer(('127.0.0.1', 0), partial(SimpleHTTPRequestHandler, directory=str(RACINE)))
-    threading.Thread(target=pages.serve_forever, daemon=True).start()
-    try:
-        with sync_playwright() as p:
-            nav = p.chromium.launch(executable_path=os.environ.get('CHROME') or None)
-            page = nav.new_page(viewport={'width': 390, 'height': 693}, device_scale_factor=1080 / 390)
-            page.add_init_script('window.CFG=' + json.dumps(cfg, ensure_ascii=False))
-            page.goto(f'http://127.0.0.1:{pages.server_port}/manifestation/film.html'); page.wait_for_load_state('networkidle')
-            page.evaluate('document.fonts.ready')
-            # toutes les photos décodées avant la 1re image (sinon les premières images sortent avec des trous blancs)
-            page.evaluate("Promise.all([...document.querySelectorAll('.ph')].map(d=>{const i=new Image();i.src=getComputedStyle(d).backgroundImage.slice(5,-2);return i.decode().catch(()=>0)}))")
-            page.evaluate('frame(0)'); page.wait_for_timeout(500)
-            for f in range(int(fin * 30)):
-                page.evaluate(f'frame({f / 30})')
-                page.screenshot(path=str(dossier / f'{f:05d}.jpg'), type='jpeg', quality=90)
-            nav.close()
-    finally:
-        pages.shutdown()
+def recadrer(nom):
+    a = ouvrir(PHOTOS / nom); r = max(L / a.width, BANDE / a.height); a = a.resize((round(a.width * r) + 1, round(a.height * r) + 1), Image.LANCZOS)
+    x, y = (a.width - L) // 2, int((a.height - BANDE) * .32)              # un peu au-dessus du milieu : les visages
+    return a.crop((x, y, x + L, y + BANDE))
+
+def fonds(phrases):
+    """Le papier avec l'adresse du site (choix du 26/12 : légère, du début à la fin) et la phrase sous les photos."""
+    police = lambda t: ImageFont.truetype(str(RACINE / 'robot/police.ttf'), t)
+    papier = ImageOps.fit(ouvrir(RACINE / 'robot/fond.jpg'), (L, H), Image.LANCZOS)
+    d = ImageDraw.Draw(papier); d.text((L / 2, 490), 'noirdejais.com', fill='#1d1a16', font=police(36), anchor='mm', stroke_width=.7)
+    out = []
+    for p in phrases:
+        f, mots, coupes = police(69), p.split(), [p]
+        if f.getlength(p) > 700: coupes = min(([' '.join(mots[:k]), ' '.join(mots[k:])] for k in range(1, len(mots))), key=lambda c: max(map(f.getlength, c)))   # deux lignes égales
+        im = papier.copy(); ImageDraw.Draw(im).multiline_text((L / 2, (H + BANDE) / 2 + 138), '\n'.join(coupes), fill='#1d1a16', font=f, anchor='mm', align='center', spacing=18, stroke_width=1.2)
+        out.append(im)
+    return out
 
 def fabriquer(v, sortie, musique):
     TMP.mkdir(parents=True, exist_ok=True)
-    pile, mur, cartes = choisir_photos(v)
-    chemins = recadrer(pile + mur + cartes, MF / '_photos')       # servies avec la page (dossier ignoré par git)
-    accroche = lire(MF / 'accroches.json', {}).get(v['souhait'], '')       # sans accroche, le début dit seulement « Sois réaliste. »
-    sons = voix(['Pose-toi.', "Tu le manifestes. Pendant une minute, c'est ta vie."] + v['lignes'] + ['À demain soir.', f'{accroche} Sois réaliste.'.strip()])
-    import soundfile as sf
-    dit, _ = sons.pop(); demain, _ = sons.pop(); debut = ouverture(serrer(dit), sf.info(DEBUT).duration)
-    sons[1] = sons[1][0], serrer(sons[1][0])
-    t, debuts, durees, debut4, t_musique, t_fin = calendrier([d for _, d in sons], debut['mur'])
-    fin = t_fin + 3.6                                              # « À demain soir. », puis un silence
-    cfg = {'debut': {'accroche': accroche, **debut}, 'souhait': v['souhait'], 'lignes': [v['souhait']] + v['lignes'], 'durees': durees, 'debut4': debut4, 't_fin': t_fin,
-           'photos': {k: ['_photos/' + c.name for c in cs] for k, cs in (('pile', chemins[:7]), ('mur', chemins[7:24]), ('cartes', chemins[24:]))}}
-    filmer(cfg, fin, TMP / 'f')
-    # le son : voix du début, claquement, voix, musique en fondu
-    entrees = [MF / 'claquement.mp3', sons[0][0], sons[1][0]] + [f for f, _ in sons[2:]] + [dit, DEBUT, demain]
-    quand = [t['claquement'], t['i1'], t['i2']] + debuts + [.15, debut['reponse'], t_fin + .35]
-    args = ['ffmpeg', '-v', 'error', '-y', '-framerate', '30', '-i', str(TMP / 'f/%05d.jpg')]
-    filtres, noms = [], []
-    for k, (e, q) in enumerate(zip(entrees, quand)):
-        args += ['-i', str(e)]; ms = int(q * 1000)
-        coupe = ',atrim=0:4,afade=t=out:st=1.8:d=2.2' if k == 0 else ''           # l'écho du claquement s'éteint sous la voix
-        filtres.append(f'[{k + 1}:a]aresample=48000,aformat=channel_layouts=stereo{coupe},adelay={ms}|{ms}[a{k}]'); noms.append(f'[a{k}]')
-    n = len(entrees); dm = fin - t_musique
-    args += ['-i', str(musique)]
-    filtres.append(f'[{n + 1}:a]aresample=48000,aformat=channel_layouts=stereo,atrim=0:{dm:.2f},volume=0.14,afade=t=in:st=0:d=3,afade=t=out:st={max(0, dm - 2.5):.2f}:d=2.5,adelay={int(t_musique * 1000)}|{int(t_musique * 1000)}[mu]')
-    noms.append('[mu]')
-    filtres.append(''.join(noms) + f'amix=inputs={len(noms)}:normalize=0,apad,atrim=0:{fin:.2f},loudnorm=I=-16:TP=-1.5[son]')
-    args += ['-filter_complex', ';'.join(filtres), '-map', '0:v', '-map', '[son]', '-vf', 'scale=1080:1920:flags=lanczos', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '20',
-             '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', str(sortie)]
-    subprocess.run(args, check=True)
-    return sortie, pile + mur + cartes, fin
+    sons = [(f, serrer(f)) for f, _ in voix(v['phrases'])]
+    pas = [round((d + .55) * 30 / PAS) for _, d in sons]                   # photos par phrase : la voix, puis un souffle
+    for _ in range(8):
+        tours = choisir_photos(v); suite = [(j, t[q % len(t)]) for j, t in enumerate(tours) for q in range(pas[j])]
+        images = {n: recadrer(n) for n in {n for _, n in suite}}
+        lum = {n: (np.asarray(im.resize((40, 30)).convert('L')).mean() / 255) ** 2.2 for n, im in images.items()}
+        pire = eclairs([lum[n] for _, n in suite * 2])                     # deux tours : la boucle compte aussi
+        if pire <= 3: break
+    else: raise RuntimeError(f'photos trop contrastées : {pire} éclairs par seconde')
+    fond, fin = fonds(v['phrases']), len(suite) * PAS / 30
+    args = ['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{L}x{H}', '-r', '30', '-i', '-']
+    filtres, t = [], .05
+    for k, (f, _) in enumerate(sons):
+        args += ['-i', str(f)]; ms = int(t * 1000); t += pas[k] * PAS / 30
+        filtres.append(f'[{k + 1}:a]aresample=48000,aformat=channel_layouts=stereo,adelay={ms}|{ms}[a{k}]')
+    n = len(sons); args += ['-i', str(musique)]
+    filtres.append(f'[{n + 1}:a]aresample=48000,aformat=channel_layouts=stereo,atrim=20:{20 + fin:.3f},asetpts=PTS-STARTPTS,volume=.16[a{n}]')     # sans fondu : la vidéo tourne en boucle
+    filtres.append(''.join(f'[a{k}]' for k in range(n + 1)) + f'amix=inputs={n + 1}:normalize=0,apad,atrim=0:{fin:.3f},volume=1.6,alimiter=limit=.85[son]')
+    args += ['-filter_complex', ';'.join(filtres), '-map', '0:v', '-map', '[son]', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '20',
+             '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-movflags', '+faststart', str(sortie)]
+    ff = subprocess.Popen(args, stdin=subprocess.PIPE)
+    for j, nom in suite:
+        im = fond[j].copy(); im.paste(images[nom], (0, (H - BANDE) // 2)); ff.stdin.write(im.tobytes() * PAS)
+    ff.stdin.close()
+    if ff.wait(): raise RuntimeError('ffmpeg a échoué')
+    return sortie, sorted(images), fin
+
+def deposer(mp4, nom, v):
+    """La vidéo et sa légende sur la branche « videos », qui n'a qu'un seul commit et garde les 10 dernières : le dépôt ne grossit pas."""
+    env = {**os.environ, 'GIT_INDEX_FILE': str(TMP / 'index')}; (TMP / 'index').unlink(missing_ok=True)
+    git = lambda *a, **k: subprocess.run(['git', *a], cwd=RACINE, env=env, check=True, capture_output=True, text=True, **k).stdout.strip()
+    if git('ls-remote', 'origin', 'refs/heads/videos'): git('fetch', '-q', '--depth=1', 'origin', 'videos'); git('read-tree', 'FETCH_HEAD')
+    fiche = TMP / 'fiche.json'; fiche.write_text(json.dumps({'titre': v['titre'], 'legende': v['legende']}, ensure_ascii=False), encoding='utf-8')
+    for f, ext in ((mp4, 'mp4'), (fiche, 'json')): git('update-index', '--add', '--cacheinfo', f'100644,{git("hash-object", "-w", str(f))},{nom}.{ext}')
+    for f in sorted(git('ls-files').split('\n'))[:-20]: git('update-index', '--force-remove', f)
+    git('push', '-q', '-f', 'origin', git('commit-tree', git('write-tree'), '-m', 'Vidéos à poster') + ':refs/heads/videos')
 
 
 # ---------- le créneau et l'envoi ----------
@@ -318,26 +276,12 @@ def creneau(maintenant):
 
 NOMS = {'meditation': 'compte des méditations', 'carrousels': 'compte @noirjais', 'c2': 'compte Carrousels 2', 'c3': 'compte Carrousels 3'}
 
-def cles_tiktok(compte='meditation'):
-    import tiktok
-    secret = tiktok.SECRETS[compte]
-    cles = tiktok.charger(secret)
-    if not cles.get('renouv'): raise tiktok.ErreurTikTok(f'le {NOMS[compte]} n’est pas connecté à TikTok (Comptes)')
-    if cles.get('acces_fin', 0) < time.time() + 20 * 60:
-        cles = tiktok.renouveler(cles)
-        if not tiktok.ranger(cles, os.environ['GITHUB_REPOSITORY'], os.environ.get('JETON_GITHUB'), secret):
-            tiktok.prevenir(SUJET, 'Manifestation : clé TikTok non rangée', f'Donne le droit Secrets (Read and write) à JETON_GITHUB, puis reconnecte le {NOMS[compte]}.', compte=compte)
-    # chaque secret doit garder son propre compte TikTok
-    if cles.get('open_id') and cles['open_id'] in {tiktok.compte_carrousels(s) for r, s in tiktok.SECRETS.items() if r != compte}:
-        raise tiktok.ErreurTikTok(f'le {NOMS[compte]} connecté est celui d’un autre secret : reconnecte-le (Comptes)')
-    return cles
-
 def prochain():
     """Le prochain texte bon de la banque (les textes qui ne respectent pas les règles sont sautés)."""
     vs = banque()
-    faits = {f['banque'] - 1 for f in etat['faites'] if f.get('banque') and f.get('statut') != 'erreur'}   # un texte déjà fait avec « Générer maintenant » ne repasse pas
-    while etat['banque_suivant'] < len(vs) and (defauts(vs[etat['banque_suivant']]) or etat['banque_suivant'] in faits): etat['banque_suivant'] += 1
-    return (etat['banque_suivant'], vs[etat['banque_suivant']]) if etat['banque_suivant'] < len(vs) else (None, None)
+    faits = {f['hypnose'] - 1 for f in etat['faites'] if f.get('hypnose') and f.get('statut') != 'erreur'}   # un texte déjà fait avec « Générer maintenant » ne repasse pas
+    while etat['hypnose_suivant'] < len(vs) and (defauts(vs[etat['hypnose_suivant']]) or etat['hypnose_suivant'] in faits): etat['hypnose_suivant'] += 1
+    return (etat['hypnose_suivant'], vs[etat['hypnose_suivant']]) if etat['hypnose_suivant'] < len(vs) else (None, None)
 
 def tour():
     import tiktok
@@ -354,30 +298,23 @@ def tour():
         tiktok.prevenir(SUJET, 'Manifestation : banque vide', 'Tous les textes de la banque sont faits. Colle de nouveaux textes dans l’onglet Banque.', compte=compte); return
     v = signer(v)
     try:
-        cles = cles_tiktok(compte)
         derniere = next((f['musique'] for f in reversed(etat['faites']) if f.get('musique')), None)
         musique = choisir_musique(STUDIO / 'musiques', derniere)
         mp4, photos, _ = fabriquer(v, Path('/tmp/manifestation.mp4'), STUDIO / 'musiques' / musique)
-        pid = tiktok.envoyer_video(cles['acces'], mp4)
+        nom = f'{t:%Y-%m-%d-%Hh%M}'; deposer(mp4, nom, v)
     except Exception as e:
         etat['essais'][k] = etat['essais'].get(k, 0) + 1
         if etat['essais'][k] >= 3:
-            etat['faites'].append({'creneau': k, 'compte': compte, 'statut': 'erreur', 'erreur': str(e)[:300]})
+            etat['faites'].append({'creneau': k, 'compte': compte, 'titre': v['titre'], 'statut': 'erreur', 'erreur': str(e)[:300]})
             tiktok.prevenir(SUJET, 'Manifestation ratée', f'« {v["titre"]} » : {e}'[:500], compte=compte)
         ecrire_etat(); raise
-    fait = {'creneau': k, 'compte': compte, 'banque': n + 1, 'titre': v['titre'], 'musique': musique, 'id': pid, 'statut': 'envoi'}
-    etat['faites'].append(fait); etat['banque_suivant'] = max(etat['banque_suivant'], n + 1) if n == etat['banque_suivant'] else etat['banque_suivant']; etat['essais'].pop(k, None)
-    etat['photos_recentes'] = (etat['photos_recentes'] + photos)[-RECENTES * 30:]
+    etat['faites'].append({'creneau': k, 'compte': compte, 'hypnose': n + 1, 'titre': v['titre'], 'legende': v['legende'], 'musique': musique, 'fichier': nom, 'statut': 'pret'})
+    if n == etat['hypnose_suivant']: etat['hypnose_suivant'] += 1
+    etat['essais'].pop(k, None)
+    etat['photos_recentes'] = (etat['photos_recentes'] + photos)[-RECENTES * 4 * TOUR:]
     ecrire_etat()
-    for _ in range(60):
-        s, raison, _ = tiktok.statut(cles['acces'], pid)
-        if s in ('SEND_TO_USER_INBOX', 'FAILED', 'PUBLISH_COMPLETE'): break
-        time.sleep(10)
-    fait['statut'] = {'SEND_TO_USER_INBOX': 'brouillon', 'FAILED': 'erreur', 'PUBLISH_COMPLETE': 'publie'}.get(s, 'envoi')
-    if s == 'FAILED': fait['erreur'] = raison or 'raison inconnue'
-    ecrire_etat()
-    if s == 'FAILED': tiktok.prevenir(SUJET, 'Manifestation refusée par TikTok', f'« {v["titre"]} » : {fait["erreur"]}', compte=compte)
-    else: tiktok.prevenir(SUJET, 'Manifestation à poster', f'« {v["titre"]} » t’attend dans la boîte TikTok du {NOMS[compte]}. Ajoute un son tendance si tu veux (baisse le son original pour garder la voix). Coche « contenu généré par IA ». Légende à coller :\n\n{v["legende"]}', 'https://www.tiktok.com/', compte=compte)
+    if t > datetime.now(PARIS): time.sleep((t - datetime.now(PARIS)).total_seconds())      # prête en avance : la notification attend l'heure du créneau
+    tiktok.prevenir(SUJET, 'Manifestation à poster', f'« {v["titre"]} » est prête. Touche pour enregistrer la vidéo et copier la légende. Dans TikTok, coche « contenu généré par IA ».', PAGE + nom, compte=compte)
 
 
 if __name__ == '__main__':

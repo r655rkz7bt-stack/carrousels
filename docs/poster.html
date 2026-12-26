@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Vidéo à poster</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><meta name="theme-color" content="#efeae1">
+<!-- Ouverte par la notification du robot (robot/manifestation.py) : ?v=2026-12-26-18h30, un fichier de la branche « videos ». Etienne enregistre la vidéo et poste à la main (26/12). -->
+<style>
+@font-face{font-family:Main;src:url(police.ttf)}
+*{box-sizing:border-box}body{margin:0;background:#efeae1 url(fond.jpg) center/cover;color:#1d1a16;font:17px/1.45 -apple-system,"Helvetica Neue",Arial,sans-serif}
+main{max-width:460px;margin:auto;padding:max(22px,env(safe-area-inset-top)) 20px max(32px,env(safe-area-inset-bottom))}
+h1{font:30px/1.15 Main,sans-serif;margin:0 0 16px}
+video{display:block;width:min(100%,240px);aspect-ratio:9/16;margin:0 auto 20px;border-radius:10px;background:#ddd6ca;box-shadow:0 6px 24px #1d1a1626}
+button{display:block;width:100%;min-height:52px;margin:0 0 12px;border:0;border-radius:12px;background:#1d1a16;color:#fff;font:600 17px/1.2 inherit;font-family:inherit;cursor:pointer}
+button:disabled{opacity:.45}button:active{transform:scale(.98)}:focus-visible{outline:3px solid #1d1a16;outline-offset:3px}
+.alt{background:#fff;color:#1d1a16}#legende{background:#fffc;border-radius:12px;padding:14px;margin:0 0 14px;white-space:pre-wrap;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}
+p{margin:0 0 12px}a{color:inherit}[hidden]{display:none}
+</style></head><body><main>
+<h1 id="titre">Vidéo à poster</h1>
+<video id="video" controls loop playsinline preload="metadata"></video>
+<button id="enregistrer" disabled>Chargement de la vidéo</button>
+<button id="copier" class="alt" disabled>Copier la légende</button>
+<p id="etat" role="status"></p>
+<div id="legende" hidden></div>
+<p>Dans TikTok, coche « contenu généré par IA » avant de publier.</p>
+</main><script type="module">
+const $ = id => document.getElementById(id), v = new URLSearchParams(location.search).get('v') || '';
+const base = 'https://raw.githubusercontent.com/r655rkz7bt-stack/carrousels/videos/' + v;
+const lire = async ext => { const r = await fetch(base + ext); if (!r.ok) throw Error(r.status); return r; };
+try {
+  if (!/^\d{4}-\d\d-\d\d-\d\dh\d\d$/.test(v)) throw Error('adresse');
+  const fiche = await (await lire('.json')).json();
+  $('titre').textContent = fiche.titre; $('legende').textContent = fiche.legende; $('legende').hidden = false; $('copier').disabled = false;
+  $('copier').onclick = async () => { try { await navigator.clipboard.writeText(fiche.legende); $('etat').textContent = 'Légende copiée.'; } catch { $('etat').textContent = 'Appuie longtemps sur la légende pour la copier.'; } };
+  // la vidéo est chargée avant le bouton : iPhone refuse le partage s'il faut attendre après le toucher
+  const f = new File([await (await lire('.mp4')).blob()], `noir-de-jais-${v}.mp4`, { type: 'video/mp4' }), url = URL.createObjectURL(f);
+  $('video').src = url + '#t=0.05';
+  $('enregistrer').disabled = false; $('enregistrer').textContent = 'Enregistrer la vidéo';
+  $('enregistrer').onclick = async () => {
+    if (navigator.canShare?.({ files: [f] })) {
+      try { await navigator.share({ files: [f] }); return; } catch (e) { if (e.name === 'AbortError') return; }
+    }
+    const a = document.createElement('a'); a.href = url; a.download = f.name; a.click();
+  };
+} catch {
+  $('enregistrer').textContent = 'Vidéo introuvable';
+  $('etat').textContent = 'Cette vidéo n’est plus là : seules les 10 dernières sont gardées. Si tu viens de recevoir la notification, recharge la page.';
+}
+</script></body></html>

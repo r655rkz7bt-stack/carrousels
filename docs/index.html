@@ -44,7 +44,7 @@ const local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 const owner = local ? 'local' : location.hostname.split('.')[0], repo = local ? 'local' : location.pathname.split('/')[1] || location.hostname;
 const API = local && test || 'https://api.github.com', CLE = 'jeton-' + repo;
 const RAW = local && test ? test + '/raw' : `https://raw.githubusercontent.com/${owner}/${repo}`;
-let jeton = mem.get(CLE), tab = 'file', reg, decisions = {}, posts = [], etat = {}, phrases = '', connexionIG = {}, comptes = {}, images = [], occupe = false, sel = new Set(), metrique = 'vues', jalon = '72', med = { reg: { heures: [] }, etat: {}, reserve: [], banque: [] }, extra = {};
+let jeton = mem.get(CLE), tab = 'file', reg, decisions = {}, posts = [], etat = {}, phrases = '', connexionIG = {}, comptes = {}, images = [], occupe = false, sel = new Set(), metrique = 'vues', jalon = '72', med = { reg: { heures: [] }, etat: {}, reserve: [], banque: [], dates: {} }, extra = {};
 const enc = p => p.split('/').map(encodeURIComponent).join('/');
 const say = (s, ms = 3500) => { $('say').textContent = s; $('say').hidden = false; clearTimeout(say.t); if (ms) say.t = setTimeout(() => $('say').hidden = true, ms); };
 const fmt = n => n == null ? '–' : Math.round(n).toLocaleString('fr-FR');
@@ -92,9 +92,9 @@ async function charger() {
       const [p, e] = await Promise.all([lire(`donnees-${c}/posts.json`).catch(() => []), lire(`donnees-${c}/etat.json`).catch(() => ({}))]);
       extra[c] = { etat: e }; if (c !== 'c2') posts.push(...p.map(x => ({ ...x, compte: c })));   // c2 ne publie plus de carrousels
     }
-    const [mr, me, mv, mb] = await Promise.all([...['reglages', 'etat', 'reserve'].map(f => lire(`meditations/${f}.json`).catch(() => null)), lire('manifestation/banque.json').catch(() => null)]);
-    // depuis le 22/12, les vidéos manifestation (manifestation/banque.json) remplacent les méditations du studio micro (meditations/reserve.json, archivé)
-    med = { reg: mr || { heures: [] }, etat: me || {}, reserve: mv?.videos || [], banque: mb?.videos || [] };
+    const [mr, me, mv, mb, mt] = await Promise.all([...['reglages', 'etat', 'reserve'].map(f => lire(`meditations/${f}.json`).catch(() => null)), lire('manifestation/hypnoses.json').catch(() => null), lire('manifestation/dates.json').catch(() => null)]);
+    // depuis le 26/12, les hypnoses en français (manifestation/hypnoses.json) sont les vidéos du compte ; dates.json : les textes prévus pour un créneau précis
+    med = { reg: mr || { heures: [] }, etat: me || {}, reserve: mv?.videos || [], banque: mb?.videos || [], dates: mt || {} };
     images = a.tree.filter(x => x.type === 'blob' && /^images\/(tigres|photos)\/.+\.(jpe?g|png|webp|heic|heif)$/i.test(x.path)).map(x => x.path);
     dessiner();
   } catch (e) { $('etat').textContent = e.message; if (!jeton && !$('dlg').open) connexion(); }
@@ -173,19 +173,20 @@ function carte(p) {
       choix === 'maintenant' ? h('span', { class: 'tag hot', style: 'align-self:center' }, 'Part au prochain passage') : h('button', { onclick: e => decider([p.id], 'maintenant', e.currentTarget) }, 'Poster maintenant')) : '');
 }
 // ---------- Méditations ----------
-const MED = { envoi: 'envoi en cours', brouillon: 'en brouillon, colle la légende et publie', publie: 'publiée', erreur: 'problème', reserve_vide: 'réserve vide' };
+const MED = { envoi: 'envoi en cours', brouillon: 'en brouillon, colle la légende et publie', pret: 'prête, à poster', publie: 'publiée', erreur: 'problème', reserve_vide: 'réserve vide' };
 const jourDe = x => `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`;
 const MEDCOMPTE = { meditation: 'compte TikTok des méditations', carrousels: 'compte @noirjais' };
 function medAVenir() {
   // créneaux d'aujourd'hui et de demain ; un créneau passé de plus de 3 h sans méditation est laissé par le robot
-  const faits = Object.fromEntries((med.etat.faites || []).map(f => [f.creneau.slice(0, 16), f])), out = []; let k = med.etat.banque_suivant || 0;
-  const dejaFaits = new Set((med.etat.faites || []).filter(f => f.banque && f.statut !== 'erreur').map(f => f.banque - 1));
+  const faits = Object.fromEntries((med.etat.faites || []).map(f => [f.creneau.slice(0, 16), f])), out = []; let k = med.etat.hypnose_suivant || 0;
+  const dejaFaits = new Set((med.etat.faites || []).filter(f => f.hypnose && f.statut !== 'erreur').map(f => f.hypnose - 1));
   for (const d of [0, 1]) {
     const x = new Date(); x.setDate(x.getDate() + d); const j = jourDe(x);
     // les créneaux du compte des méditations, puis la vidéo du jour de chaque compte des carrousels (22/12)
     for (const [hm, compte] of [...(med.reg.heures || []).map(x => [x, 'meditation']), ...Object.entries(med.reg.carrousels || {}).map(([c, x]) => [x, c])].sort()) {
       const cle = j + 'T' + hm, f = faits[cle];
-      if (f) out.push({ jour: j, t: cle, compte, fait: f, v: f.banque ? med.banque[f.banque - 1] : med.reserve[f.n - 1] });
+      if (f) out.push({ jour: j, t: cle, compte, fait: f, v: f.legende || f.hypnose ? { titre: f.titre, legende: f.legende } : med.reserve[f.n - 1] || { titre: f.titre } });
+      else if (compte === 'meditation' && med.dates[j + ' ' + hm] && !med.reg.pause && new Date(cle) > Date.now() - 3 * 36e5) out.push({ jour: j, t: cle, compte, v: med.dates[j + ' ' + hm] });
       else if (!med.reg.pause && new Date(cle) > Date.now() - 3 * 36e5) { while (k < med.banque.length && (defautsTexte(med.banque[k]).length || dejaFaits.has(k))) k++; out.push({ jour: j, t: cle, compte, v: med.banque[k++] }); }
     }
   }
@@ -193,9 +194,9 @@ function medAVenir() {
 }
 function carteMed(m) {
   const st = m.fait?.statut, mot = st ? MED[st] || st : m.v ? 'prévue' : 'réserve vide';
-  return h('article', { class: 'post', style: st && st !== 'erreur' ? 'opacity:.5' : '' }, h('header', {}, h('h3', {}, m.v?.titre || 'Plus de texte en réserve'), h('span', { class: 'tag' + (st === 'erreur' || !m.v ? ' hot' : '') }, heure(m.t))),
-    h('p', { class: 'soft' }, `Manifestation, ${MEDCOMPTE[m.compte] || 'compte TikTok des méditations'} : ${mot}.`), m.v ? h('p', {}, m.v.accroche || 'Tu manifestes : ' + m.v.souhait) : '', m.fait?.erreur ? h('p', { class: 'soft' }, m.fait.erreur) : '',
-    m.v && st === 'brouillon' ? h('div', { class: 'row' }, h('button', { class: 'alt', onclick: () => navigator.clipboard.writeText(m.v.legende.replace(' #', " C'est décidé 🐅 #")).then(() => say('Légende copiée.'), () => montrer(m.v.legende)) }, 'Copier la légende')) : '');
+  return h('article', { class: 'post', style: st && !['erreur', 'pret'].includes(st) ? 'opacity:.5' : '' }, h('header', {}, h('h3', {}, m.v?.titre || 'Plus de texte en réserve'), h('span', { class: 'tag' + (st === 'erreur' || !m.v ? ' hot' : '') }, heure(m.t))),
+    h('p', { class: 'soft' }, `Manifestation, ${MEDCOMPTE[m.compte] || 'compte TikTok des méditations'} : ${mot}.`), m.v ? h('p', {}, (m.v.phrases || []).join(' ')) : '', m.fait?.erreur ? h('p', { class: 'soft' }, m.fait.erreur) : '',
+    st === 'pret' ? h('div', { class: 'row' }, h('a', { class: 'btn', href: 'poster.html?v=' + m.fait.fichier }, 'Enregistrer la vidéo')) : '');
 }
 // Frise (choix d'Etienne 22/12, version A) : une ligne par compte, aujourd'hui et demain de 8 h à minuit
 const LIGNES = { carrousels: ['@noirjais', '#c0392b'], meditations: ['@manifestyourjais', '#7d3cba'], c2: ['Hypnose', '#2a6fb0'] };
@@ -332,7 +333,7 @@ function vueReglages() {
   const hm = k => h('input', { class: 'w', type: 'time', id: 'r-' + k, value: r[k], onchange: e => { if (e.target.value) r[k] = e.target.value; } });
   const themes = [...new Set(images.filter(i => /^images\/photos\/.+\//.test(i)).map(i => i.split('/')[2]))].sort();
   const liste = (nom, val, set, inverse) => opt(nom, '', h('input', { type: 'checkbox', 'aria-label': nom, checked: val, onchange: e => set(e.target.checked) }));
-  const mr = structuredClone(med.reg), reste = med.banque.slice(med.etat.banque_suivant || 0).filter(v => !defautsTexte(v).length).length;
+  const mr = structuredClone(med.reg), reste = med.banque.slice(med.etat.hypnose_suivant || 0).filter(v => !defautsTexte(v).length).length;
   return [h('h2', {}, 'Carrousels : rythme'), opt('Pause', 'Le robot ne prépare et ne publie plus aucun carrousel.', bool('pause')), opt('Valider avant de publier', 'Sans validation, tout part automatiquement.', bool('validation')),
     opt('Carrousels par jour', 'De 1 à 20. Commence bas : le compte est encore petit.', num('par_jour', 1, 20)), opt('Première heure', '', hm('debut')), opt('Dernière heure', '', hm('fin')),
     opt('Ralentir si les vues chutent', 'Rythme divisé par deux, avec un message ici.', bool('frein')),
@@ -346,9 +347,9 @@ function vueReglages() {
     h('p', { style: 'margin:14px 0 6px' }, h('label', { for: 'r-tag' }, 'Hashtags'), h('br'), h('span', { class: 'soft' }, 'Cinq au maximum.')), h('input', { id: 'r-tag', value: r.hashtags.join(' '), onchange: e => { r.hashtags = e.target.value.split(/[\s,]+/).filter(Boolean).map(x => '#' + x.replace(/^#+/, '')).slice(0, 5); e.target.value = r.hashtags.join(' '); } }),
     h('p', { style: 'margin:18px 0 6px' }, h('label', { for: 'r-ph' }, 'Phrases'), h('br'), h('span', { class: 'soft' }, `Une par ligne. Une ligne qui commence par # ouvre un groupe, pour comparer les tons.${etat.phrases_neuves != null ? ` ${etat.phrases_neuves} jamais utilisées.` : ''}`)), h('textarea', { id: 'r-ph', rows: 14, spellcheck: false, value: ph, oninput: e => ph = e.target.value }),
     h('button', { style: 'width:100%;margin-top:16px', onclick: e => { const b = e.currentTarget; document.activeElement?.blur?.(); agir(b, async () => { const a = [fichier('reglages.json', r)]; if (ph !== phrases) a.push(fichier('phrases.txt', ph.trim() + '\n')); await ecrire('Réglages', a); reg = r; phrases = ph; dessiner(); say('Réglages enregistrés. Ils s’appliquent aux prochains carrousels.'); }); } }, 'Enregistrer les réglages'),
-    h('h2', {}, 'Méditations'), h('p', { class: 'soft' }, `Une vidéo manifestation d’une minute par heure choisie, en brouillon sur le compte TikTok des méditations. ${reste} textes dans la banque.`),
+    h('h2', {}, 'Méditations'), h('p', { class: 'soft' }, `À chaque heure choisie, une notification avec la vidéo hypnose à enregistrer et sa légende. Tu la postes à la main. ${reste} textes dans la banque.`),
     opt('Pause', 'Le robot ne fait plus de méditation.', h('input', { type: 'checkbox', id: 'm-pause', checked: !!mr.pause, onchange: e => mr.pause = e.target.checked })),
-    h('p', { style: 'margin:14px 0 6px' }, h('label', { for: 'm-h' }, 'Heures des méditations'), h('br'), h('span', { class: 'soft' }, 'Par exemple 07:30, 18:30. TikTok garde 5 brouillons en attente au plus.')),
+    h('p', { style: 'margin:14px 0 6px' }, h('label', { for: 'm-h' }, 'Heures des méditations'), h('br'), h('span', { class: 'soft' }, 'Par exemple 07:30, 18:30.')),
     h('input', { id: 'm-h', value: (mr.heures || []).join(', '), onchange: e => { mr.heures = [...new Set((e.target.value.match(/\d{1,2}[:h]\d{2}/g) || []).map(x => x.replace('h', ':').padStart(5, '0')).filter(x => x < '24:00' && x.slice(3) < '60'))].sort().slice(0, 5); e.target.value = mr.heures.join(', '); } }),
     h('button', { style: 'width:100%;margin-top:16px', onclick: e => { document.activeElement?.blur?.(); agir(e.currentTarget, async () => { await ecrire('Réglages des méditations', [fichier('meditations/reglages.json', mr)]); med.reg = mr; dessiner(); say('Réglages des méditations enregistrés.'); }); } }, 'Enregistrer les méditations')];
 }
@@ -481,7 +482,7 @@ function vueComptes() {
   const onglet = f => h('button', { class: fenetre === f ? '' : 'alt', style: 'flex:1 1 40%', onclick: () => { fenetre = f; dessiner(); } }, TITRES[f]);
   const out = [h('div', { class: 'row', style: 'margin-top:20px;flex-wrap:wrap' }, ...Object.keys(TITRES).map(onglet)),
     h('h2', {}, m ? 'Compte des méditations' : 'Compte des carrousels' + (plus ? ' ' + fenetre.slice(1) : '')),
-    h('p', {}, 'TikTok : ', h('b', {}, nomCompte(fenetre)), m ? ' reçoit une méditation en brouillon à chaque heure choisie.' : plus ? ' reçoit ses propres carrousels en brouillon, dans le même style, 2 par jour au départ.' : ' reçoit chaque carrousel en brouillon : choisis un son et publie.')];
+    h('p', {}, 'TikTok : ', h('b', {}, nomCompte(fenetre)), m ? ' : une notification avec la vidéo à poster à chaque heure choisie.' : plus ? ' reçoit ses propres carrousels en brouillon, dans le même style, 2 par jour au départ.' : ' reçoit chaque carrousel en brouillon : choisis un son et publie.')];
   if (!etat.tiktok?.cle_app) return [...out, h('p', { class: 'soft' }, 'Pas encore prêt : ajoute les secrets TIKTOK_CLIENT_KEY et TIKTOK_CLIENT_SECRET dans le dépôt.')];
   if (cx) out.push(h('p', { class: 'soft' }, 'Dernière connexion : ' + cx.message));
   if (m) { const f = (med.etat.faites || []).slice(-1)[0]; if (f) out.push(h('p', { class: 'soft' }, `Dernière méditation : « ${f.titre || ''} », ${MED[f.statut] || f.statut}.`)); }
@@ -489,7 +490,7 @@ function vueComptes() {
   if (plus) (e.messages || []).forEach(x => out.push(h('div', { class: 'note' }, x)));
   // vert quand le compte marche : carrousels d'après le dernier passage du robot, méditations d'après la connexion et la dernière méditation
   const derniere = (med.etat.faites || []).slice(-1)[0];
-  const bon = m ? comptes.meditation?.ok && derniere?.statut !== 'erreur' : !!tk.nom && !(e.messages || []).some(x => /TikTok (refusée|n’est pas)|compte des méditations/.test(x));
+  const bon = m ? derniere?.statut !== 'erreur' : !!tk.nom && !(e.messages || []).some(x => /TikTok (refusée|n’est pas)|compte des méditations/.test(x));
   const droits = m ? 'user.info.basic,video.upload' : 'user.info.basic,user.info.stats,video.upload,video.list', nom = COMPTES[fenetre] ? nomCompte(fenetre) : TITRES[fenetre];
   if (bon) out.push(h('p', {}, h('button', { class: 'vert', style: 'width:100%', onclick: () => say('Pour changer de compte, ouvre les étapes ci-dessous.', 5000) }, '✓ Connecté ' + (COMPTES[fenetre] ? nomCompte(fenetre) : tk.nom))),
     h('details', {}, h('summary', { class: 'soft' }, 'Reconnecter ou changer de compte'), etapes(fenetre), h('p', {}, h('button', { class: 'alt', style: 'width:100%', onclick: () => autoriser(fenetre, droits) }, 'Reconnecter ' + nom))));
@@ -503,48 +504,46 @@ function vueComptes() {
 // ---------- Banque : les textes des vidéos manifestation (remplace le studio micro, archivé le 22/12) ----------
 // mêmes règles que robot/manifestation.py (defauts) : un texte qui ne les respecte pas est refusé ici et sauté par le robot
 function defautsTexte(v) {
-  const d = [], L = v?.lignes || [], im = v?.images || {};
+  const d = [], L = v?.phrases || [];
   if (!v || typeof v !== 'object') return ['pas un texte'];
-  if (!(v.souhait?.length >= 1 && v.souhait.length <= 34)) d.push('souhait : 1 à 34 caractères');
-  if (!v.manifester) d.push('« manifester » manquant');
-  if (L.length < 6 || L.length > 14) d.push('6 à 14 lignes');
-  if (L.some(l => l.split(/\s+/).length > 16)) d.push('une ligne a plus de 16 mots');
-  if ((im.lignes || []).length !== L.length) d.push('images.lignes : une description par ligne');
-  if (!(im.souhait || []).length) d.push('images.souhait manquant');
+  if (!v.titre) d.push('titre manquant');
+  if (L.length < 2 || L.length > 12) d.push('2 à 12 phrases');
+  if (L.some(l => l.length < 1 || l.length > 48)) d.push('une phrase a plus de 48 caractères');
+  if ((v.photos || []).length !== L.length) d.push('photos : une description par phrase');
   if (!v.legende) d.push('légende manquante');
   return d;
 }
 // à signaler sans refuser : Brian Tracy veut des phrases au présent et sans négation
-const douteux = v => [v.souhait, ...(v.lignes || [])].filter(l => /\b\w+(erai|eras|era|erons|erez|eront)\b|\bne\b|\bn['’]|\bimagine/i.test(l || ''));
+const douteux = v => (v.phrases || []).filter(l => /\b\w+(erai|eras|era|erons|erez|eront)\b|\bne\b|\bn['’]|\bimagine/i.test(l || ''));
 function vueStudio() {
   let colle = '';
-  const deb = med.etat.banque_suivant || 0, sortie = h('div', {});
+  const deb = med.etat.hypnose_suivant || 0, sortie = h('div', {});
   const ajouter = btn => agir(btn, async () => {
     let j; try { j = JSON.parse(colle.trim().replace(/^```(json)?|```$/g, '')); } catch { throw Error('Ce n’est pas du JSON valide : colle la réponse telle quelle.'); }
     const vs = Array.isArray(j) ? j : j.videos || [j], bons = vs.filter(v => !defautsTexte(v).length), mauvais = vs.filter(v => defautsTexte(v).length);
-    sortie.replaceChildren(...mauvais.map(v => h('p', { class: 'soft' }, `Refusé « ${v?.souhait || v?.titre || '?'} » : ${defautsTexte(v).join(', ')}.`)),
-      ...bons.filter(v => douteux(v).length).map(v => h('p', { class: 'soft' }, `À relire « ${v.souhait} » (futur ou négation ?) : ${douteux(v).join(' / ')}`)));
+    sortie.replaceChildren(...mauvais.map(v => h('p', { class: 'soft' }, `Refusé « ${v?.titre || '?'} » : ${defautsTexte(v).join(', ')}.`)),
+      ...bons.filter(v => douteux(v).length).map(v => h('p', { class: 'soft' }, `À relire « ${v.titre} » (futur ou négation ?) : ${douteux(v).join(' / ')}`)));
     if (!bons.length) throw Error('Aucun texte bon à ajouter.');
     const neuve = { videos: [...med.banque, ...bons] };
-    await ecrire(`Banque : ${bons.length} textes ajoutés`, [fichier('manifestation/banque.json', neuve)]);
+    await ecrire(`Banque : ${bons.length} textes ajoutés`, [fichier('manifestation/hypnoses.json', neuve)]);
     med.banque = neuve.videos; colle = ''; dessiner(); say(`${bons.length} textes ajoutés à la banque.${mauvais.length ? ` ${mauvais.length} refusés, voir en dessous.` : ''}`, 6000);
   });
   const retirer = (i, btn) => agir(btn, async () => {
     const neuve = { videos: med.banque.filter((_, k) => k !== i) };
-    await ecrire('Banque : texte retiré', [fichier('manifestation/banque.json', neuve)]); med.banque = neuve.videos; dessiner();
+    await ecrire('Banque : texte retiré', [fichier('manifestation/hypnoses.json', neuve)]); med.banque = neuve.videos; dessiner();
   });
   // le robot voit ce fichier en moins de 2 min s'il tourne, sinon ce fichier le lance (meditation.yml)
   const generer = (i, btn) => agir(btn, async () => {
     await ecrire('Manifestation : générer maintenant', [fichier('meditations/maintenant.json', { texte: i, le: new Date().toISOString() })]);
-    say('C’est lancé. La vidéo arrive dans la boîte TikTok du compte des méditations dans 40 à 60 minutes.', 8000);
+    say('C’est lancé. Tu recevras une notification avec la vidéo dans 15 à 30 minutes.', 8000);
   });
   return [h('h2', {}, 'Banque de textes'),
-    h('p', { class: 'soft' }, `Colle ici la réponse JSON du prompt « banque de textes ». Le robot prend les textes dans l’ordre, un par créneau des méditations (Réglages). ${Math.max(0, med.banque.length - deb)} textes à venir.`),
+    h('p', { class: 'soft' }, `Les textes des hypnoses. Pour en ajouter, colle ici du JSON avec titre, phrases, photos et legende. Le robot prend les textes dans l’ordre, un par créneau des méditations (Réglages). ${Math.max(0, med.banque.length - deb)} textes à venir.`),
     h('textarea', { rows: 8, spellcheck: false, placeholder: '{"videos":[…]}', oninput: e => colle = e.target.value }),
     h('button', { style: 'width:100%;margin-top:12px', onclick: e => ajouter(e.currentTarget) }, 'Vérifier et ajouter'), sortie,
     h('h2', {}, 'À venir'),
-    ...med.banque.map((v, i) => [v, i]).filter(([, i]) => i >= deb).map(([v, i]) => h('article', { class: 'post' }, h('header', {}, h('h3', {}, v.titre || v.souhait), h('span', { class: 'tag' + (defautsTexte(v).length ? ' hot' : '') }, `n° ${i + 1}`)),
-      h('p', {}, 'Tu manifestes : ' + v.souhait), h('p', { class: 'soft' }, (v.lignes || []).join(' ')), defautsTexte(v).length ? h('p', { class: 'soft' }, 'Sauté par le robot : ' + defautsTexte(v).join(', ')) : '',
+    ...med.banque.map((v, i) => [v, i]).filter(([, i]) => i >= deb).map(([v, i]) => h('article', { class: 'post' }, h('header', {}, h('h3', {}, v.titre), h('span', { class: 'tag' + (defautsTexte(v).length ? ' hot' : '') }, `n° ${i + 1}`)),
+      h('p', {}, (v.phrases || []).join(' ')), h('p', { class: 'soft' }, v.legende), defautsTexte(v).length ? h('p', { class: 'soft' }, 'Sauté par le robot : ' + defautsTexte(v).join(', ')) : '',
       h('div', { class: 'row' }, h('button', { class: 'alt', onclick: e => retirer(i, e.currentTarget) }, 'Retirer'), defautsTexte(v).length ? '' : h('button', { onclick: e => generer(i, e.currentTarget) }, 'Générer maintenant')))),
     deb ? h('p', { class: 'soft', style: 'margin-top:16px' }, `${deb} textes déjà faits.`) : ''];
 }
@@ -659,7 +658,7 @@ function santeComptes() {
     else L.push([nom + ' (TikTok)', true, pub.length ? `Connecté. Chiffres reçus pour ${lus.length} carrousels sur ${pub.length}` + (der ? `, derniers relevés ${jourNom(der.slice(0, 10)).toLowerCase()} à ${der.slice(11, 16)}.` : '.') : 'Connecté. Pas encore de carrousel publié à mesurer.']);
   }
   const fm = (med.etat.faites || []).slice(-1)[0];
-  L.push(['@' + COMPTES.meditations + ' (méditations)', comptes.meditation?.ok && fm?.statut !== 'erreur', comptes.meditation?.ok ? (fm ? `Envoi OK (dernière : ${MED[fm.statut] || fm.statut}). Les chiffres des méditations ne sont pas encore relevés.` : 'Connecté. Pas encore de méditation envoyée.') : 'Pas connecté (Comptes).']);
+  L.push(['@' + COMPTES.meditations + ' (méditations)', fm?.statut !== 'erreur', fm ? `Dernière vidéo : ${MED[fm.statut] || fm.statut}. Tu les postes à la main.` : 'Pas encore de vidéo.']);
   L.push(['Instagram', !!etat.compte, etat.compte ? `@${etat.compte.nom}, chiffres relevés.` : 'Pas connecté : Meta bloque l’accès. Tu republies à la main.']);
   return L;
 }

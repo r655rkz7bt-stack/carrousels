@@ -9,6 +9,7 @@ concurrency:
   group: youtube
 jobs:
   creer:
+    if: ${{ !contains(github.event.head_commit.message, '[sans vidéo]') }}   # pour retirer demande.json sans lancer de vidéo
     runs-on: ubuntu-latest
     timeout-minutes: 355
     steps:
@@ -19,10 +20,6 @@ jobs:
             youtube
             docs
             images/photos
-      - uses: actions/checkout@v4
-        with:
-          repository: r655rkz7bt-stack/studio-micro
-          path: studio
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'

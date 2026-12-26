@@ -146,15 +146,14 @@ def morceau(cfg, a, b, sortie):
     finally:
         pages.shutdown(); ff.poll() is None and ff.kill()
 
-def filmer(cfg, total, voix, musique, fond, sortie):
+def filmer(cfg, total, voix, fond, sortie):
     n, P = int(total * FPS), os.cpu_count() or 1; bords = [n * k // P for k in range(P + 1)]
     ms = [mf.TMP / f'm{k}.mp4' for k in range(P)]
     with ProcessPoolExecutor(P) as ex: list(ex.map(morceau, [cfg] * P, bords, bords[1:], ms))
     (mf.TMP / 'morceaux.txt').write_text(''.join(f"file '{m}'\n" for m in ms))
-    moyen = float(re.search(r'mean_volume: (-?[\d.]+)', subprocess.run(['ffmpeg', '-i', str(musique), '-af', 'volumedetect', '-f', 'null', '-'], capture_output=True, text=True).stderr)[1])
     nature = mf.TMP / 'nature.wav'; subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(RACINE / f'youtube/nature/{fond}.opus'), str(nature)], check=True)   # en wav : la boucle est sans coupure
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', str(mf.TMP / 'morceaux.txt'), '-i', str(voix), '-stream_loop', '-1', '-i', str(musique), '-stream_loop', '-1', '-i', str(nature),
-        '-filter_complex', f'[1:a]aresample=48000,aformat=channel_layouts=stereo[v];[2:a]aresample=48000,aformat=channel_layouts=stereo,volume={-40 - moyen:.1f}dB,atrim=0:{total:.2f},afade=t=in:d=3,afade=t=out:st={total - 4:.2f}:d=4[m];[3:a]volume=-11dB,atrim=0:{total:.2f},afade=t=in:d=2,afade=t=out:st={total - 6:.2f}:d=6[n];[v][m][n]amix=inputs=3:normalize=0,alimiter=limit=0.84:level=0[a]',
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', str(mf.TMP / 'morceaux.txt'), '-i', str(voix), '-stream_loop', '-1', '-i', str(nature),
+        '-filter_complex', f'[1:a]aresample=48000,aformat=channel_layouts=stereo[v];[2:a]volume=-24dB,atrim=0:{total:.2f},afade=t=in:d=2,afade=t=out:st={total - 6:.2f}:d=6[n];[v][n]amix=inputs=2:normalize=0,alimiter=limit=0.84:level=0[a]',
         '-map', '0:v', '-map', '[a]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-t', f'{total:.2f}', '-movflags', '+faststart', str(sortie)], check=True)
 
 def fabriquer(v, minutes, fond='pluie', sortie=SORTIE, sons=None):
@@ -166,8 +165,7 @@ def fabriquer(v, minutes, fond='pluie', sortie=SORTIE, sons=None):
     fs = triees(); miniatures(v['miniature'], fs, hasard)
     cfg = {'photos': photos(fs, len(poses), RACINE / 'youtube/_photos', hasard), 'poses': poses,
            'phrases': [[t - .3, (dites[k + 1][1] - .3 if k + 1 < len(dites) else total), textes[i]] for k, (i, t) in enumerate(dites)]}
-    dossier = mf.STUDIO / 'musiques'
-    filmer(cfg, total, tmp / 'voix-longue.wav', dossier / mf.choisir_musique(dossier, None, hasard), fond, sortie)
+    filmer(cfg, total, tmp / 'voix-longue.wav', fond, sortie)
     return total
 
 

@@ -39,7 +39,7 @@ jobs:
             meditations
             manifestation
             images/photos
-            youtube/nature
+            youtube
       # Les horaires de GitHub (cron) arrivent souvent en retard : on installe une fois, puis on reste en marche
       # près de 6 h en regardant toutes les 2 min si une vidéo est à faire. Le cron ne sert qu'à relancer.
       - uses: actions/setup-python@v5
@@ -51,10 +51,12 @@ jobs:
             ~/.cache/pip
             ~/.cache/huggingface
             ~/.cache/manifestation
-          key: manifestation-qwen3-0.6b-clip-whisper-v1
+            ~/.cache/ms-playwright
+          key: manifestation-qwen3-0.6b-clip-whisper-v2
       - run: |
           pip install -q --index-url https://download.pytorch.org/whl/cpu torch torchaudio
-          pip install -q qwen-tts faster-whisper onnxruntime pillow numpy soundfile
+          pip install -q qwen-tts faster-whisper onnxruntime pillow numpy soundfile playwright
+          python -m playwright install --with-deps chromium   # la voix anglaise du site tourne dans Chromium
           sudo apt-get install -y -qq ffmpeg sox > /dev/null
       - run: |
           git config user.name robot; git config user.email robot@users.noreply.github.com

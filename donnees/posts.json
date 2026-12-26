@@ -4344,15 +4344,21 @@
   "jour_semaine": "mercredi",
   "stats": {
    "dernier": {
-    "vues": 785,
+    "vues": 786,
     "likes": 63,
     "commentaires": 0,
     "partages": 1
    },
-   "maj": "2026-12-26T15:42:37.343993+01:00",
+   "maj": "2026-12-26T19:55:12.446548+01:00",
    "24": {
     "vues": 780,
     "likes": 62,
+    "commentaires": 0,
+    "partages": 1
+   },
+   "72": {
+    "vues": 786,
+    "likes": 63,
     "commentaires": 0,
     "partages": 1
    }

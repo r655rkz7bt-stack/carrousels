@@ -2,6 +2,7 @@
 import sys;sys.path.insert(0,__file__.rsplit("/",1)[0] if "/" in __file__ else ".")
 import manifestation as m
 from datetime import datetime
+m.reg['pause']=False          # les vidéos avec voix sont en pause depuis le 26/12, leurs textes restent bons
 D=m.lire(m.MF/'dates.json',{})
 for k,v in D.items():
     t=datetime.strptime(k,'%Y-%m-%d %H:%M').replace(tzinfo=m.PARIS); assert m.du_jour(t,'meditation'),m.defauts(v); assert m.du_jour(t,'c2') is None

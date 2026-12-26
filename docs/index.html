@@ -92,9 +92,9 @@ async function charger() {
       const [p, e] = await Promise.all([lire(`donnees-${c}/posts.json`).catch(() => []), lire(`donnees-${c}/etat.json`).catch(() => ({}))]);
       extra[c] = { etat: e }; if (c !== 'c2') posts.push(...p.map(x => ({ ...x, compte: c })));   // c2 ne publie plus de carrousels
     }
-    const [mr, me, mv, mb, mt, ma] = await Promise.all([...['reglages', 'etat', 'reserve'].map(f => lire(`meditations/${f}.json`).catch(() => null)), lire('manifestation/hypnoses.json').catch(() => null), lire('manifestation/dates.json').catch(() => null), lire('manifestation/hypnoses-en.json').catch(() => null)]);
+    const [mr, me, mv, mb, mt] = await Promise.all([...['reglages', 'etat', 'reserve'].map(f => lire(`meditations/${f}.json`).catch(() => null)), lire('manifestation/hypnoses.json').catch(() => null), lire('manifestation/dates.json').catch(() => null)]);
     // depuis le 26/12, les hypnoses en français (manifestation/hypnoses.json) sont les vidéos du compte ; dates.json : les textes prévus pour un créneau précis
-    med = { reg: mr || { heures: [] }, etat: me || {}, reserve: mv?.videos || [], banque: mb?.videos || [], anglais: ma?.videos || [], dates: mt || {} };
+    med = { reg: mr || { heures: [] }, etat: me || {}, reserve: mv?.videos || [], banque: mb?.videos || [], dates: mt || {} };
     images = a.tree.filter(x => x.type === 'blob' && /^images\/(tigres|photos)\/.+\.(jpe?g|png|webp|heic|heif)$/i.test(x.path)).map(x => x.path);
     dessiner();
   } catch (e) { $('etat').textContent = e.message; if (!jeton && !$('dlg').open) connexion(); }
@@ -178,16 +178,15 @@ const jourDe = x => `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '
 const MEDCOMPTE = { meditation: 'compte TikTok des méditations', carrousels: 'compte @noirjais', c2: 'en anglais' };
 function medAVenir() {
   // créneaux d'aujourd'hui et de demain ; un créneau passé de plus de 3 h sans méditation est laissé par le robot
-  const faits = Object.fromEntries((med.etat.faites || []).map(f => [f.creneau.slice(0, 16) + (f.compte || 'meditation'), f])), out = []; let k = med.etat.hypnose_suivant || 0, ke = med.etat.anglais_suivant || 0;
+  const faits = Object.fromEntries((med.etat.faites || []).map(f => [f.creneau.slice(0, 16) + (f.compte || 'meditation'), f])), out = []; let k = med.etat.hypnose_suivant || 0;
   const dejaFaits = new Set((med.etat.faites || []).filter(f => f.hypnose && f.statut !== 'erreur').map(f => f.hypnose - 1));
-  const anglaisFaits = new Set((med.etat.faites || []).filter(f => f.anglais).map(f => f.anglais - 1));
   for (const d of [0, 1]) {
     const x = new Date(); x.setDate(x.getDate() + d); const j = jourDe(x);
     // les créneaux du compte des méditations, puis les hypnoses en anglais (reglages-c2.json)
     for (const [hm, compte] of [...(med.reg.heures || []).map(x => [x, 'meditation']), ...(regHypnose.hypnose || []).map(x => [x, 'c2'])].sort()) {
       const cle = j + 'T' + hm, f = faits[cle + compte];
       if (f) out.push({ jour: j, t: cle, compte, fait: f, v: f.legende || f.hypnose || f.anglais ? { titre: f.titre, legende: f.legende } : med.reserve[f.n - 1] || { titre: f.titre } });
-      else if (compte === 'c2') { if (new Date(cle) > Date.now() - 3 * 36e5) { while (anglaisFaits.has(ke)) ke++; out.push({ jour: j, t: cle, compte, v: med.anglais[ke++] }); } }
+      else if (compte === 'c2') { if (new Date(cle) > Date.now() - 3 * 36e5) out.push({ jour: j, t: cle, compte, v: { titre: 'Hypnose à exporter' } }); }
       else if (compte === 'meditation' && med.dates[j + ' ' + hm] && !med.reg.pause && new Date(cle) > Date.now() - 3 * 36e5) out.push({ jour: j, t: cle, compte, v: med.dates[j + ' ' + hm] });
       else if (!med.reg.pause && new Date(cle) > Date.now() - 3 * 36e5) { while (k < med.banque.length && (defautsTexte(med.banque[k]).length || dejaFaits.has(k))) k++; out.push({ jour: j, t: cle, compte, v: med.banque[k++] }); }
     }
@@ -198,11 +197,12 @@ function carteMed(m) {
   const st = m.fait?.statut, mot = st ? MED[st] || st : m.v ? 'prévue' : 'réserve vide';
   return h('article', { class: 'post', style: st && !['erreur', 'pret'].includes(st) ? 'opacity:.5' : '' }, h('header', {}, h('h3', {}, m.v?.titre || 'Plus de texte en réserve'), h('span', { class: 'tag' + (st === 'erreur' || !m.v ? ' hot' : '') }, heure(m.t))),
     h('p', { class: 'soft' }, `Manifestation, ${MEDCOMPTE[m.compte] || 'compte TikTok des méditations'} : ${mot}.`), m.v ? h('p', {}, (m.v.phrases || []).join(' ')) : '', m.fait?.erreur ? h('p', { class: 'soft' }, m.fait.erreur) : '',
+    m.compte === 'c2' && !m.fait?.fichier ? h('div', { class: 'row' }, h('a', { class: 'btn', href: '?hypnose' }, 'Exporter une vidéo')) :
     st === 'pret' ? h('div', { class: 'row' }, h('a', { class: 'btn', href: 'poster.html?v=' + m.fait.fichier }, 'Enregistrer la vidéo')) : '');
 }
 // Frise (choix d'Etienne 22/12, version A) : une ligne par compte, aujourd'hui et demain de 8 h à minuit
 const LIGNES = { carrousels: ['@noirjais', '#c0392b'], meditations: ['@manifestyourjais', '#7d3cba'], c2: ['Anglais', '#2a6fb0'] };
-let regHypnose = { hypnose: [] };   // reglages-c2.json : heures des hypnoses en anglais, faites par le robot
+let regHypnose = { hypnose: [] };   // reglages-c2.json : heures des notifications qui ouvrent l'export des hypnoses en anglais (?hypnose)
 function frise(avenir, meds) {
   const W = 64, X = 130, jours = [0, 1].map(d => { const x = new Date(); x.setDate(x.getDate() + d); return jourDe(x); });
   const pos = t => { const j = jours.indexOf(t.slice(0, 10)), hh = +t.slice(11, 13), mm = +t.slice(14, 16); return j < 0 ? -1 : X + (j * 16 + Math.max(0, hh - 8) + (hh < 8 ? 0 : mm / 60)) * W; };
@@ -357,9 +357,9 @@ function vueReglages() {
 }
 
 // ---------- Hypnose : photos qui défilent en bande sur le papier du site (essai choisi par Etienne le 22/12) ----------
-// Une photo toutes les 4 images à 30 i/s (0,133 s, mesuré sur sa vidéo modèle), une boucle de photos qui se répète, 2 lignes de texte TikTok.
-const HY = { duree: 9.4, boucle: 3.2, l1: 'ambitious, magnetic, already chosen', l2: "she's manifesting her 2027", tags: '#manifestation #manifest #manifesting #2027 #luckygirl #thatgirl #visionboard #lawofattraction #womeninbusiness', ...JSON.parse(mem.get('hypnose') || '{}') };
-const HPAS = 4 / 30, HW = 1080, HH = 1920;
+// Une photo toutes les 4 images à 30 i/s (0,133 s, mesuré sur sa vidéo modèle), 15 photos qui se répètent, sans texte ni son : Etienne ajoute le son et les sous-titres dans TikTok (26/12).
+const HY = { duree: +JSON.parse(mem.get('hypnose') || '{}').duree || 9.4 };
+const HPAS = 4 / 30, HN = 15, HW = 1080, HH = 1920;
 let hyListe = null, hyPhotos = [], hyFond;
 const hyCover = (g, im, x, y, w, h) => { const k = Math.max(w / im.width, h / im.height), sw = w / k, sh = h / k; g.drawImage(im, (im.width - sw) / 2, (im.height - sh) / 2, sw, sh, x, y, w, h); };
 const hyCharge = src => new Promise((ok, ko) => { const im = new Image(); im.crossOrigin = 'anonymous'; im.onload = () => im.decode().then(() => ok(im), () => ok(im)); im.onerror = ko; im.src = src; });
@@ -367,8 +367,7 @@ const hyLum = im => { const c = document.createElement('canvas'); c.width = 8; c
 async function hyTirer() {
   hyListe ||= (await (await fetch('hypnose.json')).json()).photos;   // photos sans texte, triées par le robot (CLIP)
   hyFond ||= await hyCharge('fond.jpg').catch(() => null);
-  await document.fonts.load('36px Main').catch(() => null);   // un canvas n'attend pas la police
-  const n = Math.max(1, Math.round(HY.boucle / HPAS)), pris = [...hyListe].sort(() => Math.random() - .5).slice(0, n);
+  const pris = [...hyListe].sort(() => Math.random() - .5).slice(0, HN);
   const ims = (await Promise.all(pris.map(f => hyCharge(`${RAW}/main/images/photos/${enc(f)}`).catch(() => null)))).filter(Boolean);
   // aller sombre→clair puis retour : pas de saut de lumière d'une photo à l'autre (épilepsie, WCAG 2.3.1)
   const o = ims.map(im => [hyLum(im), im]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
@@ -377,13 +376,7 @@ async function hyTirer() {
 function hyDessine(g, t) {
   g.fillStyle = '#f6f1e8'; g.fillRect(0, 0, HW, HH); if (hyFond) hyCover(g, hyFond, 0, 0, HW, HH);
   const im = hyPhotos[Math.floor(t / HPAS + 1e-6) % hyPhotos.length]; if (im) hyCover(g, im, 0, (HH - HW * .75) / 2, HW, HW * .75);
-  // adresse du site au-dessus des photos, tout le temps, légère (choix A d'Etienne, 26/12)
-  g.save(); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = g.strokeStyle = '#1d1a16'; g.lineWidth = .7; g.font = '36px Main';
-  g.fillText('noirdejais.com', HW / 2, 490); g.strokeText('noirdejais.com', HW / 2, 490); g.restore();
-  g.save(); g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '500 42px -apple-system, Helvetica, Arial, sans-serif'; g.fillStyle = '#fdf7b8'; g.shadowColor = '#0009'; g.shadowBlur = 8;
-  g.fillText(HY.l1, HW / 2, HH / 2 - 26); g.fillText(HY.l2, HW / 2, HH / 2 + 26); g.restore();
 }
-const hyLegende = () => `${HY.l1}\n${HY.l2}\n\n${HY.tags}`.trim();
 // Encodage image par image (Mediabunny, WebCodecs) : images exactes à 30 i/s.
 async function hyEncoder(c, g, n, etape) {
   const M = await import('./mediabunny.min.mjs');
@@ -392,7 +385,6 @@ async function hyEncoder(c, g, n, etape) {
   // H.264 1080×1920, 30 i/s, haut débit : ce que TikTok recompresse le mieux
   const src = new M.CanvasSource(c, { codec: 'avc', bitrate: 16e6, keyFrameInterval: 1 });
   out.addVideoTrack(src, { frameRate: 30 });
-  out.setMetadataTags({ title: HY.l2, description: hyLegende(), comment: hyLegende(), artist: 'Noir de jais', date: new Date() });
   await out.start();
   const limite = (p, t, m) => Promise.race([p, new Promise((_, ko) => setTimeout(() => ko(Error(m)), t))]);
   // 24/12 : sur iPhone l'encodeur peut se bloquer sur une image : passé 20 s, on bascule sur l'enregistrement
@@ -427,7 +419,7 @@ async function hyExporter(btn) {
     try { blob = await hyEncoder(c, g, Math.round(HY.duree * 30), etape); }
     catch (e) { note = `Encodage image par image impossible (${e.message}) : vidéo enregistrée en temps réel.`; etape('Enregistrement en temps réel…'); blob = await hyEnregistrer(c, g, etape); }
     const ext = blob.type.includes('webm') ? 'webm' : 'mp4';
-    const nom = 'manifestation-' + HY.l2.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) + '.' + ext;
+    const nom = 'manifestation-' + jourDe(new Date()) + '.' + ext;
     const f = new File([blob], nom, { type: blob.type }), url = URL.createObjectURL(f), fermer = () => { d.close(); URL.revokeObjectURL(url); };
     // iPhone : le partage exige un toucher récent, que l'export a fait expirer : on redemande un toucher.
     // La vidéo s'affiche aussi : son menu (…) permet de l'enregistrer si le partage est refusé.
@@ -441,27 +433,24 @@ async function hyExporter(btn) {
   } catch (e) { mem.set('hypnose-export', null); d.replaceChildren(h('h2', {}, 'L’export n’a pas marché'), h('p', {}, e.message || String(e)), h('p', { class: 'soft' }, 'Fais une capture de cet écran et envoie-la-moi.'), h('div', { class: 'row' }, h('button', { onclick: () => d.close() }, 'Fermer'))); }
   occupe = false; btn.disabled = false;
 }
-function vueHypnose() {
-  const c = h('canvas', { width: HW, height: HH, style: 'display:block;width:100%;max-width:300px;aspect-ratio:9/16;margin:16px auto 0;border-radius:18px;box-shadow:0 6px 24px #0002' }), g = c.getContext('2d'), info = h('p', { class: 'soft' }), temps = h('p', { class: 'soft', style: 'text-align:center' });
-  const garder = () => mem.set('hypnose', JSON.stringify(HY));
-  const champ = (k, lab, attrs = {}) => [h('p', { style: 'margin:14px 0 6px' }, h('label', { for: 'hy-' + k }, lab)), h('input', { id: 'hy-' + k, value: HY[k], ...attrs, oninput: e => { HY[k] = attrs.type === 'number' ? Math.max(+attrs.min, +e.target.value || +attrs.min) : e.target.value; garder(); maj(); }, onchange: () => k === 'boucle' && nouvelle() })];
-  const maj = () => { info.textContent = `${Math.max(1, Math.round(HY.boucle / HPAS))} photos différentes par boucle, une nouvelle photo toutes les 0,133 s.`; };
+function vueHypnose(seule) {
+  const c = h('canvas', { width: HW, height: HH, style: 'display:block;width:100%;max-width:240px;aspect-ratio:9/16;margin:16px auto 0;border-radius:18px;box-shadow:0 6px 24px #0002' }), g = c.getContext('2d');
   const nouvelle = () => { say('Nouveau tirage de photos…', 0); hyTirer().then(() => $('say').hidden = true, e => say(e.message, 6000)); };
   const t0 = performance.now();
   let vu = false;   // la boucle s'arrête quand on quitte l'onglet
-  const anime = () => { if (c.isConnected) { vu = true; const t = ((performance.now() - t0) / 1000) % HY.duree; hyDessine(g, t); temps.textContent = t.toFixed(1).replace('.', ',') + ' s sur ' + String(HY.duree).replace('.', ',') + ' s'; } else if (vu) return; requestAnimationFrame(anime); };
+  const anime = () => { if (c.isConnected) { vu = true; hyDessine(g, ((performance.now() - t0) / 1000) % HY.duree); } else if (vu) return; requestAnimationFrame(anime); };
   anime();
-  if (!hyPhotos.length) nouvelle(); maj();
+  if (!hyPhotos.length) nouvelle();
   const coupe = mem.get('hypnose-export'); // export précédent resté en plan (onglet rechargé par l'iPhone)
-  return [h('h2', {}, 'Écran hypnotique'), coupe ? h('p', { class: 'soft', style: 'color:#b03a2e' }, `Le dernier export s'est arrêté sur « ${coupe} ». Fais une capture et envoie-la-moi.`) : '', h('p', { class: 'soft' }, 'Pour le compte Hypnose (ex-Carrousels 2). Photos en bande sur le papier du site. Pas de son : ajoute le son tendance dans TikTok au moment de poster.'),
-    ...champ('duree', 'Durée de la vidéo (secondes)', { type: 'number', min: 1, max: 180, step: 0.1, inputmode: 'decimal' }), ...champ('boucle', 'Durée d’une boucle de photos (secondes)', { type: 'number', min: 0.2, max: 60, step: 0.1, inputmode: 'decimal' }), info,
-    h('p', { style: 'margin:14px 0 6px' }, h('label', { for: 'hy-heures' }, 'Heures des vidéos en anglais faites par le robot')),
+  return [h('h2', {}, 'Vidéo hypnose'), coupe ? h('p', { class: 'soft', style: 'color:#b03a2e' }, `Le dernier export s'est arrêté sur « ${coupe} ». Fais une capture et envoie-la-moi.`) : '',
+    h('p', { style: 'margin:14px 0 6px' }, h('label', { for: 'hy-duree' }, 'Durée de la vidéo (secondes)')),
+    h('input', { id: 'hy-duree', value: HY.duree, type: 'number', min: 1, max: 180, step: 0.1, inputmode: 'decimal', oninput: e => { HY.duree = Math.min(180, Math.max(1, +e.target.value || 1)); mem.set('hypnose', JSON.stringify(HY)); } }),
+    h('button', { style: 'width:100%;margin-top:14px', onclick: e => { document.activeElement?.blur?.(); hyExporter(e.currentTarget); } }, 'Exporter'),
+    h('p', { class: 'soft' }, `${HN} photos par cycle, sans texte ni son. Ajoute le son et les sous-titres dans TikTok.`), c,
+    h('button', { class: 'alt', style: 'width:100%;margin-top:14px', onclick: nouvelle }, 'Autres photos'),
+    ...seule ? [h('p', {}, h('a', { href: './' }, 'Toute la page de contrôle'))] : [h('p', { style: 'margin:14px 0 6px' }, h('label', { for: 'hy-heures' }, 'Heures de la notification')),
     h('input', { id: 'hy-heures', value: (regHypnose.hypnose || []).join(', '), onchange: e => { const v = [...new Set((e.target.value.match(/\d{1,2}[:h]\d{2}/g) || []).map(x => x.replace('h', ':').padStart(5, '0')).filter(x => x < '24:00' && x.slice(3) < '60'))].sort(); e.target.value = v.join(', ');
-      agir(null, async () => { const r = { ...regHypnose, hypnose: v }; await ecrire('Heures Hypnose', [fichier('reglages-c2.json', r)]); regHypnose = r; say('Heures enregistrées.'); }); } }),
-    ...champ('l1', 'Ligne 1'), ...champ('l2', 'Ligne 2'), ...champ('tags', 'Hashtags de la légende'),
-    c, temps,
-    h('div', { class: 'row', style: 'margin-top:14px' }, h('button', { class: 'alt', onclick: nouvelle }, 'Nouvelles photos'), h('button', { onclick: e => hyExporter(e.currentTarget) }, 'Exporter la vidéo')),
-    h('p', {}, h('button', { class: 'alt', style: 'width:100%', onclick: () => navigator.clipboard.writeText(hyLegende()).then(() => say('Légende copiée.'), () => montrer(hyLegende())) }, 'Copier la légende'))];
+      agir(null, async () => { const r = { ...regHypnose, hypnose: v }; await ecrire('Heures Hypnose', [fichier('reglages-c2.json', r)]); regHypnose = r; say('Heures enregistrées.'); }); } })]];
 }
 
 // ---------- Comptes : une fenêtre par compte, jamais mélangés ----------
@@ -718,6 +707,7 @@ async function finirTikTok() {
 if (code) { history.replaceState(null, '', RETOUR + (test ? '?api=' + encodeURIComponent(test) : '')); (retour.get('state') || '').startsWith('tiktok') ? finirTikTok() : finirInstagram(); }
 else if (retour.get('error')) say(((retour.get('state') || '').startsWith('tiktok') ? 'TikTok' : 'Meta') + ' a annulé la connexion : ' + (retour.get('error_description') || retour.get('error')), 9000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && !occupe && !$('dlg').open && !['reglages', 'studio', 'hypnose', 'youtube'].includes(tab) && !sel.size) charger(); });
-charger();
+if (retour.has('hypnose')) { tab = 'hypnose'; $('etat').textContent = ''; $('vue').replaceChildren(...vueHypnose(true)); }   // ouverte par la notification : l'export seul, sans attendre le reste
+else charger();
 }
 </script></body></html>

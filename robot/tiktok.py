@@ -131,6 +131,15 @@ def chiffres(jeton, ids):
             sortie[str(v['id'])] = {'vues': v.get('view_count', 0), 'likes': v.get('like_count', 0), 'commentaires': v.get('comment_count', 0), 'partages': v.get('share_count', 0)}
     return sortie
 
+def toutes_les_vues(jeton):
+    """Vues de chaque vidéo publique du compte, postées à la main comprises (droit video.list). {numéro: vues}"""
+    sortie, corps = {}, {'max_count': 20}
+    while True:
+        d = appel('/v2/video/list/?fields=id,view_count', jeton=jeton, corps=corps).get('data', {})
+        sortie.update({str(v['id']): v.get('view_count', 0) for v in d.get('videos', [])})
+        if not d.get('has_more') or not d.get('videos'): return sortie
+        corps['cursor'] = d['cursor']
+
 # Pour reconnaître le compte d'un coup d'œil : une couleur (carré en tête du titre) et un nom par compte
 MARQUES = {'carrousels': ('red_square', '@noirjais'), 'meditation': ('purple_square', '@manifestyourjais'),
            'c2': ('blue_square', 'Anglais'), 'c3': ('green_square', 'Carrousels 3')}

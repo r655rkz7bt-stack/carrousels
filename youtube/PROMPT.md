@@ -41,7 +41,7 @@ LE TITRE ET LA DESCRIPTION
 - miniature : la phrase écrite en gros sur l'image, 3 à 5 mots en majuscules, à la première personne, 40 caractères au plus. Ex. « MY LIFE IS ALREADY PERFECT ».
 - description, en anglais, dans cet ordre, un paragraphe par point :
   1. ce que la vidéo donne, en une seule phrase courte, avec « manifestation affirmations » et le son de fond ;
-  2. juste en dessous, sans ligne vide, pour que le lien se voie sans dérouler : « Write your own wish and live it tonight, with a voice that guides you (free): https://noirdejais.com » ;
+  2. juste en dessous, sans ligne vide, pour que le lien se voie sans dérouler : « Write your own wish and live it tonight, with a voice that guides you (free): https://noirdejais.com/?utm_source=youtube » ;
   3. la promenade en une phrase, puis comment l'écouter (au lit, volume bas) et à quoi sert le silence (se redire la phrase et la ressentir comme vraie) ;
   4. « On noirdejais.com, you write what you want, you live a short session made for your wish, and you receive a postcard from your future. » ;
   5. « What are you manifesting? Write it below in the present tense, as if it already happened. Then add: it's decided 🐅 » ;

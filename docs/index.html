@@ -364,6 +364,7 @@ const hyLum = im => { const c = document.createElement('canvas'); c.width = 8; c
 async function hyTirer() {
   hyListe ||= (await (await fetch('hypnose.json')).json()).photos;   // photos sans texte, triées par le robot (CLIP)
   hyFond ||= await hyCharge('fond.jpg').catch(() => null);
+  await document.fonts.load('36px Main').catch(() => null);   // un canvas n'attend pas la police
   const n = Math.max(1, Math.round(HY.boucle / HPAS)), pris = [...hyListe].sort(() => Math.random() - .5).slice(0, n);
   const ims = (await Promise.all(pris.map(f => hyCharge(`${RAW}/main/images/photos/${enc(f)}`).catch(() => null)))).filter(Boolean);
   // aller sombre→clair puis retour : pas de saut de lumière d'une photo à l'autre (épilepsie, WCAG 2.3.1)
@@ -373,6 +374,9 @@ async function hyTirer() {
 function hyDessine(g, t) {
   g.fillStyle = '#f6f1e8'; g.fillRect(0, 0, HW, HH); if (hyFond) hyCover(g, hyFond, 0, 0, HW, HH);
   const im = hyPhotos[Math.floor(t / HPAS + 1e-6) % hyPhotos.length]; if (im) hyCover(g, im, 0, (HH - HW * .75) / 2, HW, HW * .75);
+  // adresse du site au-dessus des photos, tout le temps, légère (choix A d'Etienne, 26/12)
+  g.save(); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = g.strokeStyle = '#1d1a16'; g.lineWidth = .7; g.font = '36px Main';
+  g.fillText('noirdejais.com', HW / 2, 490); g.strokeText('noirdejais.com', HW / 2, 490); g.restore();
   g.save(); g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '500 42px -apple-system, Helvetica, Arial, sans-serif'; g.fillStyle = '#fdf7b8'; g.shadowColor = '#0009'; g.shadowBlur = 8;
   g.fillText(HY.l1, HW / 2, HH / 2 - 26); g.fillText(HY.l2, HW / 2, HH / 2 + 26); g.restore();
 }

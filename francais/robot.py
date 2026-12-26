@@ -72,8 +72,14 @@ def ecouter(voix):
     """Tous les mots, avec leurs moments : [(début, fin, mot)]."""
     import librosa
     from faster_whisper import WhisperModel
-    S, i = WhisperModel('small', device='cpu', compute_type='int8').transcribe(librosa.load(voix, sr=16000)[0], beam_size=5, word_timestamps=True)
-    return [(round(float(w.start), 2), round(float(w.end), 2), w.word.strip()) for s in S for w in s.words]
+    o, x = WhisperModel('small', device='cpu', compute_type='int8'), librosa.load(voix, sr=16000)[0]
+    ecoutes = []
+    for reglage in ({}, {'initial_prompt': 'I am calm. I am loved. Good things happen to me.'}, {'condition_on_previous_text': False}):      # Whisper oublie parfois les points : sans eux, plusieurs phrases tombent sur une ligne
+        ecoutes.append([(round(float(w.start), 2), round(float(w.end), 2), w.word.strip()) for s in o.transcribe(x, beam_size=5, word_timestamps=True, **reglage)[0] for w in s.words])
+        if ponctue(ecoutes[-1]) > .08: break
+    return max(ecoutes, key=ponctue)
+
+def ponctue(mots): return sum(w[2][-1:] in tuple('.!?') for w in mots) / max(1, len(mots))
 
 def lignes(mots, duree):
     """Une ligne par phrase. Une phrase longue se coupe à la virgule ou à un silence, pour rester lisible à l'écran. max : les lettres qui tiennent dans son temps."""
@@ -86,7 +92,8 @@ def lignes(mots, duree):
     for x, y in zip(out, [*out[1:], {'a': duree}]): x['max'] = max(14, int((min(y['a'], x['b'] + 1.5) - x['a'] - .2) * LETTRES))
     return out
 
-def numerotees(t): return [re.sub(r'^\[\d+\]\s*', '', x).strip(' "*') for x in re.findall(r'^\s*\d+[.)]\s*(.+)$', t, re.M)]
+# shortcut: ne sépare que « jesouhaite », pas « jetiens » (jeton, jeter) ; Etienne relit
+def numerotees(t): return [re.sub(r'\b([Jj]e)(?![aurt])([a-zéèê]{4,})', r'\1 \2', re.sub(r'^\[\d+\]\s*', '', x)).strip(' "*') for x in re.findall(r'^\s*\d+[.)]\s*(.+)$', t, re.M)]
 
 def traduire(L):
     """Le français de chaque ligne : une première version, puis le modèle relit ses propres phrases."""
@@ -175,7 +182,7 @@ if __name__ == '__main__':
     if '--verifier' in sys.argv:
         L = lignes([(0, .5, 'I'), (.5, 1, 'win.'), (1.5, 2, 'Good'), (2, 3, 'news')], 10)
         assert [(l['a'], l['en']) for l in L] == [(0, 'I win.'), (1.5, 'Good news')] and all(l['max'] >= 14 for l in L), L
-        assert numerotees('Voici :\n1. [20] Je gagne.\n2) "Oui."\n') == ['Je gagne.', 'Oui.'] and len(cycle(random.Random(1))) == CYCLE
+        assert numerotees('Voici :\n1. [20] Je gagne.\n2) "Oui."\n') == ['Je gagne.', 'Oui.'] and numerotees('1. Ce que jesouhaite, jeune et jetée.') == ['Ce que je souhaite, jeune et jetée.'] and ponctue([(0, 1, 'I'), (1, 2, 'win.')]) == .5 and len(cycle(random.Random(1))) == CYCLE
         print('Règles bonnes'); sys.exit()
     d = m.lire(RACINE / 'francais/demande.json', {})
     try: (paroles if '--paroles' in sys.argv else video)(d)

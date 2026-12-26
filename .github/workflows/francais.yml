@@ -1,0 +1,58 @@
+name: Son en français
+on:
+  push:
+    branches: [main]
+    paths: ['francais/demande.json']   # docs/francais.html : un son déposé, ou des paroles relues
+permissions:
+  contents: write
+concurrency:
+  group: francais
+jobs:
+  faire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            robot
+            francais
+            meditations
+            manifestation
+            images/photos
+            docs
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - id: etape
+        run: |
+          echo "nom=$(python3 -c "import json; print('video' if json.load(open('francais/demande.json'))['etape'] == 'video' else 'paroles')")" >> $GITHUB_OUTPUT
+          git config user.name robot; git config user.email robot@users.noreply.github.com
+          sudo apt-get install -y -qq ffmpeg sox > /dev/null
+      # le cache des hypnoses, seulement lu : la voix et Whisper y sont déjà
+      - uses: actions/cache/restore@v4
+        with:
+          path: |
+            ~/.cache/pip
+            ~/.cache/huggingface
+            ~/.cache/manifestation
+          key: manifestation-qwen3-0.6b-clip-whisper-v1
+          restore-keys: manifestation-qwen3-0.6b-clip-whisper-
+      - run: pip install -q --index-url https://download.pytorch.org/whl/cpu torch torchaudio && pip install -q faster-whisper librosa pillow numpy soundfile
+      - if: steps.etape.outputs.nom == 'paroles'
+        run: |
+          pip install -q demucs huggingface_hub
+          pip install -q llama-cpp-python --only-binary llama-cpp-python --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu
+          python francais/robot.py --paroles
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+      - if: steps.etape.outputs.nom == 'video'
+        run: |
+          pip install -q qwen-tts
+          openssl enc -d -aes-256-cbc -pbkdf2 -in meditations/voix-hypnose.enc -out /tmp/voix.wav -pass env:VOIX_CLE
+          python francais/robot.py --video
+        env:
+          VOIX_CLE: ${{ secrets.VOIX_CLE }}
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+      - if: always()
+        run: rm -f /tmp/voix.wav

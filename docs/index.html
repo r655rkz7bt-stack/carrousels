@@ -442,7 +442,7 @@ function vueHypnose(seule) {
   anime();
   if (!hyPhotos.length) nouvelle();
   const coupe = mem.get('hypnose-export'); // export précédent resté en plan (onglet rechargé par l'iPhone)
-  return [h('h2', {}, 'Vidéo hypnose'), coupe ? h('p', { class: 'soft', style: 'color:#b03a2e' }, `Le dernier export s'est arrêté sur « ${coupe} ». Fais une capture et envoie-la-moi.`) : '',
+  return [h('h2', {}, 'Vidéo hypnose'), seule ? '' : h('p', {}, h('a', { class: 'btn alt', style: 'width:100%;text-decoration:none', href: 'francais.html' }, 'Passer un son en français')), coupe ? h('p', { class: 'soft', style: 'color:#b03a2e' }, `Le dernier export s'est arrêté sur « ${coupe} ». Fais une capture et envoie-la-moi.`) : '',
     h('p', { style: 'margin:14px 0 6px' }, h('label', { for: 'hy-duree' }, 'Durée de la vidéo (secondes)')),
     h('input', { id: 'hy-duree', value: HY.duree, type: 'number', min: 1, max: 180, step: 0.1, inputmode: 'decimal', oninput: e => { HY.duree = Math.min(180, Math.max(1, +e.target.value || 1)); mem.set('hypnose', JSON.stringify(HY)); } }),
     h('button', { style: 'width:100%;margin-top:14px', onclick: e => { document.activeElement?.blur?.(); hyExporter(e.currentTarget); } }, 'Exporter'),

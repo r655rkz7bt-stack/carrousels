@@ -218,7 +218,7 @@ def textes_centres(phrases):
     return out
 
 PLUIE, PLUIE_DB = RACINE / 'youtube/nature/pluie.opus', -28.5          # vraie pluie, domaine public (radio aporee), et son niveau moyen
-VOIX_DB, SOUS_LA_VOIX = -19, 21      # la pluie est 21 dB sous la voix : entre 19 et 23 dans les vidéos de référence d'Etienne (mesuré le 26/12)
+VOIX_DB, SOUS_LA_VOIX = -19, 27      # la pluie est 27 dB sous la voix : 21 comme dans les références d'Etienne, puis baissée de moitié (sa demande du 26/12)
 
 def pose(sons):
     """Toutes les phrases au même niveau : sinon certaines sont murmurées, d'autres fortes."""
@@ -247,7 +247,7 @@ def fabriquer(v, sortie, anglais=False):
         args += ['-i', str(f)]; ms = int(t * 1000); t += pas[k] * PAS / 30
         filtres.append(f'[{k + 1}:a]aresample=48000,aformat=channel_layouts=stereo,adelay={ms}|{ms}[a{k}]')
     n = len(sons); args += ['-ss', str(random.randint(0, 900)), '-i', str(PLUIE)]
-    filtres.append(f'[{n + 1}:a]aresample=48000,aformat=channel_layouts=stereo,atrim=0:{fin:.3f},asetpts=PTS-STARTPTS,volume={VOIX_DB - SOUS_LA_VOIX - PLUIE_DB:.1f}dB' + (f',asplit[a{n}],volume=9dB[pluie]' if anglais else f'[a{n}]'))     # sans fondu : la vidéo tourne en boucle ; la pluie seule est plus forte, il n'y a plus de voix à laisser passer
+    filtres.append(f'[{n + 1}:a]aresample=48000,aformat=channel_layouts=stereo,atrim=0:{fin:.3f},asetpts=PTS-STARTPTS,volume={VOIX_DB - SOUS_LA_VOIX - PLUIE_DB:.1f}dB' + (f',asplit[a{n}],volume=15dB[pluie]' if anglais else f'[a{n}]'))     # sans fondu : la vidéo tourne en boucle ; la pluie seule est plus forte, il n'y a plus de voix à laisser passer
     filtres.append(''.join(f'[a{k}]' for k in range(n + 1)) + f'amix=inputs={n + 1}:normalize=0,apad,atrim=0:{fin:.3f},alimiter=limit=.9:level=0[son]')
     args += ['-filter_complex', ';'.join(filtres), '-map', '0:v', '-map', '[son]', *(['-map', '[pluie]', '-disposition:a', 'default'] if anglais else []), '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '23',
              '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-movflags', '+faststart', str(sortie)]

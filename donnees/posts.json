@@ -5348,7 +5348,7 @@
   "jour": "2026-12-26",
   "n": 4,
   "creneau": "2026-12-26T22:58:00+01:00",
-  "etat": "attente",
+  "etat": "publie",
   "phrase": "average is a trap",
   "groupe": "TikTok",
   "mots": 4,
@@ -5383,7 +5383,16 @@
   },
   "modele_legende": "be specific. it's decided 🐅",
   "legende": "be specific. it's decided 🐅\n\n#jais #manifestation #quotes #aesthetic #tiger",
-  "images": 7
+  "images": 7,
+  "tiktok": {
+   "id": "p_inbox_url~v2.7723735396210968598",
+   "statut": "envoi",
+   "le": "2026-12-26T22:59:32.486441+01:00"
+  },
+  "publie_le": "2026-12-26T22:59:32.486441+01:00",
+  "heure": 22,
+  "jour_semaine": "samedi",
+  "stats": {}
  },
  {
   "id": "261227-01-4a16",

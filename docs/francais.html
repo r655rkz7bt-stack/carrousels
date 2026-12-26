@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Un son en français</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><meta name="theme-color" content="#efeae1">
+<!-- Etienne dépose une vidéo en anglais ; seul son audio part sur la branche « francais ». francais/robot.py le traduit, Etienne relit ici, puis la vidéo hypnose arrive par notification (26/12). -->
+<style>
+@font-face{font-family:Main;src:url(police.ttf)}
+*{box-sizing:border-box}body{margin:0;background:#efeae1 url(fond.jpg) center/cover;color:#1d1a16;font:17px/1.45 -apple-system,"Helvetica Neue",Arial,sans-serif}
+main{max-width:520px;margin:auto;padding:max(22px,env(safe-area-inset-top)) 20px max(32px,env(safe-area-inset-bottom))}
+h1{font:30px/1.15 Main,sans-serif;margin:0 0 12px}p{margin:0 0 14px}a{color:inherit}[hidden]{display:none!important}
+button,.choix{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;margin:0 0 14px;border:0;border-radius:12px;background:#1d1a16;color:#fff;font:600 17px/1.2 -apple-system,"Helvetica Neue",Arial,sans-serif;cursor:pointer}
+.choix.alt{background:#fff;color:#1d1a16}button:disabled{opacity:.45}button:active{transform:scale(.98)}:focus-visible,.choix:focus-within{outline:3px solid #1d1a16;outline-offset:3px}
+.choix input{position:absolute;opacity:0;width:1px;height:1px}
+label.l{display:block;margin:0 0 14px}label.l span{display:flex;justify-content:space-between;gap:12px;font-size:15px;color:#5c554b;margin:0 0 4px}label.l b{font-weight:400;flex:none}label.l b.trop{color:#a3340b;font-weight:600}
+textarea,input[type=password]{width:100%;padding:11px 12px;border:0;border-radius:10px;background:#fffd;color:inherit;font:inherit;resize:none;field-sizing:content;min-height:48px}
+audio{width:100%;margin:0 0 16px}
+</style></head><body><main>
+<h1>Un son en français</h1>
+<label class="choix" id="deposer"><span>Choisir une vidéo en anglais</span><input type="file" id="fichier" accept="video/*,audio/*"></label>
+<p id="etat" role="status">Chargement…</p>
+<form id="cle" hidden><p><label for="jeton">Colle ta clé GitHub, la même que sur la page de contrôle.</label></p><p><input type="password" id="jeton" autocomplete="off" placeholder="github_pat_…"></p><button>Enregistrer la clé</button></form>
+<form id="relire" hidden><div id="lignes"></div><button id="faire">Faire la vidéo</button></form>
+<p><a href="./">Toute la page de contrôle</a></p>
+</main><script type="module">
+const $ = id => document.getElementById(id), R = 'https://api.github.com/repos/r655rkz7bt-stack/carrousels', CLE = 'jeton-carrousels', SUIVI = 'francais-attend';
+const dire = t => { $('etat').textContent = t; };
+let jeton = localStorage.getItem(CLE), attend = JSON.parse(localStorage.getItem(SUIVI) || 'null'), minuterie;
+const gh = async (chemin, methode = 'GET', corps, brut) => {
+  const r = await fetch(R + chemin, { method: methode, cache: 'no-store', body: corps && JSON.stringify(corps), headers: { Accept: brut ? 'application/vnd.github.raw+json' : 'application/vnd.github+json', ...jeton && { Authorization: 'Bearer ' + jeton } } });
+  if (!r.ok) throw Object.assign(Error(r.status === 401 ? 'La clé GitHub est refusée ou expirée.' : r.status === 403 ? 'GitHub refuse : la clé n’a pas le droit d’écrire, ou il y a trop de demandes.' : 'GitHub répond ' + r.status + '.'), { code: r.status });
+  return r.json();
+};
+const b64 = async blob => new Promise((ok, ko) => { const l = new FileReader(); l.onload = () => ok(l.result.split(',')[1]); l.onerror = () => ko(Error('Fichier illisible.')); l.readAsDataURL(blob); });
+const suivre = x => { attend = x; x ? localStorage.setItem(SUIVI, JSON.stringify(x)) : localStorage.removeItem(SUIVI); };
+
+// seulement le son de la vidéo, en WAV 16 bits stéréo : la vidéo reste sur le téléphone
+async function sonDe(f) {
+  const c = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(2, 44100, 44100);
+  let a; try { a = await c.decodeAudioData(await f.arrayBuffer()); } catch { throw Error('Le son de ce fichier est illisible. Enregistre la vidéo depuis TikTok, puis réessaie.'); }
+  if (a.duration > 180) throw Error('Ce son dure plus de 3 minutes. Choisis une vidéo plus courte.');
+  const n = a.length, g = a.getChannelData(0), d = a.getChannelData(Math.min(1, a.numberOfChannels - 1)), v = new DataView(new ArrayBuffer(44 + n * 4));
+  const mot = (i, s) => [...s].forEach((x, k) => v.setUint8(i + k, x.charCodeAt(0)));
+  mot(0, 'RIFF'); v.setUint32(4, 36 + n * 4, true); mot(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 2, true); v.setUint32(24, a.sampleRate, true); v.setUint32(28, a.sampleRate * 4, true); v.setUint16(32, 4, true); v.setUint16(34, 16, true); mot(36, 'data'); v.setUint32(40, n * 4, true);
+  for (let i = 0; i < n; i++) { v.setInt16(44 + i * 4, Math.max(-1, Math.min(1, g[i])) * 32767, true); v.setInt16(46 + i * 4, Math.max(-1, Math.min(1, d[i])) * 32767, true); }
+  return new Blob([v], { type: 'audio/wav' });
+}
+async function demander(x) {                       // ce fichier lance francais.yml
+  const contenu = await b64(new Blob([JSON.stringify(x, null, 1) + '\n']));
+  for (let essai = 0; ; essai++) {
+    const sha = await gh('/contents/francais/demande.json?ref=main').then(j => j.sha, e => { if (e.code !== 404) throw e; });
+    try { return await gh('/contents/francais/demande.json', 'PUT', { message: x.etape === 'video' ? 'Son en français : paroles relues' : 'Son en français : à traduire', content: contenu, branch: 'main', ...sha && { sha } }); }
+    catch (e) { if (e.code !== 409 || essai > 3) throw e; }
+  }
+}
+$('fichier').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  $('relire').hidden = true; $('deposer').hidden = true; clearTimeout(minuterie);
+  try {
+    dire('Je prends le son de la vidéo…'); const son = await sonDe(f), id = new Date().toISOString();
+    dire('J’envoie le son…');
+    const blob = await gh('/git/blobs', 'POST', { content: await b64(son), encoding: 'base64' });
+    const arbre = await gh('/git/trees', 'POST', { tree: [{ path: 'son.wav', mode: '100644', type: 'blob', sha: blob.sha }] });
+    const commit = await gh('/git/commits', 'POST', { message: 'Son à passer en français', tree: arbre.sha, parents: [] });
+    await gh('/git/refs/heads/francais', 'PATCH', { sha: commit.sha, force: true }).catch(e => { if (![404, 422].includes(e.code)) throw e; return gh('/git/refs', 'POST', { ref: 'refs/heads/francais', sha: commit.sha }); });
+    await demander({ etape: 'paroles', id }); suivre({ id, etape: 'paroles', le: Date.now() });
+  } catch (e) { dire(e.message); $('deposer').hidden = false; return; }
+  regarder();
+};
+function relire(p) {
+  $('lignes').replaceChildren(...p.lignes.map((l, i) => {
+    const e = document.createElement('label'), s = document.createElement('span'), a = document.createElement('i'), n = document.createElement('b'), t = document.createElement('textarea');
+    e.className = 'l'; a.lang = 'en'; a.textContent = l.en; t.rows = 1; t.maxLength = 110; t.value = l.fr;
+    const compte = () => { n.textContent = t.value.length > l.max ? 'un peu long' : ''; n.className = 'trop'; }; t.oninput = compte; compte();
+    s.append(a, n); e.append(s, t); return e;
+  }));
+  $('relire').hidden = false; $('faire').disabled = false; $('deposer').classList.add('alt'); $('deposer').firstElementChild.textContent = 'Choisir une autre vidéo';
+  dire('Relis et corrige les paroles. Une ligne vidée ne sera pas dite.');
+  $('relire').onsubmit = async ev => {
+    ev.preventDefault(); $('faire').disabled = true; dire('J’envoie tes paroles…');
+    try { await demander({ etape: 'video', id: p.id, lignes: [...$('lignes').querySelectorAll('textarea')].map(t => t.value.replace(/\s+/g, ' ').trim()) }); suivre({ id: p.id, etape: 'video', le: Date.now() }); $('relire').hidden = true; dire('C’est lancé. Tu recevras une notification quand la vidéo sera prête, dans 30 à 45 minutes. Tu peux fermer cette page.'); scrollTo(0, 0); }
+    catch (e) { dire(e.message); $('faire').disabled = false; }
+  };
+}
+async function regarder() {
+  clearTimeout(minuterie);
+  try {
+    const p = await gh('/contents/paroles.json?ref=francais', 'GET', null, true).catch(e => { if (e.code !== 404) throw e; });
+    $('deposer').hidden = false;
+    if (attend?.etape === 'paroles' && p?.id !== attend.id) {
+      const min = (Date.now() - attend.le) / 6e4;
+      if (min > 40) { suivre(null); return dire('La traduction n’a pas marché. Choisis la vidéo encore une fois.'); }
+      $('deposer').hidden = true; dire('J’écoute et je traduis les paroles. Compte une quinzaine de minutes : une notification te ramènera ici, tu peux fermer cette page.');
+      minuterie = setTimeout(regarder, 20000); return;
+    }
+    if (attend?.etape === 'video' && Date.now() - attend.le < 45 * 6e4) return dire('Ta vidéo se prépare. Une notification t’ouvrira la page pour l’enregistrer.');
+    if (p && p.lignes) return relire(p);
+    dire('Je garde son fond sonore et son rythme, je traduis les paroles, tu les relis, et je fais la vidéo.');
+  } catch (e) { dire(e.message); if (e.code === 401) demanderCle(); }
+}
+function demanderCle() {
+  $('cle').hidden = false; $('deposer').hidden = true;
+  $('cle').onsubmit = async ev => { ev.preventDefault(); jeton = $('jeton').value.trim(); try { await gh('/contents/meditations/reglages.json'); localStorage.setItem(CLE, jeton); $('cle').hidden = true; $('deposer').hidden = false; regarder(); } catch (e) { dire(e.message); } };
+}
+jeton ? regarder() : (dire(''), demanderCle());
+</script></body></html>

@@ -28,10 +28,7 @@ PARIS = ZoneInfo('Europe/Paris')
 FENETRE = timedelta(hours=3)
 SUJET = os.environ.get('NTFY_TOPIC', '').strip()
 # photos à texte, à magazine, à marque, à célébrité ou en montage que CLIP laisse passer (vues le 25 et le 26/12)
-A_ECARTER = {'4c8fbbcf01f1.jpg', '14bd86a91b57.jpg', '240badbb47f4.jpg', '2413cc8d7597.jpg', '288bd1b24b4d.jpg', '32cf195d0ead.jpg',
-             '4522a006f12e.jpg', '5b1642b98f90.jpg', '69e86389ab7e.jpg', '6d427c2a77e5.jpg', '7a78ece4d2e8.jpg',
-             '8dcc9eb9b9f8.jpg', 'IMG_2159.jpeg', 'IMG_2164.jpeg', 'IMG_2202.jpeg', 'b4f732ba0af1.jpg',
-             'ba4fc5ff8de2.jpg', 'd1b6e843ebe4.jpg', 'd3fd272f240c.jpg', 'ed6dd6e2f3f0.jpg', 'f0b837aebab5.jpg'}
+A_ECARTER = set(json.loads((MF / 'photos-ecartees.json').read_text()))
 PAGE = 'https://r655rkz7bt-stack.github.io/carrousels/poster.html?v='
 
 lire = lambda f, defaut: json.loads(f.read_text(encoding='utf-8')) if f.exists() else defaut
@@ -118,10 +115,11 @@ def choisir_photos(v, hasard=random):
     fs, E, LAB = empreintes(vs)
     F = textes(tok, ts, ['a photo of a stylish woman, her face visible', 'a photo of an object, a place or a building', 'a photo with words and captions written on it', 'a screenshot with text'])
     femme = E @ (F[0] - F[1])
-    interdit = set(np.argsort(-(E @ F[2:].T).max(1))[:len(fs) // 6].tolist()) | {i for i, f in enumerate(fs) if f in A_ECARTER or f in set(etat['photos_recentes'])}
+    interdit = set(np.argsort(-(E @ F[2:].T).max(1))[:len(fs) // 6].tolist()) | {i for i, f in enumerate(fs) if f in A_ECARTER}
+    deja = np.isin(fs, etat['photos_recentes'])          # celles de la dernière vidéo passent après les autres, sans être interdites : la banque est petite
     tours, vus = [], set()
     for mot, sens in zip(v['photos'], textes(tok, ts, v['photos'])):
-        s = E @ sens; s = (s - s.mean()) / s.std() + (.7 if 'woman' in mot else .15) * (femme - femme.mean()) / femme.std() + np.array([hasard.random() * .4 for _ in fs])
+        s = E @ sens; s = (s - s.mean()) / s.std() + (.7 if 'woman' in mot else .15) * (femme - femme.mean()) / femme.std() + np.array([hasard.random() * .4 for _ in fs]) - 3 * deja
         pris = []
         for i in map(int, np.argsort(-s)):
             if len(pris) == TOUR: break

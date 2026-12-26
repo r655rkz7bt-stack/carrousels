@@ -41,7 +41,7 @@ jobs:
             images/photos
       # Les horaires de GitHub (cron) arrivent souvent en retard : on installe une fois, puis on reste en marche
       # près de 6 h en regardant toutes les 2 min si une vidéo est à faire. Le cron ne sert qu'à relancer.
-      # Le studio micro ne sert plus que pour ses musiques (dossier musiques/) : les vidéos sont celles de manifestation/film.html.
+      # Le studio micro ne sert plus que pour ses musiques (dossier musiques/) : les vidéos sont les hypnoses de robot/manifestation.py.
       - uses: actions/checkout@v4
         with:
           repository: r655rkz7bt-stack/studio-micro
@@ -54,13 +54,11 @@ jobs:
           path: |
             ~/.cache/pip
             ~/.cache/huggingface
-            ~/.cache/ms-playwright
             ~/.cache/manifestation
           key: manifestation-qwen3-0.6b-clip-v1
       - run: |
           pip install -q --index-url https://download.pytorch.org/whl/cpu torch torchaudio
-          pip install -q qwen-tts playwright onnxruntime pillow numpy soundfile
-          python -m playwright install --with-deps chromium
+          pip install -q qwen-tts onnxruntime pillow numpy soundfile
           sudo apt-get install -y -qq ffmpeg sox > /dev/null
       - run: |
           git config user.name robot; git config user.email robot@users.noreply.github.com
@@ -74,9 +72,8 @@ jobs:
             if python robot/manifestation.py --verifier; then
               # l'extrait de la voix est chiffré dans le dépôt public ; la clé est le secret VOIX_CLE
               openssl enc -d -aes-256-cbc -pbkdf2 -in meditations/voix.enc -out /tmp/voix.wav -pass env:VOIX_CLE \
-                && openssl enc -d -aes-256-cbc -pbkdf2 -in meditations/debut.enc -out /tmp/debut.wav -pass env:VOIX_CLE \
                 && python robot/manifestation.py || true
-              rm -f /tmp/voix.wav /tmp/debut.wav
+              rm -f /tmp/voix.wav
               git add meditations/etat.json
               if ! git diff --cached --quiet; then
                 git commit -qm "Méditations : état"
@@ -92,13 +89,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           VOIX_CLE: ${{ secrets.VOIX_CLE }}
-          TIKTOK_MEDITATION: ${{ secrets.TIKTOK_MEDITATION }}
-          TIKTOK: ${{ secrets.TIKTOK }}
-          TIKTOK_C2: ${{ secrets.TIKTOK_C2 }}
-          TIKTOK_C3: ${{ secrets.TIKTOK_C3 }}
-          TIKTOK_CLIENT_KEY: ${{ secrets.TIKTOK_CLIENT_KEY }}
-          TIKTOK_CLIENT_SECRET: ${{ secrets.TIKTOK_CLIENT_SECRET }}
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
-          JETON_GITHUB: ${{ secrets.JETON_GITHUB }}
       - if: always()
-        run: rm -f /tmp/voix.wav /tmp/debut.wav
+        run: rm -f /tmp/voix.wav

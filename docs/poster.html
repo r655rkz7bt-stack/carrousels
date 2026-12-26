@@ -10,11 +10,17 @@ h1{font:30px/1.15 Main,sans-serif;margin:0 0 16px}
 video{display:block;width:min(100%,240px);aspect-ratio:9/16;margin:0 auto 20px;border-radius:10px;background:#ddd6ca;box-shadow:0 6px 24px #1d1a1626}
 button{display:block;width:100%;min-height:52px;margin:0 0 12px;border:0;border-radius:12px;background:#1d1a16;color:#fff;font:600 17px/1.2 inherit;font-family:inherit;cursor:pointer}
 button:disabled{opacity:.45}button:active{transform:scale(.98)}:focus-visible{outline:3px solid #1d1a16;outline-offset:3px}
-.alt{background:#fff;color:#1d1a16}#legende{background:#fffc;border-radius:12px;padding:14px;margin:0 0 14px;white-space:pre-wrap;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}
+.alt{background:#fff;color:#1d1a16}
+fieldset{border:0;margin:0 0 16px;padding:0}legend{padding:0;margin:0 0 8px}label{display:flex;align-items:center;gap:12px;min-height:48px;padding:0 14px;margin:0 0 8px;border-radius:12px;background:#fffc;cursor:pointer}input{width:20px;height:20px;margin:0;accent-color:#1d1a16}#legende{background:#fffc;border-radius:12px;padding:14px;margin:0 0 14px;white-space:pre-wrap;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}
 p{margin:0 0 12px}a{color:inherit}[hidden]{display:none}
 </style></head><body><main>
 <h1 id="titre">Vidéo à poster</h1>
 <video id="video" controls loop playsinline preload="metadata"></video>
+<fieldset id="sons" hidden><legend>Le son de la vidéo</legend>
+<label><input type="radio" name="son" value="0" checked>Voix et pluie</label>
+<label><input type="radio" name="son" value="1">Pluie seule, sans la voix</label>
+<label><input type="radio" name="son" value="-1">Aucun son, pour un son TikTok</label>
+</fieldset>
 <button id="enregistrer" disabled>Chargement de la vidéo</button>
 <button id="copier" class="alt" disabled>Copier la légende</button>
 <p id="etat" role="status"></p>
@@ -23,15 +29,24 @@ p{margin:0 0 12px}a{color:inherit}[hidden]{display:none}
 </main><script type="module">
 const $ = id => document.getElementById(id), v = new URLSearchParams(location.search).get('v') || '';
 const base = 'https://raw.githubusercontent.com/r655rkz7bt-stack/carrousels/videos/' + v;
+// les pistes de son d'un MP4, et le même MP4 où une seule reste : la boîte « trak » des autres devient « free », que les lecteurs ignorent
+const pistes = b => {
+  const d = new DataView(b), nom = p => String.fromCharCode(...new Uint8Array(b, p, 4)), out = [];
+  const boites = (p, fin, f) => { while (p + 8 <= fin) { let n = d.getUint32(p), t = 8; if (n === 1) { n = Number(d.getBigUint64(p + 8)); t = 16; } if (n < t) return; f(nom(p + 4), p, p + t, p + n); p += n; } };
+  boites(0, b.byteLength, (n, _, a, z) => n === 'moov' && boites(a, z, (n, trak, a, z) => n === 'trak' && boites(a, z, (n, _, a, z) => n === 'mdia' && boites(a, z, (n, _, a) => n === 'hdlr' && nom(a + 8) === 'soun' && out.push(trak)))));
+  return out;
+};
+const avecSon = (b, sons, k) => { b = b.slice(0); sons.forEach((p, i) => i !== k && new Uint8Array(b, p + 4, 4).set([102, 114, 101, 101])); return b; };
 const lire = async ext => { const r = await fetch(base + ext); if (!r.ok) throw Error(r.status); return r; };
 try {
-  if (!/^\d{4}-\d\d-\d\d-\d\dh\d\d$/.test(v)) throw Error('adresse');
+  if (!/^\d{4}-\d\d-\d\d-\d\dh\d\d(-en)?$/.test(v)) throw Error('adresse');
   const fiche = await (await lire('.json')).json();
   $('titre').textContent = fiche.titre; $('legende').textContent = fiche.legende; $('legende').hidden = false; $('copier').disabled = false;
   $('copier').onclick = async () => { try { await navigator.clipboard.writeText(fiche.legende); $('etat').textContent = 'Légende copiée.'; } catch { $('etat').textContent = 'Appuie longtemps sur la légende pour la copier.'; } };
   // la vidéo est chargée avant le bouton : iPhone refuse le partage s'il faut attendre après le toucher
-  const f = new File([await (await lire('.mp4')).blob()], `noir-de-jais-${v}.mp4`, { type: 'video/mp4' }), url = URL.createObjectURL(f);
-  $('video').src = url + '#t=0.05';
+  const mp4 = await (await lire('.mp4')).arrayBuffer(), sons = pistes(mp4); let f, url;
+  const choisir = k => { if (url) URL.revokeObjectURL(url); f = new File([sons.length > 1 ? avecSon(mp4, sons, k) : mp4], `noir-de-jais-${v}.mp4`, { type: 'video/mp4' }); url = URL.createObjectURL(f); $('video').src = url + '#t=0.05'; };
+  choisir(0); $('sons').hidden = sons.length < 2; $('sons').onchange = e => choisir(+e.target.value);
   $('enregistrer').disabled = false; $('enregistrer').textContent = 'Enregistrer la vidéo';
   $('enregistrer').onclick = async () => {
     if (navigator.canShare?.({ files: [f] })) {

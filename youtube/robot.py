@@ -68,6 +68,7 @@ def voix(textes):
                 if prises[-1][0] > .995: break
             note, y, dit = max(prises, key=lambda x: x[0])
             if note < .995: print(f'À réécouter ({note:.2f}, {len(y) / SR:.1f} s) : « {t} » entendu « {dit.strip()} »', flush=True)
+            if note < .6: raise RuntimeError(f'voix inaudible : « {t} »')          # vu le 26/12 : le moteur peut ne sortir que du bruit ; un nouveau lancement suffit
             f = mf.TMP / f'voix{k:03d}.wav'; sf.write(f, y, SR); out.append((f, len(y) / SR))
         nav.close()
     return out

@@ -3,12 +3,14 @@
 À chaque créneau de meditations/reglages.json, il prend le texte suivant de manifestation/hypnoses.json et fabrique une vidéo d'environ une minute,
 sans intro, sur le modèle de l'hypnose en anglais d'Etienne : une photo toutes les 0,133 s en bande sur le papier du site, la phrase en blanc au centre,
 noirdejais.com au-dessus, une voix de femme (Qwen3-TTS, extrait chiffré meditations/voix-hypnose.enc) et une vraie pluie très basse, sans musique.
+Aux heures de reglages-c2.json (« hypnose »), la même chose en anglais (demande du 26/12) : textes de manifestation/hypnoses-en.json, voix anglaise du site,
+et deux pistes de son dans le MP4 (voix et pluie, pluie seule) : poster.html exporte l'une, l'autre ou aucune.
 Etienne poste à la main : la vidéo va sur la branche « videos », et une notification ouvre docs/poster.html pour l'enregistrer et copier la légende.
 
 python robot/manifestation.py --verifier   : dit seulement s'il y a un créneau à faire
-python robot/manifestation.py --essai N     : fabrique la vidéo du texte N dans /tmp/manifestation.mp4, sans rien envoyer
+python robot/manifestation.py --essai N [en] : fabrique la vidéo du texte N dans /tmp/manifestation.mp4, sans rien envoyer
 """
-import difflib, json, os, random, re, subprocess, sys, textwrap, time, unicodedata, urllib.request
+import difflib, importlib.util, json, os, random, re, subprocess, sys, textwrap, time, unicodedata, urllib.request
 from datetime import datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -34,7 +36,7 @@ PAGE = 'https://r655rkz7bt-stack.github.io/carrousels/poster.html?v='
 lire = lambda f, defaut: json.loads(f.read_text(encoding='utf-8')) if f.exists() else defaut
 reg, etat = lire(M / 'reglages.json', {}), lire(M / 'etat.json', {})
 etat.setdefault('suivant', 0); etat.setdefault('faites', []); etat.setdefault('essais', {})
-etat.setdefault('hypnose_suivant', 0); etat.setdefault('photos_recentes', [])
+etat.setdefault('hypnose_suivant', 0); etat.setdefault('anglais_suivant', 0); etat.setdefault('photos_recentes', [])
 ecrire_etat = lambda: (M / 'etat.json').write_text(json.dumps(etat, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
 
 
@@ -51,16 +53,18 @@ def defauts(v):
     if not v.get('legende'): d.append('legende manquante')
     return d
 
-def signer(v):
+ANGLAIS = 'c2'          # le compte des hypnoses en anglais
+
+def signer(v, compte='meditation'):
     """La légende porte le tigre (plan des Irréalistes, 23/12)."""
-    return {**v, 'legende': v['legende'].replace(' #', " C'est décidé 🐅 #", 1)}
+    return {**v, 'legende': v['legende'].replace(' #', " It's decided 🐅 #" if compte == ANGLAIS else " C'est décidé 🐅 #", 1)}
 
 def du_jour(t, compte):
     """Le texte écrit pour ce créneau précis (manifestation/dates.json), s'il est bon. La banque reprend ensuite où elle en était."""
     v = lire(MF / 'dates.json', {}).get(f'{t:%F %H:%M}') if compte == 'meditation' else None
     return v if v and not defauts(v) else None
 
-def banque(): return lire(MF / 'hypnoses.json', {'videos': []})['videos']
+def banque(compte='meditation'): return lire(MF / ('hypnoses-en.json' if compte == ANGLAIS else 'hypnoses.json'), {'videos': []})['videos']
 
 
 # ---------- CLIP : le sens des photos ----------
@@ -161,6 +165,12 @@ def voix(phrases):
         f = TMP / f'voix{k:02d}.wav'; sf.write(f, y, s); out.append((f, len(y) / s))
     return out
 
+def voix_anglaise(phrases):
+    """La voix anglaise du site, comme pour les vidéos YouTube. Chargé par son chemin : « import robot » lancerait robot/robot.py."""
+    spec = importlib.util.spec_from_file_location('youtube_robot', RACINE / 'youtube/robot.py')
+    yt = importlib.util.module_from_spec(spec); spec.loader.exec_module(yt)
+    return yt.voix(phrases)
+
 def chute(y, sr):
     """Note des 0,35 dernières secondes parlées / note moyenne de la phrase : plus c'est bas, plus la phrase descend à la fin."""
     import librosa
@@ -217,9 +227,9 @@ def pose(sons):
         x, sr = sf.read(f); e = np.sqrt(np.convolve(x ** 2, np.ones(sr // 50) / (sr // 50), 'same'))
         sf.write(f, np.clip(x * 10 ** (VOIX_DB / 20) / np.sqrt((x[e > e.max() * .1] ** 2).mean()), -1, 1), sr)
 
-def fabriquer(v, sortie):
+def fabriquer(v, sortie, anglais=False):
     TMP.mkdir(parents=True, exist_ok=True)
-    sons = [(f, serrer(f)) for f, _ in voix(v['phrases'])]; pose(sons)
+    sons = [(f, serrer(f)) for f, _ in (voix_anglaise if anglais else voix)(v['phrases'])]; pose(sons)
     pas = [round((d + .55) * 30 / PAS) for _, d in sons]                   # photos par phrase : la voix, puis un souffle
     for _ in range(8):
         tours = choisir_photos(v); suite = [(j, t[q % len(t)]) for j, t in enumerate(tours) for q in range(pas[j])]
@@ -237,9 +247,9 @@ def fabriquer(v, sortie):
         args += ['-i', str(f)]; ms = int(t * 1000); t += pas[k] * PAS / 30
         filtres.append(f'[{k + 1}:a]aresample=48000,aformat=channel_layouts=stereo,adelay={ms}|{ms}[a{k}]')
     n = len(sons); args += ['-ss', str(random.randint(0, 900)), '-i', str(PLUIE)]
-    filtres.append(f'[{n + 1}:a]aresample=48000,aformat=channel_layouts=stereo,atrim=0:{fin:.3f},asetpts=PTS-STARTPTS,volume={VOIX_DB - SOUS_LA_VOIX - PLUIE_DB:.1f}dB[a{n}]')     # sans fondu : la vidéo tourne en boucle
+    filtres.append(f'[{n + 1}:a]aresample=48000,aformat=channel_layouts=stereo,atrim=0:{fin:.3f},asetpts=PTS-STARTPTS,volume={VOIX_DB - SOUS_LA_VOIX - PLUIE_DB:.1f}dB' + (f',asplit[a{n}],volume=9dB[pluie]' if anglais else f'[a{n}]'))     # sans fondu : la vidéo tourne en boucle ; la pluie seule est plus forte, il n'y a plus de voix à laisser passer
     filtres.append(''.join(f'[a{k}]' for k in range(n + 1)) + f'amix=inputs={n + 1}:normalize=0,apad,atrim=0:{fin:.3f},alimiter=limit=.9:level=0[son]')
-    args += ['-filter_complex', ';'.join(filtres), '-map', '0:v', '-map', '[son]', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '23',
+    args += ['-filter_complex', ';'.join(filtres), '-map', '0:v', '-map', '[son]', *(['-map', '[pluie]', '-disposition:a', 'default'] if anglais else []), '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '23',
              '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-movflags', '+faststart', str(sortie)]
     ff = subprocess.Popen(args, stdin=subprocess.PIPE)
     for j, nom in suite:
@@ -264,71 +274,82 @@ def demande(maintenant):
     """« Générer maintenant » (onglet Banque) : le moment de la demande et le n° du texte, si elle n'est pas encore faite."""
     d = lire(M / 'maintenant.json', {})
     if not d.get('le'): return None, None
+    # « langue » : « en » pour une hypnose en anglais
     t = datetime.fromisoformat(d['le'].replace('Z', '+00:00')).astimezone(PARIS)
     if not (t - timedelta(minutes=5) <= maintenant < t + FENETRE) or t.isoformat() in {f['creneau'] for f in etat['faites']}: return None, None
     return t, d.get('texte')
 
 def creneau(maintenant):
-    """(moment, compte, clé) de la vidéo à faire maintenant, ou None. Les comptes des carrousels ont aussi la leur chaque jour (22/12)."""
+    """(moment, compte, clé) de la vidéo à faire maintenant, ou None."""
     d = demande(maintenant)[0]
-    if d: return d, 'meditation', d.isoformat()
-    if reg.get('pause'): return None
+    if d: return d, ANGLAIS if lire(M / 'maintenant.json', {}).get('langue') == 'en' else 'meditation', d.isoformat()
     faits = {f['creneau'] for f in etat['faites']}
-    for hm, compte in sorted([(h, 'meditation') for h in reg.get('heures', [])] + [(h, c) for c, h in reg.get('carrousels', {}).items()]):
+    for hm, compte in [(h, 'meditation') for h in sorted(reg.get('heures', [])) if not reg.get('pause')] + [(h, ANGLAIS) for h in sorted(lire(RACINE / 'reglages-c2.json', {}).get('hypnose', []))]:     # le français passe d'abord
         h, m = map(int, hm.split(':'))
         t = maintenant.replace(hour=h, minute=m, second=0, microsecond=0)
         cle = t.isoformat() + ('' if compte == 'meditation' else '|' + compte)
         if t - timedelta(minutes=60) <= maintenant < t + FENETRE and cle not in faits: return t, compte, cle   # commencée 1 h avant : la vidéo met ~35 min (6 prises de voix)
     return None
 
-NOMS = {'meditation': 'compte des méditations', 'carrousels': 'compte @noirjais', 'c2': 'compte Carrousels 2', 'c3': 'compte Carrousels 3'}
+def a_prevenir(maintenant):
+    """Les vidéos prêtes dont l'heure est venue et dont la notification n'est pas partie."""
+    return [f for f in etat['faites'] if f.get('a_prevenir') and datetime.fromisoformat(f['creneau'].split('|')[0]) <= maintenant]
 
-def prochain():
+def prevenir_pretes():
+    import tiktok
+    for f in a_prevenir(datetime.now(PARIS)):
+        tiktok.prevenir(SUJET, 'Manifestation à poster', f'« {f["titre"]} » est prête. Touche pour enregistrer la vidéo et copier la légende. Dans TikTok, coche « contenu généré par IA ».', PAGE + f['fichier'], compte=f['compte'])
+        del f['a_prevenir']; ecrire_etat()
+
+def prochain(compte='meditation'):
     """Le prochain texte bon de la banque (les textes qui ne respectent pas les règles sont sautés)."""
-    vs = banque()
-    faits = {f['hypnose'] - 1 for f in etat['faites'] if f.get('hypnose') and f.get('statut') != 'erreur'}   # un texte déjà fait avec « Générer maintenant » ne repasse pas
-    while etat['hypnose_suivant'] < len(vs) and (defauts(vs[etat['hypnose_suivant']]) or etat['hypnose_suivant'] in faits): etat['hypnose_suivant'] += 1
-    return (etat['hypnose_suivant'], vs[etat['hypnose_suivant']]) if etat['hypnose_suivant'] < len(vs) else (None, None)
+    vs, cle = banque(compte), 'anglais' if compte == ANGLAIS else 'hypnose'
+    faits = {f[cle] - 1 for f in etat['faites'] if f.get(cle) and f.get('statut') != 'erreur'}   # un texte déjà fait avec « Générer maintenant » ne repasse pas
+    s = cle + '_suivant'
+    while etat[s] < len(vs) and (defauts(vs[etat[s]]) or etat[s] in faits): etat[s] += 1
+    return (etat[s], vs[etat[s]]) if etat[s] < len(vs) else (None, None)
 
 def tour():
     import tiktok
+    prevenir_pretes()
     c = creneau(datetime.now(PARIS))
     if not c: print('Pas de vidéo à faire maintenant.'); return
     t, compte, k = c
     d, n = demande(datetime.now(PARIS))
-    vs = banque()
+    vs, anglais = banque(compte), compte == ANGLAIS
     if d and isinstance(n, int) and 0 <= n < len(vs) and not defauts(vs[n]): v = vs[n]
     elif not d and du_jour(t, compte): n, v = -1, du_jour(t, compte)          # n = -1 : pas un texte de la banque
-    else: n, v = prochain()
+    else: n, v = prochain(compte)
     if v is None:
         etat['faites'].append({'creneau': k, 'compte': compte, 'statut': 'reserve_vide'}); ecrire_etat()
-        tiktok.prevenir(SUJET, 'Manifestation : banque vide', 'Tous les textes de la banque sont faits. Colle de nouveaux textes dans l’onglet Banque.', compte=compte); return
-    v = signer(v)
+        tiktok.prevenir(SUJET, 'Manifestation : banque vide', 'Tous les textes en anglais sont faits. Demande-en d’autres à Claude.' if anglais else 'Tous les textes de la banque sont faits. Colle de nouveaux textes dans l’onglet Banque.', compte=compte); return
+    v = signer(v, compte)
     try:
-        mp4, photos, _ = fabriquer(v, Path('/tmp/manifestation.mp4'))
-        nom = f'{t:%Y-%m-%d-%Hh%M}'; deposer(mp4, nom, v)
+        mp4, photos, _ = fabriquer(v, Path('/tmp/manifestation.mp4'), anglais)
+        nom = f'{t:%Y-%m-%d-%Hh%M}' + '-en' * anglais; deposer(mp4, nom, v)
     except Exception as e:
         etat['essais'][k] = etat['essais'].get(k, 0) + 1
         if etat['essais'][k] >= 3:
             etat['faites'].append({'creneau': k, 'compte': compte, 'titre': v['titre'], 'statut': 'erreur', 'erreur': str(e)[:300]})
             tiktok.prevenir(SUJET, 'Manifestation ratée', f'« {v["titre"]} » : {e}'[:500], compte=compte)
         ecrire_etat(); raise
-    etat['faites'].append({'creneau': k, 'compte': compte, 'hypnose': n + 1, 'titre': v['titre'], 'legende': v['legende'], 'fichier': nom, 'statut': 'pret'})
-    if n == etat['hypnose_suivant']: etat['hypnose_suivant'] += 1
+    etat['faites'].append({'creneau': k, 'compte': compte, 'anglais' if anglais else 'hypnose': n + 1, 'titre': v['titre'], 'legende': v['legende'], 'fichier': nom, 'statut': 'pret', 'a_prevenir': True})
+    s = 'anglais_suivant' if anglais else 'hypnose_suivant'
+    if n == etat[s]: etat[s] += 1
     etat['essais'].pop(k, None)
     etat['photos_recentes'] = photos          # mises de côté pour la vidéo suivante
     ecrire_etat()
-    if t > datetime.now(PARIS): time.sleep((t - datetime.now(PARIS)).total_seconds())      # prête en avance : la notification attend l'heure du créneau
-    tiktok.prevenir(SUJET, 'Manifestation à poster', f'« {v["titre"]} » est prête. Touche pour enregistrer la vidéo et copier la légende. Dans TikTok, coche « contenu généré par IA ».', PAGE + nom, compte=compte)
+    prevenir_pretes()          # prête en avance : la notification part à l'heure du créneau, au passage suivant du robot, qui peut fabriquer l'autre langue en attendant
 
 
 if __name__ == '__main__':
     if '--verifier' in sys.argv:
-        a_faire = bool(creneau(datetime.now(PARIS)))
+        a_faire = bool(creneau(datetime.now(PARIS)) or a_prevenir(datetime.now(PARIS)))
         print('À faire.' if a_faire else 'Rien à faire.'); sys.exit(0 if a_faire else 1)
     elif '--essai' in sys.argv:
-        v = banque()[int(sys.argv[sys.argv.index('--essai') + 1])]
+        anglais = 'en' in sys.argv; compte = ANGLAIS if anglais else 'meditation'
+        v = banque(compte)[int(sys.argv[sys.argv.index('--essai') + 1])]
         print(defauts(v) or 'texte bon')
-        v = signer(v)
-        print(fabriquer(v, Path('/tmp/manifestation.mp4'))[1:])
+        v = signer(v, compte)
+        print(fabriquer(v, Path('/tmp/manifestation.mp4'), anglais)[1:])
     else: tour()

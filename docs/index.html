@@ -507,7 +507,7 @@ function defautsTexte(v) {
   const d = [], L = v?.phrases || [];
   if (!v || typeof v !== 'object') return ['pas un texte'];
   if (!v.titre) d.push('titre manquant');
-  if (L.length < 2 || L.length > 12) d.push('2 à 12 phrases');
+  if (L.length < 2 || L.length > 30) d.push('2 à 30 phrases');
   if (L.some(l => l.length < 1 || l.length > 48)) d.push('une phrase a plus de 48 caractères');
   if ((v.photos || []).length !== L.length) d.push('photos : une description par phrase');
   if (!v.legende) d.push('légende manquante');
@@ -535,7 +535,7 @@ function vueStudio() {
   // le robot voit ce fichier en moins de 2 min s'il tourne, sinon ce fichier le lance (meditation.yml)
   const generer = (i, btn) => agir(btn, async () => {
     await ecrire('Manifestation : générer maintenant', [fichier('meditations/maintenant.json', { texte: i, le: new Date().toISOString() })]);
-    say('C’est lancé. Tu recevras une notification avec la vidéo dans 15 à 30 minutes.', 8000);
+    say('C’est lancé. Tu recevras une notification avec la vidéo dans 30 à 45 minutes.', 8000);
   });
   return [h('h2', {}, 'Banque de textes'),
     h('p', { class: 'soft' }, `Les textes des hypnoses. Pour en ajouter, colle ici du JSON avec titre, phrases, photos et legende. Le robot prend les textes dans l’ordre, un par créneau des méditations (Réglages). ${Math.max(0, med.banque.length - deb)} textes à venir.`),

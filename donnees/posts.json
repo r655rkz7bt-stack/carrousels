@@ -1285,7 +1285,7 @@
     "commentaires": 0,
     "partages": 0
    },
-   "maj": "2026-12-26T10:25:31.893748+01:00",
+   "maj": "2026-12-26T16:54:37.956640+01:00",
    "24": {
     "vues": 788,
     "likes": 15,
@@ -1523,7 +1523,7 @@
     "commentaires": 0,
     "partages": 0
    },
-   "maj": "2026-12-26T14:28:03.073710+01:00",
+   "maj": "2026-12-26T16:54:37.956640+01:00",
    "24": {
     "vues": 747,
     "likes": 42,
@@ -1533,6 +1533,12 @@
    "72": {
     "vues": 757,
     "likes": 42,
+    "commentaires": 0,
+    "partages": 0
+   },
+   "168": {
+    "vues": 759,
+    "likes": 41,
     "commentaires": 0,
     "partages": 0
    }
@@ -4104,12 +4110,12 @@
   "jour_semaine": "mercredi",
   "stats": {
    "dernier": {
-    "vues": 750,
+    "vues": 751,
     "likes": 92,
     "commentaires": 0,
     "partages": 2
    },
-   "maj": "2026-12-26T10:25:31.893748+01:00",
+   "maj": "2026-12-26T16:54:37.956640+01:00",
    "24": {
     "vues": 741,
     "likes": 92,
@@ -4592,12 +4598,12 @@
   "jour_semaine": "jeudi",
   "stats": {
    "dernier": {
-    "vues": 770,
+    "vues": 772,
     "likes": 56,
     "commentaires": 0,
     "partages": 1
    },
-   "maj": "2026-12-26T10:25:31.893748+01:00",
+   "maj": "2026-12-26T16:54:37.956640+01:00",
    "24": {
     "vues": 761,
     "likes": 56,
@@ -4728,12 +4734,12 @@
   "jour_semaine": "jeudi",
   "stats": {
    "dernier": {
-    "vues": 777,
+    "vues": 783,
     "likes": 73,
     "commentaires": 0,
     "partages": 0
    },
-   "maj": "2026-12-26T10:25:31.893748+01:00",
+   "maj": "2026-12-26T16:54:37.956640+01:00",
    "24": {
     "vues": 773,
     "likes": 73,
@@ -4932,12 +4938,18 @@
   "jour_semaine": "vendredi",
   "stats": {
    "dernier": {
-    "vues": 764,
+    "vues": 780,
     "likes": 95,
     "commentaires": 0,
     "partages": 0
    },
-   "maj": "2026-12-26T10:25:31.893748+01:00"
+   "maj": "2026-12-26T16:54:37.956640+01:00",
+   "24": {
+    "vues": 780,
+    "likes": 95,
+    "commentaires": 0,
+    "partages": 0
+   }
   }
  },
  {
@@ -5229,7 +5241,15 @@
   "publie_le": "2026-12-26T15:53:07.121144+01:00",
   "heure": 15,
   "jour_semaine": "samedi",
-  "stats": {}
+  "stats": {
+   "dernier": {
+    "vues": 534,
+    "likes": 80,
+    "commentaires": 0,
+    "partages": 2
+   },
+   "maj": "2026-12-26T16:54:37.956640+01:00"
+  }
  },
  {
   "id": "261226-04-2664",

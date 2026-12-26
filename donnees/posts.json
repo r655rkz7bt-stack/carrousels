@@ -5081,7 +5081,15 @@
   "publie_le": "2026-12-26T10:25:31.893748+01:00",
   "heure": 10,
   "jour_semaine": "samedi",
-  "stats": {}
+  "stats": {
+   "dernier": {
+    "vues": 718,
+    "likes": 122,
+    "commentaires": 0,
+    "partages": 1
+   },
+   "maj": "2026-12-26T11:27:21.943427+01:00"
+  }
  },
  {
   "id": "261226-02-512b",

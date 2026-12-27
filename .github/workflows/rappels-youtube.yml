@@ -1,0 +1,20 @@
+name: Rappels YouTube
+on:
+  schedule:
+    - cron: '23 4,8,16,21 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['youtube/rythme.json', 'youtube/rappels.py']
+permissions:
+  contents: read
+jobs:
+  rappeler:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: youtube
+      - run: python3 youtube/rappels.py --verifier && python3 youtube/rappels.py
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}

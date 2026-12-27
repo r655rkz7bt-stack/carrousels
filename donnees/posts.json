@@ -5720,7 +5720,7 @@
   "jour": "2026-12-27",
   "n": 4,
   "creneau": "2026-12-27T21:51:00+01:00",
-  "etat": "attente",
+  "etat": "publie",
   "phrase": "\"what if im not ready?\" what if you are.",
   "groupe": "TikTok",
   "mots": 9,
@@ -5755,7 +5755,16 @@
   },
   "modele_legende": "your jais already lives like this.",
   "legende": "your jais already lives like this.\n\n#jais #manifestation #quotes #aesthetic #tiger",
-  "images": 7
+  "images": 7,
+  "tiktok": {
+   "id": "p_inbox_url~v2.7724089352054982678",
+   "statut": "envoi",
+   "le": "2026-12-27T21:52:48.590507+01:00"
+  },
+  "publie_le": "2026-12-27T21:52:48.590507+01:00",
+  "heure": 21,
+  "jour_semaine": "dimanche",
+  "stats": {}
  },
  {
   "id": "261228-01-abcc",

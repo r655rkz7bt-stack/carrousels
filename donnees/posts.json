@@ -1959,7 +1959,7 @@
     "commentaires": 0,
     "partages": 1
    },
-   "maj": "2026-12-27T13:03:03.960211+01:00",
+   "maj": "2026-12-27T19:07:12.335733+01:00",
    "24": {
     "vues": 833,
     "likes": 103,
@@ -2620,7 +2620,7 @@
     "commentaires": 0,
     "partages": 1
    },
-   "maj": "2026-12-27T16:44:35.226296+01:00",
+   "maj": "2026-12-27T19:07:12.335733+01:00",
    "24": {
     "vues": 810,
     "likes": 33,
@@ -2630,6 +2630,12 @@
    "72": {
     "vues": 810,
     "likes": 33,
+    "commentaires": 0,
+    "partages": 1
+   },
+   "168": {
+    "vues": 813,
+    "likes": 34,
     "commentaires": 0,
     "partages": 1
    }
@@ -4584,12 +4590,12 @@
   "jour_semaine": "jeudi",
   "stats": {
    "dernier": {
-    "vues": 787,
+    "vues": 789,
     "likes": 97,
     "commentaires": 0,
     "partages": 1
    },
-   "maj": "2026-12-27T13:03:03.960211+01:00",
+   "maj": "2026-12-27T19:07:12.335733+01:00",
    "24": {
     "vues": 756,
     "likes": 97,
@@ -4732,14 +4738,20 @@
   "jour_semaine": "jeudi",
   "stats": {
    "dernier": {
-    "vues": 766,
+    "vues": 768,
     "likes": 95,
     "commentaires": 0,
     "partages": 1
    },
-   "maj": "2026-12-27T14:53:07.102698+01:00",
+   "maj": "2026-12-27T19:07:12.335733+01:00",
    "24": {
     "vues": 759,
+    "likes": 95,
+    "commentaires": 0,
+    "partages": 1
+   },
+   "72": {
+    "vues": 768,
     "likes": 95,
     "commentaires": 0,
     "partages": 1
@@ -5264,7 +5276,7 @@
     "commentaires": 0,
     "partages": 2
    },
-   "maj": "2026-12-27T13:03:03.960211+01:00",
+   "maj": "2026-12-27T19:07:12.335733+01:00",
    "24": {
     "vues": 743,
     "likes": 40,

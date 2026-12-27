@@ -1,8 +1,8 @@
 {
- "pause": true,
+ "pause": false,
  "heures": [
-  "18:30",
-  "21:30"
+  "13:30",
+  "17:30"
  ],
  "carrousels": {}
 }

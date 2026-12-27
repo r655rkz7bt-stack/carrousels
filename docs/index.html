@@ -712,6 +712,6 @@ if (code) { history.replaceState(null, '', RETOUR + (test ? '?api=' + encodeURIC
 else if (retour.get('error')) say(((retour.get('state') || '').startsWith('tiktok') ? 'TikTok' : 'Meta') + ' a annulé la connexion : ' + (retour.get('error_description') || retour.get('error')), 9000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && !occupe && !$('dlg').open && !['reglages', 'studio', 'hypnose', 'youtube'].includes(tab) && !sel.size) charger(); });
 if (retour.has('hypnose')) { tab = 'hypnose'; $('etat').textContent = ''; $('vue').replaceChildren(...vueHypnose(true)); }   // ouverte par la notification : l'export seul, sans attendre le reste
-else charger();
+else { if (retour.has('youtube')) tab = 'youtube'; charger(); }   // ?youtube : ouverte par les rappels YouTube
 }
 </script></body></html>

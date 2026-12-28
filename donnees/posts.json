@@ -6029,7 +6029,7 @@
   "jour": "2026-12-28",
   "n": 3,
   "creneau": "2026-12-28T19:05:00+01:00",
-  "etat": "attente",
+  "etat": "publie",
   "phrase": "don't waste your potential.",
   "groupe": "TikTok",
   "mots": 4,
@@ -6064,7 +6064,16 @@
   },
   "modele_legende": "for the unrealistic ones 🐅",
   "legende": "for the unrealistic ones 🐅\n\n#jais #manifestation #quotes #aesthetic #tiger",
-  "images": 7
+  "images": 7,
+  "tiktok": {
+   "id": "p_inbox_url~v2.7724418005521860630",
+   "statut": "envoi",
+   "le": "2026-12-28T19:07:00.156800+01:00"
+  },
+  "publie_le": "2026-12-28T19:07:00.156800+01:00",
+  "heure": 19,
+  "jour_semaine": "lundi",
+  "stats": {}
  },
  {
   "id": "261228-05-c614",

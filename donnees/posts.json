@@ -4143,7 +4143,7 @@
     "commentaires": 0,
     "partages": 1
    },
-   "maj": "2026-12-29T20:07:25.758899+01:00",
+   "maj": "2026-12-29T22:24:12.078639+01:00",
    "24": {
     "vues": 716,
     "likes": 57,
@@ -4152,6 +4152,12 @@
    },
    "72": {
     "vues": 724,
+    "likes": 57,
+    "commentaires": 0,
+    "partages": 1
+   },
+   "168": {
+    "vues": 726,
     "likes": 57,
     "commentaires": 0,
     "partages": 1
@@ -6224,12 +6230,18 @@
   "jour_semaine": "lundi",
   "stats": {
    "dernier": {
-    "vues": 727,
+    "vues": 736,
     "likes": 103,
     "commentaires": 0,
     "partages": 1
    },
-   "maj": "2026-12-29T18:11:45.566639+01:00"
+   "maj": "2026-12-29T22:24:12.078639+01:00",
+   "24": {
+    "vues": 736,
+    "likes": 103,
+    "commentaires": 0,
+    "partages": 1
+   }
   }
  },
  {

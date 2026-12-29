@@ -1,4 +1,5 @@
 {
  "par_jour": 2,
- "pause": true
+ "annotes": [0, 1],
+ "pause": false
 }

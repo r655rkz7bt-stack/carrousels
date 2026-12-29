@@ -197,7 +197,7 @@ function carteMed(m) {
     st === 'pret' ? h('div', { class: 'row' }, h('a', { class: 'btn', href: 'poster.html?v=' + m.fait.fichier }, 'Enregistrer la vidéo')) : '');
 }
 // Frise (choix d'Etienne 22/12, version A) : une ligne par compte, aujourd'hui et demain de 8 h à minuit
-const LIGNES = { carrousels: ['@noirjais', '#c0392b'], meditations: ['@manifestyourjais', '#7d3cba'], c2: ['Anglais', '#2a6fb0'] };
+const LIGNES = { carrousels: ['@noirjais', '#c0392b'], meditations: ['@manifestyourjais', '#7d3cba'], c2: ['Anglais', '#2a6fb0'], c3: ['Compte neuf', '#2e8b57'] };
 let regHypnose = { hypnose: [] };   // reglages-c2.json : heures des notifications qui ouvrent l'export des hypnoses en anglais (?hypnose)
 function frise(avenir, meds) {
   const W = 64, X = 130, jours = [0, 1].map(d => { const x = new Date(); x.setDate(x.getDate() + d); return jourDe(x); });
@@ -456,8 +456,9 @@ function vueHypnose(seule) {
 // ---------- Comptes : une fenêtre par compte, jamais mélangés ----------
 // noms TikTok donnés par Etienne (tous s'affichent « Jais ») ; c2 et c3 : comptes de carrousels en plus, TikTok seul
 // 22/12 (Etienne) : c2 = compte Hypnose (vidéos exportées à la main, robot des carrousels en pause) ; c3 arrêté (0 vue, sans doute shadowban)
-const COMPTES = { carrousels: 'noirjais', meditations: 'manifestyourjais', c2: '' }, EN_PLUS = ['c2'];
-const TITRES = { carrousels: 'Carrousels', meditations: 'Méditations', c2: 'Hypnose' };
+// 29/12 (Etienne) : c3 repris par un compte neuf, pour l'essai « La liste » (photos annotées, robot/annotes.json)
+const COMPTES = { carrousels: 'noirjais', meditations: 'manifestyourjais', c2: '', c3: '' }, EN_PLUS = ['c2', 'c3'];
+const TITRES = { carrousels: 'Carrousels', meditations: 'Méditations', c2: 'Hypnose', c3: 'Compte neuf' };
 const nomCompte = f => COMPTES[f] ? '@' + COMPTES[f] : 'le compte « ' + TITRES[f] + ' »';
 let fenetre = 'carrousels';
 const autoriser = (f, scope) => { const st = { carrousels: 'tiktok-', meditations: 'tiktok-med-' }[f] || `tiktok-${f}-`; mem.set('etat-tiktok', st + crypto.randomUUID());
@@ -472,8 +473,8 @@ function vueComptes() {
   const e = plus ? extra[fenetre]?.etat || {} : etat, tk = e.tiktok || {}, cx = connexionIG.compte === role ? connexionIG : null;
   const onglet = f => h('button', { class: fenetre === f ? '' : 'alt', style: 'flex:1 1 40%', onclick: () => { fenetre = f; dessiner(); } }, TITRES[f]);
   const out = [h('div', { class: 'row', style: 'margin-top:20px;flex-wrap:wrap' }, ...Object.keys(TITRES).map(onglet)),
-    h('h2', {}, m ? 'Compte des méditations' : 'Compte des carrousels' + (plus ? ' ' + fenetre.slice(1) : '')),
-    h('p', {}, 'TikTok : ', h('b', {}, nomCompte(fenetre)), m ? ' : une notification avec la vidéo à poster à chaque heure choisie.' : plus ? ' reçoit ses propres carrousels en brouillon, dans le même style, 2 par jour au départ.' : ' reçoit chaque carrousel en brouillon : choisis un son et publie.')];
+    h('h2', {}, m ? 'Compte des méditations' : plus ? TITRES[fenetre] : 'Compte des carrousels'),
+    h('p', {}, 'TikTok : ', h('b', {}, nomCompte(fenetre)), m ? ' : une notification avec la vidéo à poster à chaque heure choisie.' : plus ? fenetre === 'c3' ? ' reçoit les carrousels de l’essai « La liste » en brouillon, 2 par jour.' : ' reçoit ses propres carrousels en brouillon, 2 par jour au départ.' : ' reçoit chaque carrousel en brouillon : choisis un son et publie.')];
   if (!etat.tiktok?.cle_app) return [...out, h('p', { class: 'soft' }, 'Pas encore prêt : ajoute les secrets TIKTOK_CLIENT_KEY et TIKTOK_CLIENT_SECRET dans le dépôt.')];
   if (cx) out.push(h('p', { class: 'soft' }, 'Dernière connexion : ' + cx.message));
   if (m) { const f = (med.etat.faites || []).slice(-1)[0]; if (f) out.push(h('p', { class: 'soft' }, `Dernière méditation : « ${f.titre || ''} », ${MED[f.statut] || f.statut}.`)); }

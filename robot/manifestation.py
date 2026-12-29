@@ -5,8 +5,8 @@ sans intro, sur le modèle de l'hypnose en anglais d'Etienne : une photo toutes 
 noirdejais.com au-dessus, une voix de femme (Qwen3-TTS, extrait chiffré meditations/voix-hypnose.enc) et une vraie pluie très basse, sans musique.
 Aux heures de reglages-c2.json (« hypnose »), la même chose en anglais (demande du 26/12) : textes de manifestation/hypnoses-en.json, voix anglaise du site,
 et deux pistes de son dans le MP4 (voix et pluie, pluie seule) : poster.html exporte l'une, l'autre ou aucune.
-EN PAUSE depuis le 26/12 au soir (choix d'Etienne) : plus de vidéo avec voix. Le français est arrêté par « pause » dans meditations/reglages.json ;
-aux heures de l'anglais, une notification ouvre seulement l'export de l'hypnose muette (docs/index.html?hypnose). « Générer maintenant » marche toujours.
+DEPUIS le 29/12 (choix d'Etienne) : plus de vidéo avec voix aux créneaux, sur aucun compte. Aux heures de meditations/reglages.json (@manifestyourjais, passé à
+l'anglais) et de reglages-c2.json, une notification ouvre l'export de l'hypnose muette (docs/index.html?hypnose). Seul « Générer maintenant » fabrique encore une vidéo.
 
 Etienne poste à la main : la vidéo va sur la branche « videos », et une notification ouvre docs/poster.html pour l'enregistrer et copier la légende.
 
@@ -61,11 +61,6 @@ ANGLAIS = 'c2'          # le compte des hypnoses en anglais
 def signer(v, compte='meditation'):
     """La légende porte le tigre (plan des Irréalistes, 23/12)."""
     return {**v, 'legende': v['legende'].replace(' #', " It's decided 🐅 #" if compte == ANGLAIS else " C'est décidé 🐅 #", 1)}
-
-def du_jour(t, compte):
-    """Le texte écrit pour ce créneau précis (manifestation/dates.json), s'il est bon. La banque reprend ensuite où elle en était."""
-    v = lire(MF / 'dates.json', {}).get(f'{t:%F %H:%M}') if compte == 'meditation' else None
-    return v if v and not defauts(v) else None
 
 def banque(compte='meditation'): return lire(MF / ('hypnoses-en.json' if compte == ANGLAIS else 'hypnoses.json'), {'videos': []})['videos']
 
@@ -321,10 +316,9 @@ def tour():
     t, compte, k = c
     d, n = demande(datetime.now(PARIS))
     vs, anglais = banque(compte), compte == ANGLAIS
-    if anglais and not d:
+    if not d:
         etat['faites'].append({'creneau': k, 'compte': compte, 'titre': 'Hypnose à exporter', 'statut': 'pret', 'a_prevenir': True}); ecrire_etat(); prevenir_pretes(); return
-    if d and isinstance(n, int) and 0 <= n < len(vs) and not defauts(vs[n]): v = vs[n]
-    elif not d and du_jour(t, compte): n, v = -1, du_jour(t, compte)          # n = -1 : pas un texte de la banque
+    if isinstance(n, int) and 0 <= n < len(vs) and not defauts(vs[n]): v = vs[n]
     else: n, v = prochain(compte)
     if v is None:
         etat['faites'].append({'creneau': k, 'compte': compte, 'statut': 'reserve_vide'}); ecrire_etat()

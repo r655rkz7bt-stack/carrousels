@@ -1,6 +1,8 @@
 # Studio images : même traitement que le montage vidéo, une image finie par photo.
+import filecmp
 import io
 import random
+import shutil
 import numpy as np
 import cv2
 from PIL import Image, ImageEnhance, ImageOps
@@ -287,6 +289,15 @@ def preparer_source(path):
     nettoyer(img).save(path + '.jpg', quality=95, subsampling=0)
     return path + '.jpg'
 
+def poser_fin(dossier, n, fin):
+    """Pose la dernière image (« Stop being realistic. » ou la carte postale), aussi dans l'aperçu. Renvoie vrai si elle a changé."""
+    source, cible, apercu = os.path.join(ICI, f'fin-{fin}.jpg'), os.path.join(dossier, f'{n}.jpg'), os.path.join(dossier, 'bande.jpg')
+    if os.path.exists(cible) and filecmp.cmp(source, cible, shallow=False): return False
+    bande = Image.open(apercu).convert('RGB')
+    bande.paste(Image.open(source).convert('RGB').resize((200, 356), Image.Resampling.LANCZOS), ((n - 1) * 208, 0))
+    bande.save(apercu, quality=80); shutil.copyfile(source, cible)
+    return True
+
 def creer_carrousel(tigre, phrase, photos, dossier, encadre=True, styles=STYLES, fin=0):
     """Écrit 1.jpg à N.jpg, plus bande.jpg (aperçu léger) et renvoie ce qui a été tiré au sort."""
     os.makedirs(dossier, exist_ok=True)
@@ -296,11 +307,11 @@ def creer_carrousel(tigre, phrase, photos, dossier, encadre=True, styles=STYLES,
     for p in photos:
         tires.append(random.choice(list(styles)))
         vues.append(make_slide(p, fond, tires[-1]))
-    vues.append(Image.open(os.path.join(ICI, f'fin-{fin}.jpg')).convert('RGB'))   # signature : « Stop being realistic. » ou la carte postale
     for n, v in enumerate(vues, 1):
         v.save(os.path.join(dossier, f'{n}.jpg'), quality=92, subsampling=0)
-    bande = Image.new('RGB', (len(vues) * 208 - 8, 356), (255, 255, 255))
+    bande = Image.new('RGB', (len(vues) * 208 + 200, 356), (255, 255, 255))
     for n, v in enumerate(vues):
         bande.paste(v.resize((200, 356), Image.Resampling.LANCZOS), (n * 208, 0))
     bande.save(os.path.join(dossier, 'bande.jpg'), quality=80)
+    poser_fin(dossier, len(vues) + 1, fin)
     return tires, vues[0].resize((160, 284), Image.Resampling.LANCZOS)

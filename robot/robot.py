@@ -222,6 +222,11 @@ def preparer(t):
                 if not restants or sum(map(len, dispo.values())) < n: break
                 try: creer(jour, i, quand, restants, dispo, phrases); crees += 1; change = True; break
                 except RuntimeError as e: messages.append(str(e))
+    # une dernière image modifiée passe aussi dans les carrousels déjà prêts
+    for p in posts:
+        if p['etat'] == 'attente' and (RENDUS / p['id'] / 'bande.jpg').exists():
+            import rendu
+            if rendu.poser_fin(str(RENDUS / p['id']), p['images'], p['n'] % 2): change = True
     # Ménage : on ne garde les images que tant qu'elles servent encore
     garder = {p['id'] for p in posts if p['etat'] in ('attente', 'envoi', 'erreur') or (p['etat'] == 'publie' and t - date(p['publie_le']) < timedelta(hours=24))}
     for d in RENDUS.iterdir():

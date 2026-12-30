@@ -6674,7 +6674,7 @@
   "jour": "2026-12-30",
   "n": 2,
   "creneau": "2026-12-30T16:10:00+01:00",
-  "etat": "attente",
+  "etat": "publie",
   "phrase": "good things take time.",
   "groupe": "TikTok",
   "mots": 4,
@@ -6709,7 +6709,16 @@
   },
   "modele_legende": "be specific. it's decided 🐅",
   "legende": "be specific. it's decided 🐅\n\n#jais #manifestation #quotes #aesthetic #tiger",
-  "images": 7
+  "images": 7,
+  "tiktok": {
+   "id": "p_inbox_url~v2.7725114973999106070",
+   "statut": "envoi",
+   "le": "2026-12-30T16:12:00.034498+01:00"
+  },
+  "publie_le": "2026-12-30T16:12:00.034498+01:00",
+  "heure": 16,
+  "jour_semaine": "mercredi",
+  "stats": {}
  },
  {
   "id": "261230-04-4528",

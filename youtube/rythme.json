@@ -2,6 +2,8 @@
  "pause": false,
  "preparer": "11:00",
  "poster": "20:00",
+ "x_heure": "16:00",
+ "x_fin": "2027-01-21",
  "paliers": [
   {"des": "2026-12-30", "jours": [3, 7]},
   {"des": "2027-01-13", "jours": [3, 5, 7]},

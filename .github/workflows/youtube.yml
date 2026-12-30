@@ -31,12 +31,18 @@ jobs:
             ~/.cache/pip
             ~/.cache/huggingface
             ~/.cache/ms-playwright
-          key: youtube-v3
+          key: youtube-v4
       - run: |
-          pip install -q playwright pillow numpy soundfile faster-whisper
+          pip install -q --index-url https://download.pytorch.org/whl/cpu torch torchaudio
+          pip install -q qwen-tts playwright pillow numpy soundfile faster-whisper
           python -m playwright install --with-deps chromium
-          sudo apt-get install -y -qq ffmpeg > /dev/null
-      - run: python youtube/robot.py
+          sudo apt-get install -y -qq ffmpeg sox > /dev/null
+      # l'extrait de la voix est chiffré dans le dépôt public ; la clé est le secret VOIX_CLE
+      - run: |
+          openssl enc -d -aes-256-cbc -pbkdf2 -in youtube/voix.enc -out /tmp/voix-youtube.wav -pass env:VOIX_CLE
+          python youtube/robot.py
+        env:
+          VOIX_CLE: ${{ secrets.VOIX_CLE }}
       # la vidéo est rangée dans les « Releases » (2 Go au plus, gratuit) ; la page de contrôle les liste
       - run: |
           python - <<'PY'

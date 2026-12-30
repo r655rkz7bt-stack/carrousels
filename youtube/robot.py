@@ -1,4 +1,4 @@
-"""Vidéos YouTube longues (20 min à 1 h), en anglais : des affirmations dites par la voix anglaise du site, une phrase au centre, des photos de tous les formats qui se posent en pile.
+"""Vidéos YouTube longues (20 min à 1 h), en anglais : des affirmations dites par une voix clonée (Qwen3-TTS), une phrase au centre, des photos de tous les formats qui se posent en pile.
 
 La page de contrôle (onglet YouTube) écrit youtube/demande.json ; youtube.yml lance ce fichier, puis range le MP4 dans les « Releases » du dépôt.
 Aucun service payant : le texte est collé par Etienne (youtube/PROMPT.md), la voix et le film sont faits sur le serveur gratuit de GitHub.
@@ -23,7 +23,10 @@ FIN = "It's decided."      # ajoutée à la fin de chaque vidéo
 SITE = 'https://noirdejais.com'
 PRISES = 8              # essais au plus par phrase : on s'arrête dès que chaque mot est bien entendu
 SILENCE = (3.5, 9)      # le silence moyen après une phrase, en s : il remplit la durée voulue et s'allonge doucement vers la fin
-FONDS = {'pluie', 'vagues'}   # youtube/nature : vrais enregistrements de radio aporee, domaine public. Pluie : archive.org/details/aporee_50814_57968, vagues : aporee_35567_40838
+# youtube/nature : vrais enregistrements de radio aporee, domaine public. Pluie : archive.org/details/aporee_50814_57968, vagues : aporee_35567_40838
+# pluie-douce : la même pluie, réglée sur le timbre et le volume du fichier d'Etienne du 30/12. Nom et volume en dB.
+FONDS = {'pluie': ('pluie-douce', -11.3), 'vagues': ('vagues', -24)}
+EXTRAIT, REF = Path(os.environ.get('VOIX_YOUTUBE', '/tmp/voix-youtube.wav')), "My friends are kind and aligned with my values. I adore myself and I put myself first. I protect my energy. I have everything I have always dreamed of."   # la voix choisie le 30/12, d'une personne qui participe au projet et a donné son accord ; ce que dit l'extrait
 IMAGE = 3                # une photo toutes les 3 s (version B, choix d'Etienne du 25/12)
 SR = 48000               # la sortie de finition() : le moteur calcule à 24 kHz, mais finition() double (la voix sortait deux fois trop lente, 25/12)
 FPS = 30
@@ -71,6 +74,36 @@ def voix(textes):
             if note < .6: raise RuntimeError(f'voix inaudible : « {t} »')          # vu le 26/12 : le moteur peut ne sortir que du bruit ; un nouveau lancement suffit
             f = mf.TMP / f'voix{k:03d}.wav'; sf.write(f, y, SR); out.append((f, len(y) / SR))
         nav.close()
+    return out
+
+def voix_clonee(textes):
+    """Chaque phrase dite par la voix de l'extrait (Qwen3-TTS 0.6B, timbre et façon de parler). Même contrôle que voix() : on s'arrête à la première prise bien entendue."""
+    import librosa, soundfile as sf, torch
+    from faster_whisper import WhisperModel
+    from huggingface_hub import snapshot_download
+    from qwen_tts import Qwen3TTSModel
+    modele = snapshot_download('Qwen/Qwen3-TTS-12Hz-0.6B-Base')          # par son dossier : le nom refait des appels à Hugging Face, qui répond parfois 429 (30/12)
+    m, oreille = Qwen3TTSModel.from_pretrained(modele, device_map='cpu', dtype=torch.float32), WhisperModel('small', device='cpu', compute_type='int8')
+    p = m.create_voice_clone_prompt(ref_audio=sf.read(EXTRAIT, dtype='float32'), ref_text=REF)
+    lettres, prises, reste = lambda t: re.sub(r'[^a-z]', '', t.lower()), {}, sorted(range(len(textes)), key=lambda k: len(textes[k]))     # par longueur : un lot dure autant que sa phrase la plus longue
+    for graine in range(1, PRISES + 1):
+        for lot in (reste[i:i + 4] for i in range(0, len(reste), 4)):
+            torch.manual_seed(graine)
+            ws, sr = m.generate_voice_clone(text=[textes[k] for k in lot], language=['English'] * len(lot), voice_clone_prompt=p, max_new_tokens=120)
+            for k, w in zip(lot, ws):
+                t, y = textes[k], librosa.resample(np.asarray(w, dtype=np.float32), orig_sr=sr, target_sr=SR)
+                dit = ' '.join(s.text for s in oreille.transcribe(librosa.resample(y, orig_sr=SR, target_sr=16000), language='en', beam_size=5)[0])
+                note = difflib.SequenceMatcher(None, lettres(t), lettres(dit)).ratio() - .3 * (len(y) / SR > 2 + len(t) / 9)
+                if k not in prises or note > prises[k][0]: prises[k] = (note, y, dit)
+        reste = [k for k in reste if prises[k][0] <= .995]
+        print(f'prise {graine} : {len(reste)} phrases à refaire', flush=True)
+        if not reste: break
+    out = []
+    for k, t in enumerate(textes):
+        note, y, dit = prises[k]
+        if note < .995: print(f'À réécouter ({note:.2f}, {len(y) / SR:.1f} s) : « {t} » entendu « {dit.strip()} »', flush=True)
+        if note < .6: raise RuntimeError(f'voix inaudible : « {t} »')
+        f = mf.TMP / f'voix{k:03d}.wav'; sf.write(f, y, SR); out.append((f, len(y) / SR))
     return out
 
 def calendrier(durees, cible):
@@ -152,15 +185,15 @@ def filmer(cfg, total, voix, fond, sortie):
     ms = [mf.TMP / f'm{k}.mp4' for k in range(P)]
     with ProcessPoolExecutor(P) as ex: list(ex.map(morceau, [cfg] * P, bords, bords[1:], ms))
     (mf.TMP / 'morceaux.txt').write_text(''.join(f"file '{m}'\n" for m in ms))
-    nature = mf.TMP / 'nature.wav'; subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(RACINE / f'youtube/nature/{fond}.opus'), str(nature)], check=True)   # en wav : la boucle est sans coupure
+    nature = mf.TMP / 'nature.wav'; subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(RACINE / f'youtube/nature/{FONDS[fond][0]}.opus'), str(nature)], check=True)   # en wav : la boucle est sans coupure
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', str(mf.TMP / 'morceaux.txt'), '-i', str(voix), '-stream_loop', '-1', '-i', str(nature),
-        '-filter_complex', f'[1:a]aresample=48000,aformat=channel_layouts=stereo[v];[2:a]volume=-24dB,atrim=0:{total:.2f},afade=t=in:d=2,afade=t=out:st={total - 6:.2f}:d=6[n];[v][n]amix=inputs=2:normalize=0,alimiter=limit=0.84:level=0[a]',
+        '-filter_complex', f'[1:a]aresample=48000,aformat=channel_layouts=stereo[v];[2:a]volume={FONDS[fond][1]}dB,atrim=0:{total:.2f},afade=t=in:d=2,afade=t=out:st={total - 6:.2f}:d=6[n];[v][n]amix=inputs=2:normalize=0,alimiter=limit=0.84:level=0[a]',
         '-map', '0:v', '-map', '[a]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-t', f'{total:.2f}', '-movflags', '+faststart', str(sortie)], check=True)
 
 def fabriquer(v, minutes, fond='pluie', sortie=SORTIE, sons=None):
     hasard, tmp = random.Random(v['titre']), mf.TMP; tmp.mkdir(parents=True, exist_ok=True)
     textes = [*v['lignes'], FIN]
-    sons = sons or voix(textes)
+    sons = sons or voix_clonee(textes)
     dites, poses, total = calendrier([d for _, d in sons], minutes * 60)
     son(sons, dites, total, tmp / 'voix-longue.wav')
     fs = triees(); miniatures(v['miniature'], fs, hasard)

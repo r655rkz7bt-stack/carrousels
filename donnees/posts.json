@@ -4223,7 +4223,7 @@
     "commentaires": 0,
     "partages": 2
    },
-   "maj": "2026-12-30T10:18:06.834958+01:00",
+   "maj": "2026-12-30T16:42:56.686485+01:00",
    "24": {
     "vues": 741,
     "likes": 92,
@@ -4383,7 +4383,7 @@
     "commentaires": 0,
     "partages": 2
    },
-   "maj": "2026-12-30T14:50:03.944302+01:00",
+   "maj": "2026-12-30T17:13:50.479110+01:00",
    "24": {
     "vues": 765,
     "likes": 58,
@@ -4392,6 +4392,12 @@
    },
    "72": {
     "vues": 776,
+    "likes": 59,
+    "commentaires": 0,
+    "partages": 2
+   },
+   "168": {
+    "vues": 781,
     "likes": 59,
     "commentaires": 0,
     "partages": 2
@@ -4457,7 +4463,7 @@
     "commentaires": 0,
     "partages": 1
    },
-   "maj": "2026-12-30T11:04:02.542435+01:00",
+   "maj": "2026-12-30T17:13:50.479110+01:00",
    "24": {
     "vues": 780,
     "likes": 62,
@@ -4679,7 +4685,7 @@
     "commentaires": 0,
     "partages": 1
    },
-   "maj": "2026-12-30T09:44:12.711845+01:00",
+   "maj": "2026-12-30T15:59:23.312999+01:00",
    "24": {
     "vues": 756,
     "likes": 97,
@@ -4827,7 +4833,7 @@
     "commentaires": 0,
     "partages": 1
    },
-   "maj": "2026-12-30T09:44:12.711845+01:00",
+   "maj": "2026-12-30T15:59:23.312999+01:00",
    "24": {
     "vues": 759,
     "likes": 95,
@@ -5044,12 +5050,12 @@
   "jour_semaine": "vendredi",
   "stats": {
    "dernier": {
-    "vues": 845,
+    "vues": 846,
     "likes": 101,
     "commentaires": 0,
     "partages": 0
    },
-   "maj": "2026-12-30T09:44:12.711845+01:00",
+   "maj": "2026-12-30T15:59:23.312999+01:00",
    "24": {
     "vues": 813,
     "likes": 101,
@@ -5322,7 +5328,7 @@
     "commentaires": 0,
     "partages": 1
    },
-   "maj": "2026-12-30T11:35:06.032806+01:00",
+   "maj": "2026-12-30T17:45:00.047005+01:00",
    "24": {
     "vues": 783,
     "likes": 131,
@@ -5470,7 +5476,7 @@
     "commentaires": 0,
     "partages": 2
    },
-   "maj": "2026-12-30T11:04:02.542435+01:00",
+   "maj": "2026-12-30T17:13:50.479110+01:00",
    "24": {
     "vues": 793,
     "likes": 118,
@@ -5669,7 +5675,7 @@
     "commentaires": 0,
     "partages": 1
    },
-   "maj": "2026-12-30T10:18:06.834958+01:00",
+   "maj": "2026-12-30T16:42:56.686485+01:00",
    "24": {
     "vues": 805,
     "likes": 144,
@@ -5817,9 +5823,15 @@
     "commentaires": 0,
     "partages": 2
    },
-   "maj": "2026-12-30T13:16:49.391464+01:00",
+   "maj": "2026-12-30T17:13:50.479110+01:00",
    "24": {
     "vues": 751,
+    "likes": 119,
+    "commentaires": 0,
+    "partages": 2
+   },
+   "72": {
+    "vues": 760,
     "likes": 119,
     "commentaires": 0,
     "partages": 2
@@ -5885,7 +5897,7 @@
     "commentaires": 0,
     "partages": 1
    },
-   "maj": "2026-12-30T10:18:06.834958+01:00",
+   "maj": "2026-12-30T16:42:56.686485+01:00",
    "24": {
     "vues": 790,
     "likes": 114,
@@ -5999,12 +6011,12 @@
   "jour_semaine": "lundi",
   "stats": {
    "dernier": {
-    "vues": 832,
+    "vues": 837,
     "likes": 122,
     "commentaires": 0,
     "partages": 0
    },
-   "maj": "2026-12-30T11:35:06.032806+01:00",
+   "maj": "2026-12-30T17:45:00.047005+01:00",
    "24": {
     "vues": 812,
     "likes": 122,
@@ -6254,12 +6266,12 @@
   "jour_semaine": "lundi",
   "stats": {
    "dernier": {
-    "vues": 738,
+    "vues": 741,
     "likes": 103,
     "commentaires": 0,
     "partages": 1
    },
-   "maj": "2026-12-30T11:04:02.542435+01:00",
+   "maj": "2026-12-30T17:13:50.479110+01:00",
    "24": {
     "vues": 736,
     "likes": 103,
@@ -6429,7 +6441,13 @@
     "commentaires": 0,
     "partages": 0
    },
-   "maj": "2026-12-30T13:47:54.213711+01:00"
+   "maj": "2026-12-30T17:13:50.479110+01:00",
+   "24": {
+    "vues": 762,
+    "likes": 75,
+    "commentaires": 0,
+    "partages": 0
+   }
   }
  },
  {
@@ -6674,7 +6692,7 @@
   "jour": "2026-12-30",
   "n": 2,
   "creneau": "2026-12-30T16:10:00+01:00",
-  "etat": "attente",
+  "etat": "publie",
   "phrase": "good things take time.",
   "groupe": "TikTok",
   "mots": 4,
@@ -6709,7 +6727,16 @@
   },
   "modele_legende": "be specific. it's decided 🐅",
   "legende": "be specific. it's decided 🐅\n\n#jais #manifestation #quotes #aesthetic #tiger",
-  "images": 7
+  "images": 7,
+  "tiktok": {
+   "id": "p_inbox_url~v2.7725114973999106070",
+   "statut": "brouillon",
+   "le": "2026-12-30T16:12:00.034498+01:00"
+  },
+  "publie_le": "2026-12-30T16:12:00.034498+01:00",
+  "heure": 16,
+  "jour_semaine": "mercredi",
+  "stats": {}
  },
  {
   "id": "261230-04-4528",

@@ -2,6 +2,7 @@
   "pause": false,
   "validation": false,
   "par_jour": 5,
+  "annotes": [1, 3],
   "debut": "09:00",
   "fin": "00:00",
   "heures": [],

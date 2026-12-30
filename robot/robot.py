@@ -27,7 +27,7 @@ EXT = ('.jpg', '.jpeg', '.png', '.webp', '.heic', '.heif')
 JOURS = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche']
 DEFAUT = {'pause': False, 'validation': True, 'par_jour': 3, 'debut': '09:00', 'fin': '22:00', 'heures': [],
           'photos_par_carrousel': 5, 'mise_en_page': 'encadre', 'styles': [], 'themes_coupes': [],
-          'legendes': ['{phrase}'], 'hashtags': [], 'frein': True, 'compte': ''}
+          'legendes': ['{phrase}'], 'hashtags': [], 'frein': True, 'compte': '', 'annotes': []}
 
 def maintenant():
     force = os.environ.get('MAINTENANT')
@@ -180,6 +180,22 @@ def creer(jour, n, quand, tigres, photos, phrases, avant=None):
                   'styles': tires, 'mise_en_page': 'encadre' if encadre else 'plein', 'mesures': mesures,
                   'modele_legende': modele, 'legende': legende, 'images': len(retenues) + 2})   # couverture + photos + signature
 
+def annote_suivant():
+    """Le prochain carrousel « photo annotée » de ce compte (robot/annotes.json) pas encore parti. Un périmé, jamais envoyé, repasse."""
+    faits = {p.get('annote') for p in posts if p['etat'] not in ('perime', 'annule')}
+    return next((a for a in lire('robot/annotes.json', []) if a['compte'] == COMPTE and a['id'] not in faits), None)
+
+def creer_annote(jour, n, quand, a):
+    """Images déjà dessinées, dans annotes/<id>/ : elles sont seulement copiées."""
+    ident = f"{COMPTE + '-' if COMPTE else ''}{jour:%y%m%d}-{n + 1:02d}-{random.randrange(16**4):04x}"
+    (RENDUS / ident).mkdir(); (RENDUS / 'vignettes').mkdir(exist_ok=True)
+    for f in [*range(1, a['images'] + 1), 'bande']: extraire(f"annotes/{a['id']}/{f}.jpg", RENDUS / ident / f'{f}.jpg')
+    extraire(f"annotes/{a['id']}/vignette.jpg", RENDUS / 'vignettes' / f'{ident}.jpg')
+    posts.append({'id': ident, 'annote': a['id'], 'jour': f'{jour:%F}', 'n': n, 'creneau': quand.isoformat(), 'etat': 'attente',
+                  'phrase': a['phrase'], 'groupe': 'Photo annotée', 'mots': len(a['phrase'].split()), 'phrase_deja_vue': 0,
+                  'tigre': '', 'photos': a['photos'], 'themes': ['mélange'] * len(a['photos']), 'styles': [], 'mise_en_page': 'annote',
+                  'mesures': a['mesures'], 'modele_legende': 'annote', 'legende': a['legende'], 'images': a['images']})
+
 def preparer(t):
     """Garde aujourd'hui et demain remplis. Renvoie vrai si des images ont changé."""
     change = False
@@ -216,6 +232,12 @@ def preparer(t):
         if reg['pause'] or not tigres or not phrases: continue
         for i, quand in enumerate(heures):
             if i in pris or quand < t + timedelta(minutes=5) or crees >= 12: continue
+            if i in reg['annotes']:
+                a = annote_suivant()
+                if a:
+                    try: creer_annote(jour, i, quand, a); crees += 1; change = True
+                    except RuntimeError as e: messages.append(str(e))
+                if a or COMPTE == 'c3': continue          # c3 ne reçoit que des photos annotées
             for _ in range(4):
                 dispo = {k: [x for x in v if x not in ignorees] for k, v in photos.items()}
                 restants = [x for x in tigres if x not in ignorees]
@@ -224,7 +246,7 @@ def preparer(t):
                 except RuntimeError as e: messages.append(str(e))
     # une dernière image modifiée passe aussi dans les carrousels déjà prêts
     for p in posts:
-        if p['etat'] == 'attente' and (RENDUS / p['id'] / 'bande.jpg').exists():
+        if p['etat'] == 'attente' and not p.get('annote') and (RENDUS / p['id'] / 'bande.jpg').exists():
             import rendu
             if rendu.poser_fin(str(RENDUS / p['id']), p['images'], p['n'] % 2): change = True
     # Ménage : on ne garde les images que tant qu'elles servent encore
@@ -491,6 +513,7 @@ def tour():
     surveiller()
     recuperer_rendus()
     signatures = copier_signatures()
+    if COMPTE and not tk: reg['pause'] = True          # pas connecté : rien à préparer, sinon tout partirait d'un coup à la connexion
     if preparer(t) | signatures: envoyer_rendus(); time.sleep(float(os.environ.get('PAUSE', 5)))
     etat['messages'], etat['tour'] = list(dict.fromkeys(messages)), t.isoformat()
     enregistrer('Carrousels préparés')

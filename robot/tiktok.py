@@ -142,7 +142,7 @@ def toutes_les_vues(jeton):
 
 # Pour reconnaître le compte d'un coup d'œil : une couleur (carré en tête du titre) et un nom par compte
 MARQUES = {'carrousels': ('red_square', '@noirjais'), 'meditation': ('purple_square', '@manifestyourjais'),
-           'c2': ('blue_square', 'Anglais'), 'c3': ('green_square', 'Carrousels 3')}
+           'c2': ('blue_square', 'Anglais'), 'c3': ('green_square', 'Compte neuf')}
 
 def prevenir(sujet, titre, texte, lien=None, compte=None):
     """Notification sur le téléphone par ntfy.sh (appli gratuite, sans compte). Le sujet est secret : qui le connaît reçoit les messages."""

@@ -6807,12 +6807,18 @@
   "jour_semaine": "mercredi",
   "stats": {
    "dernier": {
-    "vues": 754,
+    "vues": 757,
     "likes": 85,
     "commentaires": 0,
     "partages": 0
    },
-   "maj": "2026-12-31T13:58:29.775178+01:00"
+   "maj": "2026-12-31T16:24:18.458470+01:00",
+   "24": {
+    "vues": 757,
+    "likes": 85,
+    "commentaires": 0,
+    "partages": 0
+   }
   }
  },
  {

@@ -19,7 +19,8 @@ def robot(compte):
     e.update(lire=lambda f, d: LISTE if 'annotes' in f else d, lister_images=lambda: (['t'], {'m': list('abcde')}), lire_phrases=lambda: [('p', 'g')], extraire=lambda nom, vers: vers.write_bytes((R / nom).read_bytes()))
     e['creer'] = lambda jour, n, quand, *_: e['posts'].append(dict(id=f'{jour:%y%m%d}-{n}', jour=f'{jour:%F}', n=n, creneau=quand.isoformat(), etat='attente', phrase='p'))
     return e
-for compte, lettre, ordinaires in (('', 'b', 3), ('c3', 'c', 0)):
+assert len({a['systeme'] for a in LISTE if a['compte'] == ''}) == 20          # l'essai : 20 systèmes, à tour de rôle
+for compte, ordinaires, prevus in (('', 2, 3), ('c3', 0, 0)):
     e = robot(compte); t = datetime(2026, 12, 31, 5, tzinfo=ZoneInfo('Europe/Paris'))
     for _ in range(7):
         e['preparer'](t)
@@ -28,10 +29,10 @@ for compte, lettre, ordinaires in (('', 'b', 3), ('c3', 'c', 0)):
         t += timedelta(days=1)
     partis = [p for p in e['posts'] if p['etat'] == 'publie']
     ann = [p['annote'] for p in partis if p.get('annote')]
-    assert ann == [a['id'] for a in LISTE if a['compte'] == compte] and all(i[0] == lettre for i in ann), ann
+    assert ann == [a['id'] for a in LISTE if a['compte'] == compte], ann
     premier = [p for p in partis if p['jour'] == '2026-12-31']
-    assert sum('annote' not in p for p in premier) == ordinaires and sum('annote' in p for p in premier) == 2
-    assert len(partis) == (35 if not compte else 10), len(partis)     # après l'essai : @noirjais reprend ses 5 ordinaires, c3 s'arrête
-e = robot('c3'); t = datetime(2026, 12, 31, 5, tzinfo=ZoneInfo('Europe/Paris')); e['preparer'](t); e['preparer'](t + timedelta(days=3))     # jamais envoyés : ils repassent
-assert [p['annote'] for p in e['posts'] if p['etat'] == 'attente'][:1] == ['c02']
+    assert sum('annote' not in p for p in premier) == ordinaires and sum('annote' in p for p in premier) == prevus
+    assert len(partis) == (35 if not compte else 0), len(partis)     # après la liste : @noirjais reprend ses 5 ordinaires
+e = robot(''); t = datetime(2026, 12, 31, 5, tzinfo=ZoneInfo('Europe/Paris')); e['preparer'](t); e['preparer'](t + timedelta(days=3))     # jamais envoyés : ils repassent
+assert [p['annote'] for p in e['posts'] if p['etat'] == 'attente' and p.get('annote')][:1] == [LISTE[0]['id']]
 print(len(LISTE), 'carrousels annotés OK')

@@ -4783,7 +4783,7 @@
     "commentaires": 0,
     "partages": 1
    },
-   "maj": "2026-12-31T07:59:12.315799+01:00",
+   "maj": "2026-12-31T14:09:03.219836+01:00",
    "24": {
     "vues": 761,
     "likes": 56,
@@ -4931,7 +4931,7 @@
     "commentaires": 0,
     "partages": 0
    },
-   "maj": "2026-12-31T07:59:12.315799+01:00",
+   "maj": "2026-12-31T14:09:03.219836+01:00",
    "24": {
     "vues": 773,
     "likes": 73,
@@ -5000,12 +5000,12 @@
   "jour_semaine": "vendredi",
   "stats": {
    "dernier": {
-    "vues": 896,
+    "vues": 897,
     "likes": 169,
     "commentaires": 0,
     "partages": 0
    },
-   "maj": "2026-12-31T07:59:12.315799+01:00",
+   "maj": "2026-12-31T14:09:03.219836+01:00",
    "24": {
     "vues": 855,
     "likes": 169,
@@ -5148,12 +5148,12 @@
   "jour_semaine": "vendredi",
   "stats": {
    "dernier": {
-    "vues": 812,
+    "vues": 813,
     "likes": 96,
     "commentaires": 0,
     "partages": 0
    },
-   "maj": "2026-12-31T07:59:12.315799+01:00",
+   "maj": "2026-12-31T14:09:03.219836+01:00",
    "24": {
     "vues": 780,
     "likes": 95,
@@ -5278,7 +5278,7 @@
     "commentaires": 0,
     "partages": 0
    },
-   "maj": "2026-12-31T07:59:12.315799+01:00",
+   "maj": "2026-12-31T14:09:03.219836+01:00",
    "24": {
     "vues": 749,
     "likes": 106,
@@ -6115,14 +6115,20 @@
   "jour_semaine": "lundi",
   "stats": {
    "dernier": {
-    "vues": 763,
+    "vues": 764,
     "likes": 72,
     "commentaires": 0,
     "partages": 0
    },
-   "maj": "2026-12-31T10:05:54.554454+01:00",
+   "maj": "2026-12-31T14:09:03.219836+01:00",
    "24": {
     "vues": 753,
+    "likes": 72,
+    "commentaires": 0,
+    "partages": 0
+   },
+   "72": {
+    "vues": 764,
     "likes": 72,
     "commentaires": 0,
     "partages": 0
@@ -7021,7 +7027,7 @@
   "images": 7,
   "tiktok": {
    "id": "p_inbox_url~v2.7725454375216334870",
-   "statut": "envoi",
+   "statut": "brouillon",
    "le": "2026-12-31T14:09:03.219836+01:00"
   },
   "publie_le": "2026-12-31T14:09:03.219836+01:00",

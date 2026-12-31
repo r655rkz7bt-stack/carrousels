@@ -85,7 +85,8 @@ def voix_clonee(textes):
     modele = snapshot_download('Qwen/Qwen3-TTS-12Hz-0.6B-Base')          # par son dossier : le nom refait des appels à Hugging Face, qui répond parfois 429 (30/12)
     m, oreille = Qwen3TTSModel.from_pretrained(modele, device_map='cpu', dtype=torch.float32), WhisperModel('small', device='cpu', compute_type='int8')
     p = m.create_voice_clone_prompt(ref_audio=sf.read(EXTRAIT, dtype='float32'), ref_text=REF)
-    lettres, prises, reste = lambda t: re.sub(r'[^a-z]', '', t.lower()), {}, sorted(range(len(textes)), key=lambda k: len(textes[k]))     # par longueur : un lot dure autant que sa phrase la plus longue
+    lettres = lambda t: re.sub(r"[^a-z]| i(?=s\b)| a(?=m\b)", '', t.lower())          # « I am » ou « I'm », c'est pareil : Whisper écrit l'un pour l'autre, et refaire la phrase n'y change rien
+    prises, reste = {}, sorted(range(len(textes)), key=lambda k: len(textes[k]))     # par longueur : un lot dure autant que sa phrase la plus longue
     for graine in range(1, PRISES + 1):
         for lot in (reste[i:i + 4] for i in range(0, len(reste), 4)):
             torch.manual_seed(graine)

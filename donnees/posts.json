@@ -4783,7 +4783,7 @@
     "commentaires": 0,
     "partages": 1
    },
-   "maj": "2026-12-31T14:09:03.219836+01:00",
+   "maj": "2026-12-31T15:53:20.114364+01:00",
    "24": {
     "vues": 761,
     "likes": 56,
@@ -4792,6 +4792,12 @@
    },
    "72": {
     "vues": 778,
+    "likes": 56,
+    "commentaires": 0,
+    "partages": 1
+   },
+   "168": {
+    "vues": 803,
     "likes": 56,
     "commentaires": 0,
     "partages": 1
@@ -7089,7 +7095,7 @@
   "images": 7,
   "tiktok": {
    "id": "p_inbox_url~v2.7725481059894347798",
-   "statut": "envoi",
+   "statut": "brouillon",
    "le": "2026-12-31T15:53:20.114364+01:00"
   },
   "publie_le": "2026-12-31T15:53:20.114364+01:00",

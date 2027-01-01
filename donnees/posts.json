@@ -6674,14 +6674,20 @@
   "jour_semaine": "mardi",
   "stats": {
    "dernier": {
-    "vues": 795,
+    "vues": 796,
     "likes": 67,
     "commentaires": 0,
     "partages": 0
    },
-   "maj": "2027-01-01T18:21:28.584081+01:00",
+   "maj": "2027-01-01T22:47:33.679705+01:00",
    "24": {
     "vues": 783,
+    "likes": 67,
+    "commentaires": 0,
+    "partages": 0
+   },
+   "72": {
+    "vues": 796,
     "likes": 67,
     "commentaires": 0,
     "partages": 0
@@ -7494,12 +7500,23 @@
   "tiktok": {
    "id": "p_inbox_url~v2.7725904463914993686",
    "statut": "brouillon",
-   "le": "2027-01-01T19:15:49.877267+01:00"
+   "le": "2027-01-01T19:15:49.877267+01:00",
+   "posts": [
+    "7725953455210220839"
+   ]
   },
   "publie_le": "2027-01-01T19:15:49.877267+01:00",
   "heure": 19,
   "jour_semaine": "vendredi",
-  "stats": {}
+  "stats": {
+   "dernier": {
+    "vues": 232,
+    "likes": 11,
+    "commentaires": 0,
+    "partages": 0
+   },
+   "maj": "2027-01-01T22:47:33.679705+01:00"
+  }
  },
  {
   "id": "270101-05-938a",

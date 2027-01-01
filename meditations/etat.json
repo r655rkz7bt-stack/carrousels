@@ -376,6 +376,13 @@
    "compte": "meditation",
    "titre": "Hypnose à exporter",
    "statut": "pret"
+  },
+  {
+   "creneau": "2027-01-01T17:30:00+01:00",
+   "compte": "meditation",
+   "titre": "Hypnose à exporter",
+   "statut": "pret",
+   "a_prevenir": true
   }
  ],
  "essais": {

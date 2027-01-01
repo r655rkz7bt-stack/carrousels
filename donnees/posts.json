@@ -7376,7 +7376,7 @@
   "jour": "2027-01-01",
   "n": 2,
   "creneau": "2027-01-01T16:48:00+01:00",
-  "etat": "attente",
+  "etat": "publie",
   "phrase": "Live by the sea? Be realistic.",
   "groupe": "Photo annotée",
   "mots": 6,
@@ -7407,7 +7407,16 @@
   },
   "modele_legende": "annote",
   "legende": "the neighbours are very quiet 🐅\n\n#manifestation #jais #quotes #aesthetic",
-  "images": 7
+  "images": 7,
+  "tiktok": {
+   "id": "p_inbox_url~v2.7725866390250391574",
+   "statut": "envoi",
+   "le": "2027-01-01T16:48:16.664005+01:00"
+  },
+  "publie_le": "2027-01-01T16:48:16.664005+01:00",
+  "heure": 16,
+  "jour_semaine": "vendredi",
+  "stats": {}
  },
  {
   "id": "270101-04-b59a",

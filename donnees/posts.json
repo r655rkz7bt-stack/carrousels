@@ -6175,12 +6175,12 @@
   "jour_semaine": "lundi",
   "stats": {
    "dernier": {
-    "vues": 773,
+    "vues": 775,
     "likes": 73,
     "commentaires": 0,
     "partages": 0
    },
-   "maj": "2027-01-02T10:11:46.741140+01:00",
+   "maj": "2027-01-02T16:27:55.684868+01:00",
    "24": {
     "vues": 753,
     "likes": 72,
@@ -6897,14 +6897,20 @@
   "jour_semaine": "mercredi",
   "stats": {
    "dernier": {
-    "vues": 761,
+    "vues": 762,
     "likes": 85,
     "commentaires": 0,
     "partages": 0
    },
-   "maj": "2027-01-02T11:47:26.283160+01:00",
+   "maj": "2027-01-02T16:27:55.684868+01:00",
    "24": {
     "vues": 757,
+    "likes": 85,
+    "commentaires": 0,
+    "partages": 0
+   },
+   "72": {
+    "vues": 762,
     "likes": 85,
     "commentaires": 0,
     "partages": 0
@@ -7769,7 +7775,7 @@
   "images": 9,
   "tiktok": {
    "id": "p_inbox_url~v2.7726232017180084246",
-   "statut": "envoi",
+   "statut": "brouillon",
    "le": "2027-01-02T16:27:55.684868+01:00"
   },
   "publie_le": "2027-01-02T16:27:55.684868+01:00",

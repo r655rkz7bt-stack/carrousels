@@ -388,6 +388,13 @@
    "compte": "c2",
    "titre": "Hypnose à exporter",
    "statut": "pret"
+  },
+  {
+   "creneau": "2027-01-02T12:00:00+01:00|c2",
+   "compte": "c2",
+   "titre": "Hypnose à exporter",
+   "statut": "pret",
+   "a_prevenir": true
   }
  ],
  "essais": {

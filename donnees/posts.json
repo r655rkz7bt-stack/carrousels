@@ -5389,12 +5389,12 @@
   "jour_semaine": "samedi",
   "stats": {
    "dernier": {
-    "vues": 826,
+    "vues": 830,
     "likes": 130,
     "commentaires": 0,
     "partages": 1
    },
-   "maj": "2027-01-02T10:47:00.739687+01:00",
+   "maj": "2027-01-02T16:58:49.543819+01:00",
    "24": {
     "vues": 783,
     "likes": 131,
@@ -5629,12 +5629,12 @@
   "jour_semaine": "samedi",
   "stats": {
    "dernier": {
-    "vues": 797,
+    "vues": 799,
     "likes": 99,
     "commentaires": 0,
     "partages": 1
    },
-   "maj": "2027-01-02T10:47:00.739687+01:00",
+   "maj": "2027-01-02T16:58:49.543819+01:00",
    "24": {
     "vues": 777,
     "likes": 98,
@@ -5828,12 +5828,12 @@
   "jour_semaine": "dimanche",
   "stats": {
    "dernier": {
-    "vues": 788,
+    "vues": 791,
     "likes": 88,
     "commentaires": 0,
     "partages": 2
    },
-   "maj": "2027-01-02T10:47:00.739687+01:00",
+   "maj": "2027-01-02T16:58:49.543819+01:00",
    "24": {
     "vues": 770,
     "likes": 88,
@@ -5976,12 +5976,12 @@
   "jour_semaine": "dimanche",
   "stats": {
    "dernier": {
-    "vues": 804,
+    "vues": 806,
     "likes": 117,
     "commentaires": 0,
     "partages": 1
    },
-   "maj": "2027-01-02T10:47:00.739687+01:00",
+   "maj": "2027-01-02T16:58:49.543819+01:00",
    "24": {
     "vues": 790,
     "likes": 114,
@@ -6772,12 +6772,12 @@
   "jour_semaine": "mercredi",
   "stats": {
    "dernier": {
-    "vues": 373,
+    "vues": 374,
     "likes": 66,
     "commentaires": 0,
     "partages": 0
    },
-   "maj": "2027-01-02T10:47:00.739687+01:00",
+   "maj": "2027-01-02T16:58:49.543819+01:00",
    "24": {
     "vues": 348,
     "likes": 65,
@@ -7722,12 +7722,23 @@
   "tiktok": {
    "id": "p_inbox_url~v2.7726177573482563606",
    "statut": "brouillon",
-   "le": "2027-01-02T12:55:39.421329+01:00"
+   "le": "2027-01-02T12:55:39.421329+01:00",
+   "posts": [
+    "7726235755470720295"
+   ]
   },
   "publie_le": "2027-01-02T12:55:39.421329+01:00",
   "heure": 12,
   "jour_semaine": "samedi",
-  "stats": {}
+  "stats": {
+   "dernier": {
+    "vues": 3,
+    "likes": 1,
+    "commentaires": 0,
+    "partages": 0
+   },
+   "maj": "2027-01-02T16:58:49.543819+01:00"
+  }
  },
  {
   "id": "270102-03-e5f9",
